@@ -102,5 +102,8 @@ public final class RobotMap {
         public static class IntakeMap {
           public static final int kMotorPort = 0; // TODO: Need to be set
         }
+  	public static class ShooterMap {
+    		public static final int kDriverControllerPort = 0;
+  	}
 }
 
