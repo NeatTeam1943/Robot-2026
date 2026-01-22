@@ -4,13 +4,25 @@
 
 package frc.robot.subsystems;
 
+import com.ctre.phoenix6.hardware.TalonFX;
+
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.RobotMap.ShooterMap;
 
 public class Shooter extends SubsystemBase {
   
-  // private 
+  private TalonFX mShooterMaster;
+  private TalonFX mShooterFollower;
 
-  public Shooter() {}
+  public Shooter() {
+    mShooterMaster = new TalonFX(ShooterMap.kMasterMotorPort);
+    mShooterFollower = new TalonFX(ShooterMap.kFollowerMotorPort);
+  }
+
+  public void shoot(double speed) {
+    mShooterMaster.set(speed);
+    mShooterFollower.set(speed);
+  }
 
   @Override
   public void periodic() {
