@@ -8,6 +8,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap.IntakeMap;
+import frc.robot.constants.IntakeConstants;
 
 public class Intake extends SubsystemBase {
   
@@ -15,9 +16,13 @@ public class Intake extends SubsystemBase {
   private TalonFX mIntakeFollower;
 
   public Intake() {
-    mIntakeMaster = new TalonFX(IntakeMap.kMasterMotor);
-    mIntakeFollower = new TalonFX(0);
+    mIntakeMaster = new TalonFX(IntakeMap.kMasterMotorPort);
+    mIntakeFollower = new TalonFX(IntakeMap.kFollowerMotorPort);
+  }
 
+  public void intake() {
+    mIntakeMaster.set(IntakeConstants.kIntakeSpeed);
+    mIntakeFollower.set(IntakeConstants.kIntakeSpeed);
   }
 
   @Override
