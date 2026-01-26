@@ -5,12 +5,6 @@ import edu.wpi.first.wpilibj.XboxController;
 import frc.lib.util.SwerveModuleConstants;
 
 public final class RobotMap {
-        public static final double kStickDeadband = 0.1;
-
-        public static final class ControllerPorts {
-                public static final int kMechControllerPort = 0;
-                public static final int kDriverControllerPort = 1;
-        }
 
         public static final class SwerveMap {
                 public static final int kPigeonID = 1;
@@ -75,6 +69,8 @@ public final class RobotMap {
 
         public static final class ControllerMap {
 
+          public static final double kStickDeadband = 0.1;
+
                 public static final class DriveController {
                         public static final int kDriverControllerPort = 0;
                         public static final int kTranslationAxis = XboxController.Axis.kLeftX.value;
@@ -88,9 +84,6 @@ public final class RobotMap {
 
         }
 
-        public static final class TurretMap {
-                public static final int kSparkMax = 3;
-        }
         public static final class VisionMap {
                 public static String klimelightName = "limelight-neat";
         }

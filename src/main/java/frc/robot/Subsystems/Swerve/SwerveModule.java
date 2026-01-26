@@ -17,9 +17,9 @@ public class SwerveModule {
     private Rotation2d mAngleOffset;
     private TalonFX mAngleMotor;
     private TalonFX mDriveMotor;
-    private CANcoder angleEncoder;
+    private CANcoder mAngleEncoder;
 
-    private final SimpleMotorFeedforward driveFeedForward = new SimpleMotorFeedforward(SwerveConstants.kDriveKS,
+    private final SimpleMotorFeedforward mDriveFeedForward = new SimpleMotorFeedforward(SwerveConstants.kDriveKS,
             SwerveConstants.kDriveKV, SwerveConstants.kDriveKA);
 
     /* drive motor control requests */
@@ -38,8 +38,8 @@ public class SwerveModule {
         mAngleOffset = moduleConstants.angleOffset;
 
         /* Angle Encoder Config */
-        angleEncoder = new CANcoder(moduleConstants.cancoderID);
-        angleEncoder.getConfigurator().apply(ctreConfigs.swerveCANcoderConfig);
+        mAngleEncoder = new CANcoder(moduleConstants.cancoderID);
+        mAngleEncoder.getConfigurator().apply(ctreConfigs.swerveCANcoderConfig);
 
         /* Angle Motor Config */
         mAngleMotor = new TalonFX(moduleConstants.angleMotorID);
@@ -53,7 +53,7 @@ public class SwerveModule {
     }
 
     @SuppressWarnings("deprecation")
-    public void setDesiredState(SwerveModuleState desiredState, boolean isOpenLoop) {
+    public void setModuleState(SwerveModuleState desiredState, boolean isOpenLoop) {
         desiredState = SwerveModuleState.optimize(desiredState, getState().angle);
         mAngleMotor.setControl(anglePosition.withPosition(desiredState.angle.getRotations()));
         setSpeed(desiredState, isOpenLoop);
@@ -62,13 +62,13 @@ public class SwerveModule {
     private void setSpeed(SwerveModuleState desiredState, boolean isOpenLoop) {
         driveVelocity.Velocity = Conversions.MPSToRPS(desiredState.speedMetersPerSecond,
                 SwerveConstants.kWheelCircumference);
-        driveVelocity.FeedForward = driveFeedForward.calculate(desiredState.speedMetersPerSecond);
+        driveVelocity.FeedForward = mDriveFeedForward.calculate(desiredState.speedMetersPerSecond);
         mDriveMotor.setControl(driveVelocity);
 
     }
 
     public Rotation2d getCANcoder() {
-        return Rotation2d.fromRotations(angleEncoder.getAbsolutePosition().getValueAsDouble());
+        return Rotation2d.fromRotations(mAngleEncoder.getAbsolutePosition().getValueAsDouble());
     }
 
     public void resetToAbsolute() {

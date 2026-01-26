@@ -60,7 +60,7 @@ public class Swerve extends SubsystemBase {
                                                                 : new ChassisSpeeds(
                                                                                 translation.getX()*SwerveConstants.kXControllerTranslationMultiplier, // these values
                                                                                                      // have
-                                                                                                     // a minus sign
+                                                                                                     // a multiplier
                                                                                                      // since our field
                                                                                                      // relative and
                                                                                                      // robot relative
@@ -76,7 +76,7 @@ public class Swerve extends SubsystemBase {
                 double change = 1;
                 mSwerveMods[0].driveVelocity.Velocity /= change;
                 for (SwerveModule mod : mSwerveMods) {
-                        mod.setDesiredState(swerveModuleStates[mod.mModuleNumber], isOpenLoop);
+                        mod.setModuleState(swerveModuleStates[mod.mModuleNumber], isOpenLoop);
                 }
         }
 
@@ -94,7 +94,7 @@ public class Swerve extends SubsystemBase {
                 SwerveDriveKinematics.desaturateWheelSpeeds(desiredStates, SwerveConstants.kMaxSpeed);
 
                 for (SwerveModule mod : mSwerveMods) {
-                        mod.setDesiredState(desiredStates[mod.mModuleNumber], false);
+                        mod.setModuleState(desiredStates[mod.mModuleNumber], false);
                 }
         }
 
@@ -180,8 +180,7 @@ public class Swerve extends SubsystemBase {
                 }
         }
 
-        @Override
-        public void periodic() {
+        private void displayDashboard() {
                 // SwerveUtils.megaTagPoseEstimator(swervePoseEstimator , gyro);       
                 swervePoseEstimator.update(getGyroYaw(), getModulePositions());
                 SmartDashboard.putString(DashboardConstants.SwerveKeyConstants.kCurrentPoseKey, swervePoseEstimator.getEstimatedPosition().toString());
@@ -198,5 +197,10 @@ public class Swerve extends SubsystemBase {
                         SmartDashboard.putNumber(DashboardConstants.SwerveKeyConstants.kModKey + mod.mModuleNumber + DashboardConstants.SwerveKeyConstants.kVelocityKey,
                                         mod.getState().speedMetersPerSecond);
                 }
+        }
+
+        @Override
+        public void periodic() {
+                displayDashboard();
         }
 }

@@ -19,6 +19,16 @@ import frc.robot.Subsystems.Swerve.Swerve;
 @SuppressWarnings("unused")
 public class RobotContainer {
 
+  /* Driver Buttons */
+
+	private CommandXboxController mDriverController;
+
+
+	/* Mechanism buttons */
+
+	/* Subsystems */
+	public final Swerve mSwerve;
+
 	private void configureDefaultCommands() {
 		mSwerve.setDefaultCommand(
 				new TeleopDrive(
@@ -35,17 +45,7 @@ public class RobotContainer {
 		return new PathPlannerAuto("TestAuto");
 	}
 
-	/* Driver Buttons */
-
-	private CommandXboxController mDriverController;
-
-
-	/* Mechanism buttons */
-
-	/* Subsystems */
-	public final Swerve mSwerve;
-
-	Pose2d targetPose = new Pose2d(1, -15, Rotation2d.fromDegrees(0));
+	//Pose2d targetPose = new Pose2d(1, -15, Rotation2d.fromDegrees(0));
 
 	public RobotContainer() {
 
@@ -58,7 +58,7 @@ public class RobotContainer {
 
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
-		autoSelector();
+		configureAutoSelector();
 		configureDefaultCommands();
 		configureButtonBindings();
 	}
@@ -67,7 +67,7 @@ public class RobotContainer {
 	public SendableChooser<PathPlannerAuto> m_AutoChooserGame;
 
 	// Chosses an auto for Path Planner
-	private void autoSelector() {
+	private void configureAutoSelector() {
 		m_AutoChooserGame = new SendableChooser<PathPlannerAuto>();
 
 		// Game Autos
