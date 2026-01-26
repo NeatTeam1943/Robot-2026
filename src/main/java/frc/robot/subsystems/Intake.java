@@ -6,6 +6,7 @@ package frc.robot.subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import edu.wpi.first.wpilibj.AnalogInput;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap.IntakeMap;
 import frc.robot.constants.IntakeConstants;
@@ -15,9 +16,13 @@ public class Intake extends SubsystemBase {
   private TalonFX mIntakeMaster;
   private TalonFX mIntakeFollower;
 
+  private AnalogInput mIntakeToTransportDistanceSensor;
+
   public Intake() {
     mIntakeMaster = new TalonFX(IntakeMap.kMasterMotorPort);
     mIntakeFollower = new TalonFX(IntakeMap.kFollowerMotorPort);
+
+    mIntakeToTransportDistanceSensor = new AnalogInput(IntakeMap.kIntakeToTransportDistanceSensorPort);
   }
 
   public void intake() {
