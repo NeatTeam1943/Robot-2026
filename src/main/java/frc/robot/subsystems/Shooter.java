@@ -6,6 +6,7 @@ package frc.robot.subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap.ShooterMap;
 
@@ -13,15 +14,21 @@ public class Shooter extends SubsystemBase {
   
   private TalonFX mShooterMaster;
   private TalonFX mShooterFollower;
+  private DigitalInput mBallOutPhotoSwitch;
 
   public Shooter() {
     mShooterMaster = new TalonFX(ShooterMap.kMasterMotorPort);
     mShooterFollower = new TalonFX(ShooterMap.kFollowerMotorPort);
+    mBallOutPhotoSwitch = new DigitalInput(ShooterMap.kBallOutPhotoSwitchPort);
   }
 
   public void shoot(double speed) {
     mShooterMaster.set(speed);
     mShooterFollower.set(speed);
+  }
+
+  public boolean getPhotoSwitchState() {
+    return mBallOutPhotoSwitch.get();
   }
 
   @Override
