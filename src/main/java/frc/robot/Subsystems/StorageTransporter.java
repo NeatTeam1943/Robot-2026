@@ -9,11 +9,11 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 
-public class StorageTransportSubsystem extends SubsystemBase {
+public class StorageTransporter extends SubsystemBase {
   
   private TalonFX mMotor;
 
-  public StorageTransportSubsystem() {
+  public StorageTransporter() {
     mMotor = new TalonFX(RobotMap.StorageTransportConstants.kMotorPort);
   }
 
