@@ -28,19 +28,19 @@ public class TeleopDrive extends Command {
     }
 
     private Translation2d getTranslation() {
-        double translationVal = MathUtil.applyDeadband(mTranslationSupplier.getAsDouble(), RobotMap.kStickDeadband);
-        double strafeVal = MathUtil.applyDeadband(mStrafeSupplier.getAsDouble(), RobotMap.kStickDeadband);
+        double translationVal = MathUtil.applyDeadband(mTranslationSupplier.getAsDouble(), RobotMap.ControllerMap.kStickDeadband);
+        double strafeVal = MathUtil.applyDeadband(mStrafeSupplier.getAsDouble(), RobotMap.ControllerMap.kStickDeadband);
 
         return new Translation2d(translationVal, strafeVal).times(SwerveConstants.kMaxSpeed);
     }
 
     private double getRotation() {
-        double rotationVal = MathUtil.applyDeadband(mRotationSupplier.getAsDouble(), RobotMap.kStickDeadband);
+        double rotationVal = MathUtil.applyDeadband(mRotationSupplier.getAsDouble(), RobotMap.ControllerMap.kStickDeadband);
 
         return rotationVal * SwerveConstants.kMaxAngularVelocity;
     }
 
-    private boolean getFieldRelative() {
+    private boolean isFieldRelative() {
         return !mRobotCentricSupplier.getAsBoolean();
     }
 
@@ -50,7 +50,7 @@ public class TeleopDrive extends Command {
         mSwerve.drive(
                 getTranslation(),
                 getRotation(),
-                getFieldRelative(),
+                isFieldRelative(),
                 true);
     }
 }
