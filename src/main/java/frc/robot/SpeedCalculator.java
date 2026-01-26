@@ -8,7 +8,7 @@ public class SpeedCalculator {
     }
 
     /** returns the speed of the input for manual and testing use */
-    public static double calculateByVaule(double speed) {
+    public static double calculateByValue(double speed) {
         return speed;
     } 
 }

@@ -27,7 +27,7 @@ public class Shooter extends SubsystemBase {
     mShooterFollower.set(speed);
   }
 
-  public boolean getPhotoSwitchState() {
+  public boolean isBallInShooter() {
     return mBallOutPhotoSwitch.get();
   }
 
