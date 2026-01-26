@@ -1,23 +1,90 @@
 package frc.robot;
 
+import com.pathplanner.lib.commands.PathPlannerAuto;
+
+import edu.wpi.first.cameraserver.CameraServer;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.XboxController;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.robot.RobotMap.OperatorConstants;
+import frc.robot.RobotMap.ControllerMap;
+import frc.robot.Commands.SwerveCommands.TeleopDrive;
+import frc.robot.Subsystems.Swerve.Swerve;
+// import frc.robot.Subsystems.Swerve.SysidSwerve;
 
+@SuppressWarnings("unused")
 public class RobotContainer {
-  private final CommandXboxController mDriverController;
 
-  public RobotContainer() {
-    mDriverController = new CommandXboxController(OperatorConstants.kDriverControllerPort);
-    
-    
-    configureBindings();
-  }
+	private void configureDefaultCommands() {
+		mSwerve.setDefaultCommand(
+				new TeleopDrive(
+						mSwerve,
+						() -> mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kStrafeAxis),
+() -> mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kTranslationAxis),
+() -> -mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kRotationAxis),
+						() -> mDriverController.leftBumper().getAsBoolean()));
 
-  private void configureBindings() {
-  }
-  public Command getAutonomousCommand() {
-    return null;  
-  }
+		
+	}
+
+	public Command getAutonomousCommand() {
+		return new PathPlannerAuto("TestAuto");
+	}
+
+	/* Driver Buttons */
+
+	private CommandXboxController mDriverController;
+
+
+	/* Mechanism buttons */
+
+	/* Subsystems */
+	public final Swerve mSwerve;
+
+	Pose2d targetPose = new Pose2d(1, -15, Rotation2d.fromDegrees(0));
+
+	public RobotContainer() {
+
+		mDriverController = new CommandXboxController(RobotMap.ControllerMap.DriveController.kDriverControllerPort);
+
+		/* Subsystems */
+		mSwerve = new Swerve();
+		//mSwerve = new Sysid(); // Use this for sysid testing 
+		//comment the first one when testing Sysid Since it won't work otherwise it will declare 2 motors on same port
+
+		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
+		setNamedCommands();
+		autoSelector();
+		configureDefaultCommands();
+		configureButtonBindings();
+	}
+
+	// Path Planner
+	public SendableChooser<PathPlannerAuto> m_AutoChooserGame;
+
+	// Chosses an auto for Path Planner
+	private void autoSelector() {
+		m_AutoChooserGame = new SendableChooser<PathPlannerAuto>();
+
+		// Game Autos
+
+		m_AutoChooserGame.setDefaultOption(DashboardConstants.AutoNameKeyConstants.kNoneKey, null);
+		m_AutoChooserGame.addOption(DashboardConstants.AutoNameKeyConstants.kMoveForwardKey, new PathPlannerAuto(DashboardConstants.AutoNameKeyConstants.AutoNameConstants.kMoveForwardName));
+
+		SmartDashboard.putData(DashboardConstants.kAutoKey, m_AutoChooserGame);
+	}
+
+	private void setNamedCommands() {
+	}
+
+	public void configureButtonBindings() {
+		mDriverController.start().onTrue(new InstantCommand(() -> {
+			mSwerve.zeroHeading();
+		}));
+
+	}
 }
