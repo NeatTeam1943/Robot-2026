@@ -77,7 +77,6 @@ public class Robot extends TimedRobot {
 
   @Override
   public void disabledPeriodic() {
-    // Don't remove this section this is how you chouse an auto for PP
   }
 
   /**

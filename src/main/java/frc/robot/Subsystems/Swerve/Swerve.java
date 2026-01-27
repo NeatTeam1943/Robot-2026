@@ -1,7 +1,8 @@
 package frc.robot.Subsystems.Swerve;
 
-import frc.robot.DashboardConstants;
 import frc.robot.RobotMap;
+import frc.robot.Constants.DashboardConstants;
+import frc.robot.Constants.SwerveConstants;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -75,9 +76,7 @@ public class Swerve extends SubsystemBase {
 
                 double change = 1;
                 mSwerveMods[0].driveVelocity.Velocity /= change;
-                for (SwerveModule mod : mSwerveMods) {
-                        mod.setModuleState(swerveModuleStates[mod.mModuleNumber], isOpenLoop);
-                }
+                setModuleStates(swerveModuleStates, isOpenLoop);
         }
 
         public void stopSwerve() {
@@ -89,12 +88,12 @@ public class Swerve extends SubsystemBase {
         }
 
         /* Used by SwerveControllerCommand in Auto */
-        public void setModuleStates(SwerveModuleState[] desiredStates) {
+        public void setModuleStates(SwerveModuleState[] desiredStates, boolean isOpenLoop) {
 
                 SwerveDriveKinematics.desaturateWheelSpeeds(desiredStates, SwerveConstants.kMaxSpeed);
 
                 for (SwerveModule mod : mSwerveMods) {
-                        mod.setModuleState(desiredStates[mod.mModuleNumber], false);
+                        mod.setModuleState(desiredStates[mod.mModuleNumber], isOpenLoop);
                 }
         }
 
@@ -156,7 +155,7 @@ public class Swerve extends SubsystemBase {
         public void runPureVelocity(ChassisSpeeds speeds) {
                 var moduleStates = kinematics.toSwerveModuleStates(speeds);
                 SwerveDriveKinematics.desaturateWheelSpeeds(moduleStates, SwerveConstants.kMaxSpeed);
-                setModuleStates(moduleStates);
+                setModuleStates(moduleStates, false);
         }
 
         public void setHeading(Rotation2d heading) {

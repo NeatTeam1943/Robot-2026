@@ -13,6 +13,8 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.RobotMap.ControllerMap;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
+import frc.robot.Constants.AutoConstants;
+import frc.robot.Constants.DashboardConstants;
 import frc.robot.Subsystems.Swerve.Swerve;
 // import frc.robot.Subsystems.Swerve.SysidSwerve;
 
@@ -72,8 +74,8 @@ public class RobotContainer {
 
 		// Game Autos
 
-		m_AutoChooserGame.setDefaultOption(DashboardConstants.AutoNameKeyConstants.kNoneKey, null);
-		m_AutoChooserGame.addOption(DashboardConstants.AutoNameKeyConstants.kMoveForwardKey, new PathPlannerAuto(DashboardConstants.AutoNameKeyConstants.AutoNameConstants.kMoveForwardName));
+		m_AutoChooserGame.setDefaultOption(AutoConstants.AutoNameKeyConstants.kNoneKey, null);
+		m_AutoChooserGame.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey, new PathPlannerAuto(AutoConstants.AutoNameKeyConstants.AutoNameConstants.kMoveForwardName));
 
 		SmartDashboard.putData(DashboardConstants.kAutoKey, m_AutoChooserGame);
 	}
