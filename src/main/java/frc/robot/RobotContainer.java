@@ -42,7 +42,7 @@ public class RobotContainer {
 	}
 
 	public Command getAutonomousCommand() {
-		return new PathPlannerAuto("TestAuto");
+		return new PathPlannerAuto(m_AutoChooserGame.getSelected());
 	}
 
 	//Pose2d targetPose = new Pose2d(1, -15, Rotation2d.fromDegrees(0));
