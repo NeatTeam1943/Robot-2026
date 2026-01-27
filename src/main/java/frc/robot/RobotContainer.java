@@ -15,8 +15,9 @@ import frc.robot.RobotMap.ControllerMap;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
+import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
-// import frc.robot.Subsystems.Swerve.SysidSwerve;
+import frc.robot.Subsystems.Swerve.SysidSwerve;
 
 @SuppressWarnings("unused")
 public class RobotContainer {
