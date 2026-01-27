@@ -6,22 +6,18 @@ package frc.robot.Subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import edu.wpi.first.wpilibj.AnalogInput;
 import edu.wpi.first.wpilibj.DigitalInput;
-import edu.wpi.first.wpilibj.motorcontrol.MotorController;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 
 public class NeckTransportSubsystem extends SubsystemBase {
   private TalonFX mMotor;
 
-  private DigitalInput mExitPhotoSwitch;
-  private AnalogInput mEntryDistanceSwitch;
+  private DigitalInput mPhotoSwitch;
 
   public NeckTransportSubsystem() {
     mMotor = new TalonFX(RobotMap.NeckTransportMap.kMotorPort);
-    mExitPhotoSwitch = new DigitalInput(RobotMap.NeckTransportMap.kPhotoSwitchPort);
-    mEntryDistanceSwitch = new AnalogInput(RobotMap.NeckTransportMap.kDistanceSwitchPort);
+    mPhotoSwitch = new DigitalInput(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort);
   }
 
   public void transport(double speed) {
@@ -29,10 +25,7 @@ public class NeckTransportSubsystem extends SubsystemBase {
   }
 
   public boolean getPhotoSwitch() {
-    return mExitPhotoSwitch.get();
+    return mPhotoSwitch.get();
   }
 
-  public double getDistanceSwitch() {
-    return mEntryDistanceSwitch.getValue();
-  }
 }

@@ -6,7 +6,7 @@ public final class RobotMap {
   }
   public static class NeckTransportMap {
     public static final int kMotorPort = 0;
-    public static final int kPhotoSwitchPort = 0;
-    public static final int kDistanceSwitchPort = 0;
+    public static final int kEntryPhotoSwitchPort = 0;
+    public static final int kExitPhotoSwitchPort = 0;
   }
 }
