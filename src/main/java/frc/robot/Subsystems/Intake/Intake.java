@@ -13,21 +13,14 @@ import frc.robot.constants.IntakeConstants;
 
 public class Intake extends SubsystemBase {
   
-  private TalonFX mIntakeMaster;
-  private TalonFX mIntakeFollower;
-
-  private AnalogInput mIntakeToTransportDistanceSensor;
+  private TalonFX mIntakeMotor;
 
   public Intake() {
-    mIntakeMaster = new TalonFX(IntakeMap.kMasterMotorPort);
-    mIntakeFollower = new TalonFX(IntakeMap.kFollowerMotorPort);
-
-    mIntakeToTransportDistanceSensor = new AnalogInput(IntakeMap.kIntakeToTransportDistanceSensorPort);
+    mIntakeMotor = new TalonFX(IntakeMap.kMotorPort);
   }
 
   public void intake() {
-    mIntakeMaster.set(IntakeConstants.kIntakeSpeed);
-    mIntakeFollower.set(IntakeConstants.kIntakeSpeed);
+    mIntakeMotor.set(IntakeConstants.kIntakeSpeed);
   }
 
   @Override

@@ -99,11 +99,10 @@ public final class RobotMap {
                 public static String klimelightName = "limelight-neat";
         }
 
-	public static class IntakeMap {
-		public static final int kMasterMotorPort = 0; // TOOD: Need to be set
-		public static final int kFollowerMotorPort = 0; // TOOD: Need to be set
-    
-		public static final int kIntakeToTransportDistanceSensorPort = 0; // TOOD: Need to be set
-	}
+        public static class IntakeMap {
+          public static final int kMotorPort = 0; // TOOD: Need to be set
+          
+          public static final int kIntakeToTransportDistanceSensorPort = 0; // TOOD: Need to be set
+        }
 }
 
