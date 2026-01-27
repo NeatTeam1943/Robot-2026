@@ -3,6 +3,8 @@ package frc.robot.Subsystems.Swerve;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 
+import frc.robot.Constants.SwerveConstants;
+
 public final class SwerveCTREConfigs {
     public TalonFXConfiguration swerveAngleFXConfig = new TalonFXConfiguration();
     public TalonFXConfiguration swerveDriveFXConfig = new TalonFXConfiguration();

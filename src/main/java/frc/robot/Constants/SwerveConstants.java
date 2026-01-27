@@ -1,4 +1,4 @@
-package frc.robot.Subsystems.Swerve;
+package frc.robot.Constants;
 
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
