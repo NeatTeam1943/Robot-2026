@@ -22,10 +22,10 @@ public class TeleopDrive extends Command {
         mSwerve = swerve;
         addRequirements(mSwerve);
 
-        this.mTranslationSupplier = translationSupplier;
-        this.mStrafeSupplier = strafeSupplier;
-        this.mRotationSupplier = rotationSupplier;
-        this.mRobotCentricSupplier = robotCentricSupplier;
+        mTranslationSupplier = translationSupplier;
+        mStrafeSupplier = strafeSupplier;
+        mRotationSupplier = rotationSupplier;
+        mRobotCentricSupplier = robotCentricSupplier;
     }
 
     private Translation2d getTranslation() {

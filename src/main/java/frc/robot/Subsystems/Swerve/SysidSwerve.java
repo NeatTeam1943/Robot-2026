@@ -143,7 +143,7 @@ public class SysidSwerve extends Swerve {
                     mod3.getAngleMotor().setVoltage(voltage.in(Volts));
                 },
                         log -> {
-                            log.motor("Angle Motor of moudle number : 0 ")
+                            log.motor("Angle Motor of module number : 0 ")
                                     .voltage(
                                             m_appliedVoltage.mut_replace(
                                                     mod0.getAngleMotor()
@@ -163,7 +163,7 @@ public class SysidSwerve extends Swerve {
                                                     .getVelocity()
                                                     .getValueAsDouble(),
                                                     MetersPerSecond));
-                            log.motor("Angle Motor of moudle number : 1 ")
+                            log.motor("Angle Motor of module number : 1 ")
                                     .voltage(
                                             m_appliedVoltage.mut_replace(
                                                     mod1.getAngleMotor()
@@ -183,7 +183,7 @@ public class SysidSwerve extends Swerve {
                                                     .getVelocity()
                                                     .getValueAsDouble(),
                                                     MetersPerSecond));
-                            log.motor("Angle Motor of moudle number : 2 ")
+                            log.motor("Angle Motor of module number : 2 ")
                                     .voltage(
                                             m_appliedVoltage.mut_replace(
                                                     mod2.getAngleMotor()
@@ -203,7 +203,7 @@ public class SysidSwerve extends Swerve {
                                                     .getVelocity()
                                                     .getValueAsDouble(),
                                                     MetersPerSecond));
-                            log.motor("Angle Motor of moudle number : 3 ")
+                            log.motor("Angle Motor of module number : 3 ")
                                     .voltage(
                                             m_appliedVoltage.mut_replace(
                                                     mod3.getAngleMotor()

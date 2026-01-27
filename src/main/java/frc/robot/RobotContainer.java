@@ -11,6 +11,8 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.RobotMap.ControllerMap;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Constants.AutoConstants;
@@ -18,6 +20,7 @@ import frc.robot.Constants.DashboardConstants;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.Swerve.SysidSwerve;
+
 
 @SuppressWarnings("unused")
 public class RobotContainer {
@@ -31,6 +34,7 @@ public class RobotContainer {
 
 	/* Subsystems */
 	public final Swerve mSwerve;
+	//public final SysidSwerve mSwerve; //use this for sysid testing
 
 	private void configureDefaultCommands() {
 		mSwerve.setDefaultCommand(
@@ -56,7 +60,7 @@ public class RobotContainer {
 
 		/* Subsystems */
 		mSwerve = new Swerve();
-		//mSwerve = new Sysid(); // Use this for sysid testing 
+		//mSwerve = new SysidSwerve(); // Use this for sysid testing 
 		//comment the first one when testing Sysid Since it won't work otherwise it will declare 2 motors on same port
 
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
@@ -76,7 +80,8 @@ public class RobotContainer {
 		// Game Autos
 
 		m_AutoChooserGame.setDefaultOption(AutoConstants.AutoNameKeyConstants.kNoneKey, null);
-		m_AutoChooserGame.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey, new PathPlannerAuto(AutoConstants.AutoNameKeyConstants.AutoNameConstants.kMoveForwardName));
+		m_AutoChooserGame.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey,
+		 new PathPlannerAuto(AutoConstants.AutoNameKeyConstants.AutoNameConstants.kMoveForwardName));
 
 		SmartDashboard.putData(DashboardConstants.kAutoKey, m_AutoChooserGame);
 	}
@@ -88,6 +93,5 @@ public class RobotContainer {
 		mDriverController.start().onTrue(new InstantCommand(() -> {
 			mSwerve.zeroHeading();
 		}));
-
 	}
 }
