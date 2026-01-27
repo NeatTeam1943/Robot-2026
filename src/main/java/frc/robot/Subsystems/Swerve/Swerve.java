@@ -69,7 +69,7 @@ public class Swerve extends SubsystemBase {
                                                                                                      // the robot starts
                                                                                                      // facing the
                                                                                                      // driver
-                                                                                -translation.getY()*SwerveConstants.kYControllerTranslationMultiplier,
+                                                                                translation.getY()*SwerveConstants.kYControllerTranslationMultiplier,
                                                                                 rotation));
                 SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, SwerveConstants.kMaxSpeed);
 
