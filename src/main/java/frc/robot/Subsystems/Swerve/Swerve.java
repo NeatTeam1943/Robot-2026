@@ -97,6 +97,18 @@ public class Swerve extends SubsystemBase {
                 }
         }
 
+         // private void megaTagPoseEstimation() {
+        //         PoseEstimate mt1 = LimelightHelpers
+        //                         .getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName);
+
+        //         if (SwerveUtils.isValidPoseUpdate(mt1)) {
+        //                 swervePoseEstimator.setVisionMeasurementStdDevs(VecBuilder.fill(.5, .5, 9999999));
+        //                 swervePoseEstimator.addVisionMeasurement(
+        //                                 mt1.pose,
+        //                                 mt1.timestampSeconds);
+        //         }
+        // }
+
         public SwerveModuleState[] getModuleStates() {
                 SwerveModuleState[] states = new SwerveModuleState[RobotMap.SwerveMap.kModuleCount];
                 for (SwerveModule mod : mSwerveMods) {
