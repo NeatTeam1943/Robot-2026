@@ -5,6 +5,10 @@ import edu.wpi.first.wpilibj.XboxController;
 import frc.lib.util.SwerveModuleConstants;
 
 public final class RobotMap {
+        
+        public static class StorageTransportConstants {
+                public static final int kMotorPort = 0;
+        }
 
         public static final class SwerveMap {
                 public static final int kPigeonID = 1;
