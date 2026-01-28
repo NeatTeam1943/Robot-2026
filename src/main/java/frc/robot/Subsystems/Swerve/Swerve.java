@@ -50,7 +50,7 @@ public class Swerve extends SubsystemBase {
 
         }
 
-        public void drive(Translation2d translation, double rotation, boolean fieldRelative, boolean isOpenLoop) {
+        public void drive(Translation2d translation, double rotation, boolean fieldRelative) {
                 SwerveModuleState[] swerveModuleStates = SwerveConstants.kSwerveKinematics
                                 .toSwerveModuleStates(
                                                 fieldRelative ? ChassisSpeeds.fromFieldRelativeSpeeds(
@@ -76,11 +76,11 @@ public class Swerve extends SubsystemBase {
 
                 double change = 1;
                 mSwerveMods[0].driveVelocity.Velocity /= change;
-                setModuleStates(swerveModuleStates, isOpenLoop);
+                setModuleStates(swerveModuleStates);
         }
 
         public void stopSwerve() {
-                drive(new Translation2d(), 0, false, false);
+                drive(new Translation2d(), 0, false);
         }
 
         public static Command pathFindingCommand(Pose2d targetPose, PathConstraints constraints) {
@@ -88,26 +88,14 @@ public class Swerve extends SubsystemBase {
         }
 
         /* Used by SwerveControllerCommand in Auto */
-        public void setModuleStates(SwerveModuleState[] desiredStates, boolean isOpenLoop) {
+        public void setModuleStates(SwerveModuleState[] desiredStates) {
 
                 SwerveDriveKinematics.desaturateWheelSpeeds(desiredStates, SwerveConstants.kMaxSpeed);
 
                 for (SwerveModule mod : mSwerveMods) {
-                        mod.setModuleState(desiredStates[mod.mModuleNumber], isOpenLoop);
+                        mod.setModuleState(desiredStates[mod.mModuleNumber]);
                 }
         }
-
-        // private void megaTagPoseEstimation() {
-        //         PoseEstimate mt1 = LimelightHelpers
-        //                         .getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName);
-
-        //         if (SwerveUtils.isValidPoseUpdate(mt1)) {
-        //                 swervePoseEstimator.setVisionMeasurementStdDevs(VecBuilder.fill(.5, .5, 9999999));
-        //                 swervePoseEstimator.addVisionMeasurement(
-        //                                 mt1.pose,
-        //                                 mt1.timestampSeconds);
-        //         }
-        // }
 
         public SwerveModuleState[] getModuleStates() {
                 SwerveModuleState[] states = new SwerveModuleState[RobotMap.SwerveMap.kModuleCount];

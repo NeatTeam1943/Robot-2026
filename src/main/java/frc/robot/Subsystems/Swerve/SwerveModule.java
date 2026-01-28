@@ -54,13 +54,13 @@ public class SwerveModule {
     }
 
     @SuppressWarnings("deprecation")
-    public void setModuleState(SwerveModuleState desiredState, boolean isOpenLoop) {
+    public void setModuleState(SwerveModuleState desiredState) {
         desiredState = SwerveModuleState.optimize(desiredState, getState().angle);
         mAngleMotor.setControl(anglePosition.withPosition(desiredState.angle.getRotations()));
-        setSpeed(desiredState, isOpenLoop);
+        setSpeed(desiredState);
     }
 
-    private void setSpeed(SwerveModuleState desiredState, boolean isOpenLoop) {
+    private void setSpeed(SwerveModuleState desiredState) {
         driveVelocity.Velocity = Conversions.MPSToRPS(desiredState.speedMetersPerSecond,
                 SwerveConstants.kWheelCircumference);
         driveVelocity.FeedForward = mDriveFeedForward.calculate(desiredState.speedMetersPerSecond);
