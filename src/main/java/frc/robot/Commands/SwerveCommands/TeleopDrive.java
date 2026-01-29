@@ -51,7 +51,6 @@ public class TeleopDrive extends Command {
         mSwerve.drive(
                 getTranslation(),
                 getRotation(),
-                isFieldRelative(),
-                true);
+                isFieldRelative());
     }
 }

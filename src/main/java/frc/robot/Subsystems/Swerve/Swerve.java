@@ -155,7 +155,7 @@ public class Swerve extends SubsystemBase {
         public void runPureVelocity(ChassisSpeeds speeds) {
                 var moduleStates = kinematics.toSwerveModuleStates(speeds);
                 SwerveDriveKinematics.desaturateWheelSpeeds(moduleStates, SwerveConstants.kMaxSpeed);
-                setModuleStates(moduleStates, false);
+                setModuleStates(moduleStates);
         }
 
         public void setHeading(Rotation2d heading) {
