@@ -13,19 +13,19 @@ import frc.robot.RobotMap;
 public class NeckTransportSubsystem extends SubsystemBase {
   private TalonFX mMotor;
 
-  private DigitalInput mPhotoSwitch;
+  private DigitalInput mBallInEntranceToShooterSwitch;
 
   public NeckTransportSubsystem() {
     mMotor = new TalonFX(RobotMap.NeckTransportMap.kMotorPort);
-    mPhotoSwitch = new DigitalInput(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort);
+    mBallInEntranceToShooterSwitch = new DigitalInput(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort);
   }
 
   public void transport(double speed) {
     mMotor.set(speed);
   }
 
-  public boolean getPhotoSwitch() {
-    return mPhotoSwitch.get();
+  public boolean IsBallInEntranceToShooter() {
+    return mBallInEntranceToShooterSwitch.get();
   }
 
 }
