@@ -6,23 +6,27 @@ import frc.lib.util.SwerveModuleConstants;
 
 public final class RobotMap {
 
+        public static class NeckTransportMap {
+                public static final int kMotorPort = 0;
+                public static final int kEntryPhotoSwitchPort = 0;
+                public static final int kExitPhotoSwitchPort = 0;
+        }
 
-	public static class NeckTransportMap {
-		public static final int kMotorPort = 0;
-    		public static final int kEntryPhotoSwitchPort = 0;
-    		public static final int kExitPhotoSwitchPort = 0;
-  	}
-        
+        public static class TurretMap {
+                public static final int kMotorPort = 3;
+                public static final double kGearRatioToAngles = 360 / 12;
+        }
+
         public static class StorageTransportConstants {
                 public static final int kMotorPort = 0;
         }
 
-	public static final class SwerveMap {
+        public static final class SwerveMap {
                 public static final int kPigeonID = 1;
                 public static final int kModuleCount = 4;
 
                 /* Module Specific Constants */
-                public static final class FrontLeftModule{ // A1
+                public static final class FrontLeftModule { // A1
                         public static final int kModuleNumber = 0;
                         public static final int kAngleMotorPort = 11;
                         public static final int kDriveMotorPort = 12;
@@ -34,7 +38,7 @@ public final class RobotMap {
                                         kCanCoderID, kAngleOffset);
                 }
 
-                public static final class  FrontRightModule{ // B2
+                public static final class FrontRightModule { // B2
                         public static final int kModuleNumber = 1;
                         public static final int kAngleMotorPort = 41;
                         public static final int kDriveMotorPort = 42;
@@ -64,7 +68,7 @@ public final class RobotMap {
                         public static final int kDriveMotorPort = 32;
                         public static final int kCanCoderID = 33;
                         public static final Rotation2d kAngleOffset = Rotation2d.fromDegrees(
-                        66.45);
+                                        66.45);
                         public static final SwerveModuleConstants kConstants = new SwerveModuleConstants(
                                         kDriveMotorPort,
                                         kAngleMotorPort,
@@ -80,7 +84,7 @@ public final class RobotMap {
 
         public static final class ControllerMap {
 
-          public static final double kStickDeadband = 0.1;
+                public static final double kStickDeadband = 0.1;
 
                 public static final class DriveController {
                         public static final int kDriverControllerPort = 0;
@@ -100,14 +104,13 @@ public final class RobotMap {
         }
 
         public static class IntakeMap {
-          public static final int kMotorPort = 0; // TODO: Need to be set
+                public static final int kMotorPort = 0; // TODO: Need to be set
         }
-        
-	public static class ShooterMap {
-		public static final int kMasterMotorPort = 0; // TODO: Needs to be set
-		public static final int kFollowerMotorPort = 0; // TODO: Needs to be set
 
-    		public static final int kBallDetectorSwitchPort = 0; // TODO: Needs to be set
-  	}
+        public static class ShooterMap {
+                public static final int kMasterMotorPort = 0; // TODO: Needs to be set
+                public static final int kFollowerMotorPort = 0; // TODO: Needs to be set
+
+                public static final int kBallDetectorSwitchPort = 0; // TODO: Needs to be set
+        }
 }
-

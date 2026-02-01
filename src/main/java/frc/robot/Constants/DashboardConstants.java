@@ -1,11 +1,6 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package frc.robot.Constants;
 
-/** Add your docs here. */
-public final class DashboardConstants {
+public class DashboardConstants {
 
     public static final String kAutoKey = "Auto";
 
@@ -17,6 +12,11 @@ public final class DashboardConstants {
         public static final String kCANcoderKey = " CANcoder";
         public static final String kAngleKey = " Angle";
         public static final String kVelocityKey = " Velocity";
+    }
+
+    public static final class TurretConstants{
+        public static final String kMotorSpeedValue = "CurrentMotorSpeed";
+        public static final String kEncoderValue = "EncoderValue";
     }
     
 }
