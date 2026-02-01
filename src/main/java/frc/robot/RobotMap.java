@@ -14,13 +14,18 @@ public final class RobotMap {
                 public static final int kExitPhotoSwitchPort = 0;
         }
 
-        public static class StorageTransportConstants {
-                public static final int kMotorPort = 61;
-        }
-
         public final static class ClimbMap {
                 public static final double threshold = 1; // to be added
                 public static final int kMotorPort = 5;
+        }
+
+        public static class TurretMap {
+                public static final int kMotorPort = 3;
+                public static final double kGearRatioToAngles = 360 / 12;
+        }
+
+        public static class StorageTransportConstants {
+                public static final int kMotorPort = 0;
         }
 
         public static final class SwerveMap {
