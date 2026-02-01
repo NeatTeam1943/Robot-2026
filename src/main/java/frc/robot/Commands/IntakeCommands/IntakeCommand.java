@@ -3,19 +3,19 @@
 // the WPILib BSD license file in the root directory of this project.
 
 package frc.robot.Commands.IntakeCommands;
-import frc.robot.Constants.IntakeConstants;
+import java.util.function.DoubleSupplier;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Subsystems.Intake.Intake;
-import jdk.incubator.vector.VectorOperators.Test;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
-public class IntakeCommands extends Command {
+public class IntakeCommand extends Command {
   /** Creates a new IntakeCommands. */
-  private boolean mIsIstake;
+  private DoubleSupplier mSpeedSupplier;
   private Intake mIntake;
-  public IntakeCommands(boolean isIntake,Intake intake) {
+  public IntakeCommand(Intake intake, DoubleSupplier speedSupplier) {
     // Use addRequirements() here to declare subsystem dependencies.
-    mIsIstake = isIntake;
+    mSpeedSupplier = speedSupplier;
     mIntake = intake;
 
     addRequirements(mIntake);
@@ -24,18 +24,20 @@ public class IntakeCommands extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    mIntake.move(0, mIsIstake);
+    mIntake.intake(0);
   }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    mIntake.move(IntakeConstants.test.kIntakeSpeed, mIsIstake);
+    mIntake.intake(mSpeedSupplier.getAsDouble());
   }
 
   // Called once the command ends or is interrupted.
   @Override
-  public void end(boolean interrupted) {}
+  public void end(boolean interrupted) {
+    mIntake.intake(0);
+  }
 
   // Returns true when the command should end.
   @Override

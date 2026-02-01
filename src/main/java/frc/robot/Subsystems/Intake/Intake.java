@@ -11,15 +11,13 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 public class Intake extends SubsystemBase {
   /** Creates a new Intake. */
   private TalonFX mTalonFX;
-  public Intake(TalonFX talonFX) {
-    mTalonFX = talonFX;
+  public Intake(int port) {
+    mTalonFX = new TalonFX(port);
   }
-  public void move(double speed,boolean isIntake){
-    if (isIntake) 
-      mTalonFX.set(speed);
-    else
-      mTalonFX.set(-speed);
+  public void intake(double speed){
+    mTalonFX.set(speed);
   }
+
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
