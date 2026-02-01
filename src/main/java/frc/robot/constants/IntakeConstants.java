@@ -5,7 +5,7 @@
 package frc.robot.Constants;
 
 /** Add your docs here. */
-public class IntakeConstants {
+public final class IntakeConstants {
             public static final double kIntakeSpeed = 0.5;
 
 }

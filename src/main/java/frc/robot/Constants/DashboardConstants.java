@@ -5,7 +5,7 @@
 package frc.robot.Constants;
 
 /** Add your docs here. */
-public class DashboardConstants {
+public final class DashboardConstants {
 
     public static final String kAutoKey = "Auto";
 

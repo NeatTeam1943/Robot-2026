@@ -100,9 +100,7 @@ public final class RobotMap {
         }
 
         public static class IntakeMap {
-          public static final int kMotorPort = 0; // TOOD: Need to be set
-          
-          public static final int kIntakeToTransportDistanceSensorPort = 0; // TOOD: Need to be set
+          public static final int kMotorPort = 0; // TODO: Need to be set
         }
 }
 
