@@ -6,23 +6,20 @@ package frc.robot.Subsystems.Intake;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import edu.wpi.first.wpilibj.AnalogInput;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.RobotMap.IntakeMap;
-import frc.robot.constants.IntakeConstants;
 
 public class Intake extends SubsystemBase {
-  
-  private TalonFX mIntakeMotor;
-
-  public Intake() {
-    mIntakeMotor = new TalonFX(IntakeMap.kMotorPort);
+  /** Creates a new Intake. */
+  private TalonFX mTalonFX;
+  public Intake(TalonFX talonFX) {
+    mTalonFX = talonFX;
   }
-
-  public void intake() {
-    mIntakeMotor.set(IntakeConstants.kIntakeSpeed);
+  public void move(double speed,boolean isIntake){
+    if (isIntake) 
+      mTalonFX.set(speed);
+    else
+      mTalonFX.set(-speed);
   }
-
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
