@@ -1,5 +1,8 @@
 package frc.robot;
 
+import java.util.function.DoubleSupplier;
+
+import com.ctre.phoenix6.hardware.TalonFX;
 import com.pathplanner.lib.commands.PathPlannerAuto;
 
 import edu.wpi.first.cameraserver.CameraServer;
@@ -14,21 +17,21 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.RobotMap.ControllerMap;
+import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
+import frc.robot.Subsystems.Intake.Intake;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.Swerve.SysidSwerve;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 
 @SuppressWarnings("unused")
 public class RobotContainer {
 
-  /* Driver Buttons */
-
 	private CommandXboxController mDriverController;
-
 
 	/* Mechanism buttons */
 
@@ -57,8 +60,9 @@ public class RobotContainer {
 	public RobotContainer() {
 
 		mDriverController = new CommandXboxController(RobotMap.ControllerMap.DriveController.kDriverControllerPort);
-
+		
 		/* Subsystems */
+		
 		mSwerve = new Swerve();
 		//mSwerve = new SysidSwerve(); // Use this for sysid testing 
 		//comment the first one when testing Sysid Since it won't work otherwise it will declare 2 motors on same port

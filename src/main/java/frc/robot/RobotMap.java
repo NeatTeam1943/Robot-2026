@@ -6,17 +6,18 @@ import frc.lib.util.SwerveModuleConstants;
 
 public final class RobotMap {
 
-  public static class NeckTransportMap {
-    public static final int kMotorPort = 0;
-    public static final int kEntryPhotoSwitchPort = 0;
-    public static final int kExitPhotoSwitchPort = 0;
-  }
+
+	public static class NeckTransportMap {
+		public static final int kMotorPort = 0;
+    		public static final int kEntryPhotoSwitchPort = 0;
+    		public static final int kExitPhotoSwitchPort = 0;
+  	}
         
         public static class StorageTransportConstants {
                 public static final int kMotorPort = 0;
         }
 
-        public static final class SwerveMap {
+	public static final class SwerveMap {
                 public static final int kPigeonID = 1;
                 public static final int kModuleCount = 4;
 
@@ -97,4 +98,9 @@ public final class RobotMap {
         public static final class VisionMap {
                 public static String klimelightName = "limelight-neat";
         }
+
+        public static class IntakeMap {
+          public static final int kMotorPort = 0; // TODO: Need to be set
+        }
 }
+
