@@ -15,7 +15,7 @@ public class NeckTransporter extends SubsystemBase {
 
   private DigitalInput mBallInEntranceToShooterSwitch;
 
-  public NeckTransportSubsystem() {
+  public NeckTransporter() {
     mMotor = new TalonFX(RobotMap.NeckTransportMap.kMotorPort);
     mBallInEntranceToShooterSwitch = new DigitalInput(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort);
   }
