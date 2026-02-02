@@ -7,15 +7,15 @@ package frc.robot.Commands.ClimbCommands;
 import java.util.function.DoubleSupplier;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.Subsystems.Climb;
+import frc.robot.Subsystems.Climber;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class ClimbCommand extends Command {
-  private Climb mClimb;
+  private Climber mClimb;
   private DoubleSupplier mSpeedSupplier;
 
   /** Creates a new ClimbCommand. */
-  public ClimbCommand(Climb climb, DoubleSupplier speedSupplier) {
+  public ClimbCommand(Climber climb, DoubleSupplier speedSupplier) {
     mClimb = climb;
     mSpeedSupplier = speedSupplier;
     // Use addRequirements() here to declare subsystem dependencies.
@@ -25,19 +25,19 @@ public class ClimbCommand extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    mClimb.run(0);
+    mClimb.Climb(0);
   }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    mClimb.run(mSpeedSupplier.getAsDouble());
+    mClimb.Climb(mSpeedSupplier.getAsDouble());
   }
 
   // Called once the command ends or is interrupted.
   @Override
   public void end(boolean interrupted) {
-    mClimb.run(0);
+    mClimb.Climb(0);
   }
 
   // Returns true when the command should end.
