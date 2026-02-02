@@ -21,7 +21,7 @@ import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
-import frc.robot.Subsystems.Intake.Intake;
+import frc.robot.Subsystems.Intake;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.Swerve.SysidSwerve;

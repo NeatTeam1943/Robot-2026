@@ -1,6 +1,6 @@
 package frc.robot.Commands.IntakeCommands;
 
-import frc.robot.Subsystems.Intake.Intake;
+import frc.robot.Subsystems.Intake;
 
 public class IntakeCommandByConstant extends IntakeCommand {
 
