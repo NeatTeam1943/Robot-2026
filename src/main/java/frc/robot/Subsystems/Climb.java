@@ -11,7 +11,7 @@ import frc.robot.Constants.ClimbConstants;
 
 public class Climb extends SubsystemBase {
   private TalonFX mMotor;
-
+  
   /** Creates a new Climb. */
   public Climb() {
     mMotor = new TalonFX(ClimbConstants.kMotorPort);
