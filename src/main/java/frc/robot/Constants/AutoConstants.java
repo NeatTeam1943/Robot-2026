@@ -5,7 +5,7 @@
 package frc.robot.Constants;
 
 /** Add your docs here. */
-public class AutoConstants {
+public final class AutoConstants {
     public static final class AutoNameKeyConstants {
         public static final String kNoneKey = "None";
         public static final String kMoveForwardKey = "Move Forward";

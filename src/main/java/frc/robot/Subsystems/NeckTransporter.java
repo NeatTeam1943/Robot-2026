@@ -10,7 +10,7 @@ import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 
-public class NeckTransportSubsystem extends SubsystemBase {
+public class NeckTransporter extends SubsystemBase {
   private TalonFX mMotor;
 
   private DigitalInput mBallInEntranceToShooterSwitch;
