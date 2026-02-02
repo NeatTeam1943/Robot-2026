@@ -14,12 +14,12 @@ public class Shooter extends SubsystemBase {
   
   private TalonFX mShooterMaster;
   private TalonFX mShooterFollower;
-  private DigitalInput mBallOutPhotoSwitch;
+  private DigitalInput mBallDetectorSwitch;
 
   public Shooter() {
     mShooterMaster = new TalonFX(ShooterMap.kMasterMotorPort);
     mShooterFollower = new TalonFX(ShooterMap.kFollowerMotorPort);
-    mBallOutPhotoSwitch = new DigitalInput(ShooterMap.kBallOutPhotoSwitchPort);
+    mBallDetectorSwitch = new DigitalInput(ShooterMap.kBallDetectorSwitchPort);
   }
 
   public void shoot(double speed) {
@@ -27,8 +27,12 @@ public class Shooter extends SubsystemBase {
     mShooterFollower.set(speed); //TODO: figure out how to create a follower on talonFX
   }
 
-  public boolean isEmpty() {
-    return mBallOutPhotoSwitch.get();
+  public boolean isShooterLoaded() {
+    return mBallDetectorSwitch.get();
+  }
+
+  public double getVelocity() {
+    return mShooterMaster.getVelocity().getValueAsDouble();
   }
 
   @Override
