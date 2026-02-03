@@ -14,7 +14,7 @@ public final class RobotMap {
 
         public static class TurretMap {
                 public static final int kMotorPort = 3;
-                public static final double kGearRatioToAngles = 360 / 12;
+                public static final double kGearRatioToDegrees = 360 / 12;
         }
 
         public static class StorageTransportConstants {
