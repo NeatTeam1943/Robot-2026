@@ -10,7 +10,7 @@ public class RotaitonConstnats {
 
     public static final double kXyAngleThreshold = 1;
 
-    public static final Translation2d kHubPosition = new Translation2d(4.62 , 4.03);
+    public static final Translation2d kHubMiddle = new Translation2d(4.62 , 4.03); // in meters
 
     public static final double kJoystickDeadBand = 0.05;
 }
