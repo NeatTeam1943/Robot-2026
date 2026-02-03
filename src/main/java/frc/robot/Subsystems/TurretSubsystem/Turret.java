@@ -20,7 +20,7 @@ public class Turret extends SubsystemBase {
     }
 
     public double getRotation() {
-        return mMotor.getRotorPosition().getValueAsDouble() * RobotMap.TurretMap.kGearRatioToAngles;
+        return mMotor.getRotorPosition().getValueAsDouble() * RobotMap.TurretMap.kGearRatioToDegrees;
     }
 
     @Override
