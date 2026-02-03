@@ -17,6 +17,9 @@ public final class RobotMap {
         public static class StorageTransportConstants {
                 public static final int kMotorPort = 61;
         }
+        public final static class ClimbConstants {
+                public static final double maxEngelse = 1; //to be added
+        }
 
 	public static final class SwerveMap {
                 public static final int kPigeonID = 1;
