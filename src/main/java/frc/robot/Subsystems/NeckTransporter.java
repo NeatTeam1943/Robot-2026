@@ -27,7 +27,7 @@ public class NeckTransporter extends SubsystemBase {
     mMotor.set(speed);
   }
 
-  public boolean IsBallInEntranceToShooter() {
+  public boolean isBallInEntranceToShooter() {
     return mBallInEntranceToShooterSwitch.get();
   }
 

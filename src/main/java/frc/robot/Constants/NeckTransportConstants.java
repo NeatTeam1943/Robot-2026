@@ -6,5 +6,5 @@ package frc.robot.Constants;
 
 /** Add your docs here. */
 public final class NeckTransportConstants {
-    
+    public static final double kSpeedWhileWorking = 0.4;
 }
