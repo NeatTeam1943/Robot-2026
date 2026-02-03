@@ -1,5 +1,7 @@
 package frc.robot.Constants;
 
-public class ClimbConstants {
-    public final static int kMotorPort = 3;
+import edu.wpi.first.wpilibj.XboxController;
+
+public final class ClimberConstants {
+    public final static double climbSpeedConstants = 0.5;
 }

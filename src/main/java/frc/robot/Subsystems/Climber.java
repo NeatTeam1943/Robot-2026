@@ -13,12 +13,16 @@ public class Climber extends SubsystemBase {
   private TalonFX mMotor;
   
   /** Creates a new Climb. */
-  public Climber() {
-    mMotor = new TalonFX(RobotMap.ClimberMap.kMotorPort); 
+  public Climber (TalonFX motor) {
+    mMotor = motor;
   }
 
   public void Climb(double speed){
     mMotor.set(speed);
+  }
+
+  public double GetEncoderValue(){
+    return mMotor.getRotorPosition().getValueAsDouble();
   }
 
   @Override

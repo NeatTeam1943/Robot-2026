@@ -8,16 +8,15 @@ import java.util.function.DoubleSupplier;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Subsystems.Climber;
+import frc.robot.Constants.ClimberConstants;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class ClimbCommand extends Command {
   private Climber mClimb;
-  private DoubleSupplier mSpeedSupplier;
 
   /** Creates a new ClimbCommand. */
-  public ClimbCommand(Climber climb, DoubleSupplier speedSupplier) {
+  public ClimbCommand(Climber climb) {
     mClimb = climb;
-    mSpeedSupplier = speedSupplier;
     // Use addRequirements() here to declare subsystem dependencies.
     addRequirements(mClimb);
   }
@@ -31,7 +30,7 @@ public class ClimbCommand extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    mClimb.Climb(mSpeedSupplier.getAsDouble());
+    mClimb.Climb(ClimberConstants.climbSpeedConstants);
   }
 
   // Called once the command ends or is interrupted.
@@ -43,6 +42,6 @@ public class ClimbCommand extends Command {
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    return false;
+    return mClimb.GetEncoderValue() >= 1;
   }
 }
