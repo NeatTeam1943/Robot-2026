@@ -2,6 +2,8 @@ package frc.robot.Commands.TurretCommands;
 
 import java.util.function.Supplier;
 
+import com.fasterxml.jackson.core.ErrorReportConfiguration;
+
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -20,33 +22,33 @@ public class Rotate {
     private static Supplier<Translation2d> delta2d;
 
     static {
-        xyPID = new PIDController(RotaitonConstnats.kXyP, RotaitonConstnats.kXyI, RotaitonConstnats.kXyD);
+        xyPID = new PIDController(RotationConstnats.kXyP, RotationConstnats.kXyI, RotationConstnats.kXyD);
 
-        xyPID.setTolerance(RotaitonConstnats.kXyAngleThreshold);
+        xyPID.setTolerance(RotationConstnats.kXyAngleThreshold);
     }
 
     public static Command xYBasedRotation(Turret turret, Translation2d targetPose,
             Supplier<SwerveDrivePoseEstimator> PoseEstimateSupllier) {
         return Commands.runOnce(() -> {
-            double arcTan = getDeltaTransition2D(targetPose, PoseEstimateSupllier).getAngle().getDegrees();
-            double FieldRealtiveTurret = getFieldRealtiveTurret(turret, PoseEstimateSupllier);
+            double targetAngle = getTargetAngle(targetPose, PoseEstimateSupllier).getAngle().getDegrees();
+            double currentAngle = getFieldRelativeTurretAngle(turret, PoseEstimateSupllier);
+            double error = targetAngle - currentAngle;
 
-            turret.rotateTurret(xyPID.atSetpoint() ? 0 : -xyPID.calculate(FieldRealtiveTurret - arcTan));
+            turret.rotateTurret(xyPID.atSetpoint() ? 0 : xyPID.calculate(error));
 
         }, turret);
     }
 
-    private static Translation2d getDeltaTransition2D(Translation2d targetPose,
+    private static Translation2d getTargetAngle(Translation2d targetPose,
             Supplier<SwerveDrivePoseEstimator> PoseEstimateSupllier) {
         return targetPose.minus(PoseEstimateSupllier.get().getEstimatedPosition().getTranslation());
     }
 
-    private static double getFieldRealtiveTurret(Turret turret,
+    private static double getFieldRelativeTurretAngle(Turret turret,
             Supplier<SwerveDrivePoseEstimator> PoseEstimateSupllier) {
-        double FieldRealtiveTurret = (turret.getRotation()
+        return (turret.getPosition()
                 + PoseEstimateSupllier.get().getEstimatedPosition().getRotation().getDegrees())
                 % TurretConstants.Encoder.EncoderValuePerRotation;
-        return FieldRealtiveTurret;
     }
 
     public static Command joyStickRotaiton(CommandXboxController controlelr, Turret turret) {
@@ -58,6 +60,6 @@ public class Rotate {
             Supplier<SwerveDrivePoseEstimator> PoseEstimateSupllier) {
         return Commands.either(joyStickRotaiton(controller, turret),
                 xYBasedRotation(turret, targetPose, PoseEstimateSupllier),
-                () -> Math.abs(controller.getLeftX()) > RotaitonConstnats.kJoystickDeadBand);
+                () -> Math.abs(controller.getLeftX()) > RobotMap.ControllerMap.kStickDeadband);
     }
 }

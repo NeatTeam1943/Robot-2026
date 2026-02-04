@@ -19,13 +19,13 @@ public class Turret extends SubsystemBase {
         mMotor.set(speed);
     }
 
-    public double getRotation() {
+    public double getPosition() {
         return mMotor.getRotorPosition().getValueAsDouble() * RobotMap.TurretMap.kGearRatioToDegrees;
     }
 
     @Override
     public void periodic() {
-        SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getRotation());
+        SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getPosition());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValue, mMotor.get());
     }
 }
