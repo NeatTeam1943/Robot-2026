@@ -6,7 +6,6 @@ package frc.robot.Subsystems.TurretSubsystem;
 
 /** Add your docs here. */
 public class TurretConstants {
-
     public static class Encoder {
         public static final double EncoderValuePerRotation = 360;
     }
