@@ -1,3 +1,4 @@
+
 // Copyright (c) FIRST and other WPILib contributors.
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
@@ -11,11 +12,11 @@ import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Constants.StorageTransportConstants;
 import frc.robot.Subsystems.StorageTransporter;
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
-public class StorageTransportCommend extends Command {
+public class TransportStorage extends Command {
   /** Creates a new StorageTransportCommend. */
 
   private StorageTransporter mStorageTransport;
-  public StorageTransportCommend(SparkMax sparkMax, StorageTransporter StorageTransport) {
+  public TransportStorage(SparkMax sparkMax, StorageTransporter StorageTransport) {
     // Use addRequirements() here to declare subsystem dependencies.
     mStorageTransport = StorageTransport;
 
@@ -25,19 +26,19 @@ public class StorageTransportCommend extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    mStorageTransport.TransportStorage(0);
+    mStorageTransport.transportStorage(0);
   }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    mStorageTransport.TransportStorage(StorageTransportConstants.speedWhileWorkingConstans);
+    mStorageTransport.transportStorage(StorageTransportConstants.kSpeedWhileWorkingConstans);
   }
 
   // Called once the command ends or is interrupted.
   @Override
   public void end(boolean interrupted) {
-    mStorageTransport.TransportStorage(0);
+    mStorageTransport.transportStorage(0);
   }
 
   // Returns true when the command should end.
