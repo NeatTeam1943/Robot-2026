@@ -3,6 +3,7 @@ package frc.robot;
 import com.ctre.phoenix6.configs.FeedbackConfigs;
 
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.XboxController;
 import frc.lib.util.SwerveModuleConstants;
 
@@ -25,7 +26,7 @@ public final class RobotMap {
         }
 
         public static class StorageTransportConstants {
-                public static final int kMotorPort = 0;
+                public static final int kMotorPort = 61;
         }
 
         public static final class SwerveMap {
@@ -110,7 +111,7 @@ public final class RobotMap {
                 public static String klimelightName = "limelight-neat";
         }
 
-        public static class IntakeMap {
+        public static final class IntakeMap {
                 public static final class intake {
                         public static final int kMotorPort = 0; // TODO: Need to be set
                 }
@@ -129,16 +130,12 @@ public final class RobotMap {
                         public static final FeedbackConfigs kIntakeAxisMotorFeedbackConfigs = new FeedbackConfigs()
                                         .withSensorToMechanismRatio(kSensorToMechanisemRatio);
                 }
-
         }
 
         public static class ShooterMap {
-                public static final int kMasterMotorPort = 6; // TODO: Needs to be set
-                public static final int kFollowerMotorPort = 7; // TODO: Needs to be set
-                public static final int kBallDetectorSwitchPort = 0; // TODO: Needs to be set
-                public static final int kMotorPort = 53;
-                public static final int kAxisPort = 54;
-                public static final int kMagnetSwitchPort = 2;
+                public static final int kMasterMotorPort = 51;
+                public static final int kFollowerMotorPort = 52;
+                public static final int kBallDetectorSwitchPort = 2;
 
         }
 }
