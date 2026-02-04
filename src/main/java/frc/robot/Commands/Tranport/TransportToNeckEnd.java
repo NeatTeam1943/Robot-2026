@@ -9,10 +9,10 @@ import frc.robot.Constants.NeckTransportConstants;
 import frc.robot.Subsystems.NeckTransporter;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
-public class NeckTransportCommend extends Command {
+public class TransportToNeckEnd  extends Command {
   /** Creates a new NeckTransportCommend. */
   private NeckTransporter mNeckTransporter;
-  public NeckTransportCommend(NeckTransporter neckTransporter) {
+  public TransportToNeckEnd (NeckTransporter neckTransporter) {
     // Use addRequirements() here to declare subsystem dependencies.
     mNeckTransporter = neckTransporter;
 
