@@ -12,11 +12,12 @@ import frc.robot.Constants.NeckTransportConstants;
 import frc.robot.Subsystems.NeckTransporter;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
-public class EndNeckToShooter extends Command {
+public class NeckEndToShooter extends Command {
   /** Creates a new EndNeckToShooter. */
   private NeckTransporter mNeckTransporter;
+  int i = 0;
 
-  public EndNeckToShooter(NeckTransporter neckTransporter) {
+  public NeckEndToShooter(NeckTransporter neckTransporter) {
     // Use addRequirements() here to declare subsystem dependencies.
     mNeckTransporter = neckTransporter;
 
@@ -40,6 +41,10 @@ public class EndNeckToShooter extends Command {
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
+    if (i>=25)
+      return true;
+    i++;
     return false;
+    // no idea what to do here
   }
 }
