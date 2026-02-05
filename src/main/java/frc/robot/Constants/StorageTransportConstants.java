@@ -6,5 +6,5 @@ package frc.robot.Constants;
 
 /** Add your docs here. */
 public final class StorageTransportConstants {
-    public static final double kSpeedWhileWorkingConstans = 0.6;
+    public static final double kSpeed = 0.6;
 }
