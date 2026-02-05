@@ -13,8 +13,8 @@ public class Climber extends SubsystemBase {
   private TalonFX mMotor;
   
   /** Creates a new Climb. */
-  public Climber (TalonFX motor) {
-    mMotor = motor;
+  public Climber () {
+    mMotor = new TalonFX(RobotMap.ClimbMap.kMotorPort);
   }
 
   public void Climb(double speed){

@@ -9,8 +9,9 @@ public final class RobotMap {
         public static class StorageTransportConstants {
                 public static final int kMotorPort = 0;
         }
-        public final static class ClimbConstants {
-                public static final double maxEngelse = 1; //to be added
+        public final static class ClimbMap {
+                public static final double kMaxEngelse = 1; //to be added
+                public static final int kMotorPort = 5;
         }
 
         public static final class SwerveMap {
