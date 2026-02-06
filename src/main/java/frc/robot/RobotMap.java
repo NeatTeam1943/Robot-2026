@@ -1,6 +1,7 @@
 package frc.robot;
 
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.XboxController;
 import frc.lib.util.SwerveModuleConstants;
 
@@ -8,13 +9,13 @@ public final class RobotMap {
 
 
 	public static class NeckTransportMap {
-		public static final int kMotorPort = 0;
+		public static final int kMotorPort = 62;
     		public static final int kEntryPhotoSwitchPort = 0;
     		public static final int kExitPhotoSwitchPort = 0;
   	}
         
         public static class StorageTransportConstants {
-                public static final int kMotorPort = 0;
+                public static final int kMotorPort = 61;
         }
 
 	public static final class SwerveMap {
@@ -100,14 +101,16 @@ public final class RobotMap {
         }
 
         public static class IntakeMap {
-          public static final int kMotorPort = 0; // TODO: Need to be set
+          public static final int kMotorPort = 53; 
+
+          public static final int kMagnetSwitchPort = 2;
         }
         
 	public static class ShooterMap {
-		public static final int kMasterMotorPort = 0; // TODO: Needs to be set
-		public static final int kFollowerMotorPort = 0; // TODO: Needs to be set
+		public static final int kMasterMotorPort = 51; 
+		public static final int kFollowerMotorPort = 52; 
 
-    		public static final int kBallDetectorSwitchPort = 0; // TODO: Needs to be set
+    		public static final int kBallDetectorSwitchPort = 1; 
   	}
 }
 
