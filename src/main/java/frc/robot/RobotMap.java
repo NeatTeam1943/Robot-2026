@@ -102,7 +102,7 @@ public final class RobotMap {
 
         public static class IntakeMap {
           public static final int kMotorPort = 53; 
-
+          public static final int kAxisPort = 54;
           public static final int kMagnetSwitchPort = 2;
         }
         
