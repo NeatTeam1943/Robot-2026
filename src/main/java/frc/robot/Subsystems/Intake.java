@@ -16,16 +16,17 @@ public class Intake extends SubsystemBase {
   private TalonFX mAxisMotor;
 
   private DigitalInput mResetEncoderSwitch;
+  public boolean ResetEncoder;
   
   public Intake() {
     mIntakeMotor = new TalonFX(RobotMap.IntakeMap.kMotorPort);
     mAxisMotor = new TalonFX(RobotMap.IntakeMap.kAxisPort);
-    
+
     mResetEncoderSwitch = new DigitalInput(RobotMap.IntakeMap.kMagnetSwitchPort);
   }
 
-  public void setEncoder(){
-    mAxisMotor.setPosition(0);
+  public void setIntakeEncoder(double mResetEncoderSwitch) {
+    mAxisMotor.setPosition(mResetEncoderSwitch);
   }
 
   public boolean getMagnetSwitchState(){
