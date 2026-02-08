@@ -6,18 +6,34 @@ package frc.robot.Subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 
 public class Intake extends SubsystemBase {
   /** Creates a new Intake. */
-  private TalonFX mMotor;
+  private TalonFX mIntakeMotor;
+  private TalonFX mAxisMotor;
+
+  private DigitalInput mResetEncoderSwitch;
+  
   public Intake() {
-    mMotor = new TalonFX(RobotMap.IntakeMap.kMotorPort);
+    mIntakeMotor = new TalonFX(RobotMap.IntakeMap.kMotorPort);
+    mAxisMotor = new TalonFX(RobotMap.IntakeMap.kAxisPort);
+    
+    mResetEncoderSwitch = new DigitalInput(RobotMap.IntakeMap.kMagnetSwitchPort);
+  }
+
+  public void setEncoder(){
+    mAxisMotor.setPosition(0);
+  }
+
+  public boolean getMagnetSwitchState(){
+      return mResetEncoderSwitch.get();
   }
 
   public void intake(double speed){
-    mMotor.set(speed);
+    mIntakeMotor.set(speed);
     
   }
 
