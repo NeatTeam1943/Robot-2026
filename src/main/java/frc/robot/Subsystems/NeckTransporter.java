@@ -28,4 +28,10 @@ public class NeckTransporter extends SubsystemBase {
     return mBallInEntranceToShooterSwitch.get();
   }
 
+  @Override
+  public void close() {
+        mMotor.close();
+        mBallInEntranceToShooterSwitch.close();
+  }
+
 }
