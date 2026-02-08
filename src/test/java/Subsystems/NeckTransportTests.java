@@ -5,27 +5,32 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.simulation.DIOSim;
+import frc.robot.RobotMap;
+import frc.robot.Subsystems.NeckTransportSubsystem;
 
 class NeckTransportTests {
     TalonFX mMotor;
-    DigitalInput mLimitswitch;
+    DIOSim mLimitswitch;
+    NeckTransportSubsystem mNeckTransport;
 
     @BeforeEach
 
     void setup() {
-        mMotor = new TalonFX(1);
-        mLimitswitch = new DigitalInput(0);
+        mNeckTransport = new NeckTransportSubsystem();
+        mMotor = new TalonFX(RobotMap.NeckTransportMap.kMotorPort);
+        mLimitswitch = new DIOSim(RobotMap.NeckTransportMap.kExitPhotoSwitchPort);
     }
 
     @AfterEach
     void shutdown() {
-        mMotor.close();
-        mLimitswitch.close();
+        mNeckTransport.close();
     }
 
     @Test
-    void IsLimitSwitchPressed() {
-        assert mLimitswitch.get();
+    void DoWerecognizeball() {
+        mLimitswitch.setValue(true);
+        assert mNeckTransport.IsBallInEntranceToShooter();
         System.out.println("Limit switch is pressed");
     }
 
