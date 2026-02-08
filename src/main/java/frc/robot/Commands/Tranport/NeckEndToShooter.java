@@ -15,36 +15,39 @@ import frc.robot.Subsystems.NeckTransporter;
 public class NeckEndToShooter extends Command {
   /** Creates a new EndNeckToShooter. */
   private NeckTransporter mNeckTransporter;
-  int i = 0;
+  private int mWantedBalls;
 
-  public NeckEndToShooter(NeckTransporter neckTransporter) {
+  public NeckEndToShooter(NeckTransporter neckTransporter , int wantedBalls) {
     // Use addRequirements() here to declare subsystem dependencies.
+    mWantedBalls = wantedBalls;
     mNeckTransporter = neckTransporter;
 
     addRequirements(mNeckTransporter);
   }
 
   // Called when the command is initially scheduled.
+  private int ballCount;
+
   @Override
-  public void initialize() {}
+  public void initialize() {
+    ballCount = 0;
+  }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-      mNeckTransporter.transport(NeckTransportConstants.kSpeedForShooter);
+    ballCount = mNeckTransporter.isBallInEntranceToShooter() ? ballCount + 1 : ballCount;
+    mNeckTransporter.transport(NeckTransportConstants.kSpeedForShooter);
   }
 
   // Called once the command ends or is interrupted.
   @Override
-  public void end(boolean interrupted) {}
+  public void end(boolean interrupted) {
+  }
 
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    if (i>=25)
-      return true;
-    i++;
-    return false;
-    // no idea what to do here
+    return ballCount >= mWantedBalls;
   }
 }

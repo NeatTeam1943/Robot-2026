@@ -28,7 +28,7 @@ public class TransportToNeckEnd  extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    mNeckTransporter.transport(NeckTransportConstants.kSpeedWhileWorking);
+    mNeckTransporter.transport(NeckTransportConstants.kSpeedForShooter);
   }
 
   // Called once the command ends or is interrupted.
