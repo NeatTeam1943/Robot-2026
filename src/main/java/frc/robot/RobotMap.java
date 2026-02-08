@@ -18,7 +18,7 @@ public final class RobotMap {
                 public static final int kMotorPort = 61;
         }
         public final static class ClimbMap {
-                public static final double kMaxEngelse = 1; //to be added
+                public static final double threshold = 1; //to be added
                 public static final int kMotorPort = 5;
         }
 

@@ -4,8 +4,6 @@
 
 package frc.robot.Commands.ClimbCommands;
 
-import java.util.function.DoubleSupplier;
-
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Constants.ClimberConstants;
@@ -14,12 +12,14 @@ import frc.robot.RobotMap.ClimbMap;
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class Climb extends Command {
   private Climber mClimb;
+  private double mWantedAngle;
 
   /** Creates a new ClimbCommand. */
-  public Climb(Climber climb) {
+  public Climb(Climber climb, double angle) {
     mClimb = climb;
     // Use addRequirements() here to declare subsystem dependencies.
     addRequirements(mClimb);
+    mWantedAngle = angle;
   }
 
   // Called when the command is initially scheduled.
@@ -43,6 +43,6 @@ public class Climb extends Command {
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    return mClimb.GetEncoderValue() >= ClimbMap.kMaxEngelse; //dont judge the name;
+    return Math.abs(mClimb.GetEncoderValue() - mWantedAngle) < ClimbMap.threshold; //dont judge the name;
   }
 }
