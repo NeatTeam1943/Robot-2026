@@ -11,38 +11,38 @@ import frc.robot.RobotMap.ClimbMap;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class Climb extends Command {
-  private Climber mClimb;
+  private Climber mClimber;
   private double mWantedAngle;
 
   /** Creates a new ClimbCommand. */
   public Climb(Climber climb, double angle) {
-    mClimb = climb;
+    mClimber = climb;
     // Use addRequirements() here to declare subsystem dependencies.
-    addRequirements(mClimb);
+    addRequirements(mClimber);
     mWantedAngle = angle;
   }
 
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    mClimb.Climb(0);
+    mClimber.climb(0);
   }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    mClimb.Climb(ClimberConstants.kClimbSpeed);
+    mClimber.climb(ClimberConstants.kClimbSpeed);
   }
 
   // Called once the command ends or is interrupted.
   @Override
   public void end(boolean interrupted) {
-    mClimb.Climb(0);
+    mClimber.climb(0);
   }
 
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    return Math.abs(mClimb.GetEncoderValue() - mWantedAngle) < ClimbMap.threshold; //dont judge the name;
+    return Math.abs(mClimber.getClimberPosition() - mWantedAngle) < ClimbMap.threshold; 
   }
 }
