@@ -20,6 +20,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.RobotMap.ControllerMap;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
+import frc.robot.Commands.IntakeCommands.ResetEncoder;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
@@ -47,6 +48,7 @@ public class RobotContainer {
 	// public final SysidSwerve mSwerve; //use this for sysid testing
 	private final Shooter mShooter;
 	public final Intake mIntake;
+
 	private void configureDefaultCommands() {
 		mSwerve.setDefaultCommand(
 				new TeleopDrive(
@@ -85,6 +87,7 @@ public class RobotContainer {
 		
 		mShooter = new Shooter();
 		mIntake = new Intake();
+
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
 		configureAutoSelector();
@@ -115,6 +118,9 @@ public class RobotContainer {
 		mDriverController.start().onTrue(new InstantCommand(() -> {
 			mSwerve.zeroHeading();
 		}));
+
+		new Trigger(mIntake::getMagnetSwitchState)
+				.onTrue(ResetEncoder.resetCommand(mIntake));
 
 	}
 }
