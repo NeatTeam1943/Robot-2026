@@ -9,10 +9,12 @@ import frc.robot.Constants.NeckTransportConstants;
 import frc.robot.Subsystems.NeckTransporter;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
-public class TransportToNeckEnd  extends Command {
+public class TransportToNeckEnd extends Command {
   /** Creates a new NeckTransportCommend. */
   private NeckTransporter mNeckTransporter;
-  public TransportToNeckEnd (NeckTransporter neckTransporter) {
+  private boolean mPreviousStt;
+
+  public TransportToNeckEnd(NeckTransporter neckTransporter) {
     // Use addRequirements() here to declare subsystem dependencies.
     mNeckTransporter = neckTransporter;
 
@@ -23,12 +25,21 @@ public class TransportToNeckEnd  extends Command {
   @Override
   public void initialize() {
     mNeckTransporter.transport(0);
+    mPreviousStt = mNeckTransporter.isBallInEntranceToShooter();
   }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    mNeckTransporter.transport(NeckTransportConstants.kSpeedForShooter);
+    boolean currentStt = mNeckTransporter.isBallInEntranceToShooter();
+
+    if (!mPreviousStt && currentStt) {
+      mNeckTransporter.transport(0);
+    } else {
+      mNeckTransporter.transport(NeckTransportConstants.kSpeedForShooter);
+    }
+
+    mPreviousStt = currentStt;
   }
 
   // Called once the command ends or is interrupted.
@@ -40,6 +51,7 @@ public class TransportToNeckEnd  extends Command {
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    return mNeckTransporter.isBallInEntranceToShooter();
+    boolean currentStt = mNeckTransporter.isBallInEntranceToShooter();
+    return !mPreviousStt && currentStt;
   }
 }
