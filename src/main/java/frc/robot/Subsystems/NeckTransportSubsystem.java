@@ -5,7 +5,6 @@
 package frc.robot.Subsystems;
 
 import java.io.Closeable;
-import java.io.IOException;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
