@@ -4,16 +4,18 @@
 
 package frc.robot.Subsystems.Shooter;
 
+import java.io.Closeable;
+
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap.ShooterMap;
 
-public class Shooter extends SubsystemBase {
+public class Shooter extends SubsystemBase implements Closeable {
   
-  public TalonFX mShooterMaster;
-  public TalonFX mShooterFollower;
+  private TalonFX mShooterMaster;
+  private TalonFX mShooterFollower;
   private DigitalInput mBallOutPhotoSwitch;
 
   public Shooter() {
@@ -33,5 +35,12 @@ public class Shooter extends SubsystemBase {
 
   @Override
   public void periodic() {
+  }
+
+  @Override
+  public void close() {
+    mShooterMaster.close(); 
+    mShooterFollower.close(); 
+    mBallOutPhotoSwitch.close(); 
   }
 }
