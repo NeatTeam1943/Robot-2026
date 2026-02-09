@@ -137,7 +137,7 @@ public final class RobotMap {
 
         }
 
-    		public static final int kBallDetectorSwitchPort = 0; // TODO: Needs to be set
-            public static int kBallOutPhotoSwitchPort;
+    		public static final int kBallDetectorSwitchPort = 1; 
+    		public static final int kBallOutPhotoSwitchPort = 0; //TODO:needs to be set
   	}
 
