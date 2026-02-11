@@ -20,7 +20,6 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.RobotMap.ControllerMap;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
-import frc.robot.Commands.IntakeCommands.ResetEncoder;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
@@ -119,8 +118,7 @@ public class RobotContainer {
 			mSwerve.zeroHeading();
 		}));
 
-		new Trigger(mIntake::getMagnetSwitchState)
-				.onTrue(ResetEncoder.resetCommand(mIntake));
-
+		new Trigger(mIntake::isAtBase)
+				.onTrue(mIntake.resetIntakeLocation());
 	}
 }
