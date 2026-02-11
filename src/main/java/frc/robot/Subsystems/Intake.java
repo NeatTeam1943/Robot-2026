@@ -9,6 +9,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
+import edu.wpi.first.wpilibj2.command.Command;
 
 public class Intake extends SubsystemBase {
   /** Creates a new Intake. */
@@ -25,11 +26,11 @@ public class Intake extends SubsystemBase {
     mResetEncoderSwitch = new DigitalInput(RobotMap.IntakeMap.kMagnetSwitchPort);
   }
 
-  public void setIntakeEncoder(double mResetEncoderSwitch) {
-    mAxisMotor.setPosition(mResetEncoderSwitch);
+  public Command resetIntakeLocation() {
+    return runOnce(() -> mAxisMotor.setPosition(0));
   }
 
-  public boolean getMagnetSwitchState(){
+  public boolean isAtBase(){
       return mResetEncoderSwitch.get();
   }
 
