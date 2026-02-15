@@ -73,8 +73,9 @@ public class Intake extends SubsystemBase {
 
   @Override
   public void periodic() {
-    if (isFolded()) {
-      resetAxisEncoder();
+
+    if (isAtBase()) {
+      resetIntakeLocation();
     }
   }
 }
