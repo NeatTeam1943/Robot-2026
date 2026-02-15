@@ -1,9 +1,9 @@
 package frc.robot.Utils.ShooterUtils.SpeedCalculators;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import frc.robot.Utils.ShooterUtils.SpeedCalculator;
+import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
-public class SpeedByDashboard implements SpeedCalculator {
+public class SpeedByDashboard implements SpeedSupplier {
     private final String mKey;
 
     public SpeedByDashboard(String key) {
@@ -12,7 +12,7 @@ public class SpeedByDashboard implements SpeedCalculator {
     }
 
     @Override
-    public double calculate() {
+    public double getAsDouble() {
         return SmartDashboard.getNumber(mKey, 0.0);
     }
 }

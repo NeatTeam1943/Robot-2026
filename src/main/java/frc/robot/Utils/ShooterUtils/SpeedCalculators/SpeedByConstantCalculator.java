@@ -1,8 +1,8 @@
 package frc.robot.Utils.ShooterUtils.SpeedCalculators;
 
-import frc.robot.Utils.ShooterUtils.SpeedCalculator;
+import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
-public class SpeedByConstantCalculator implements SpeedCalculator{
+public class SpeedByConstantCalculator implements SpeedSupplier{
     private double mConstantSpeed;
 
     public SpeedByConstantCalculator(double constantSpeed) {
@@ -10,7 +10,7 @@ public class SpeedByConstantCalculator implements SpeedCalculator{
         
     }
 
-    public double calculate() {
+    public double getAsDouble() {
         return mConstantSpeed;
     }
 

@@ -2,9 +2,9 @@ package frc.robot.Utils.ShooterUtils.SpeedCalculators;
 
 import java.util.function.DoubleSupplier;
 
-import frc.robot.Utils.ShooterUtils.SpeedCalculator;
+import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
-public class SpeedBySupplierCalculator implements SpeedCalculator {
+public class SpeedBySupplierCalculator implements SpeedSupplier {
     private DoubleSupplier mSupplier;
     
     public SpeedBySupplierCalculator(DoubleSupplier supplier) {
@@ -12,7 +12,7 @@ public class SpeedBySupplierCalculator implements SpeedCalculator {
 
     }
 
-    public double calculate() {
+    public double getAsDouble() {
         return mSupplier.getAsDouble();
     }
 
