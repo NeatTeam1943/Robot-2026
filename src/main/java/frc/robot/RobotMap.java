@@ -108,14 +108,6 @@ public final class RobotMap {
         public static class ShooterMap {
                 public static final int kMasterMotorPort = 6; // TODO: Needs to be set
                 public static final int kFollowerMotorPort = 7; // TODO: Needs to be set
-
-                public static final double g = 9.81; // Gravity (m/s^2)
-                public static final double h = 1.4; // Height diff: (Target Height - Shooter Height) in meters
-                public static final double theta = 69; // Your fixed shooter angle in degrees
-                public static final double r = 0.0381; // Flywheel radius in meters (e.g., 2-inch radius)
-                public static final double eta = 0.5; // Slip Factor (0.5 for single wheel + hood, ~0.95 for dual wheel)
-                public static final double kOverM = 0.02; // Air resistance constant (k/m) - tune this via testing
-
                 public static final int kBallDetectorSwitchPort = 0; // TODO: Needs to be set
         }
 }
