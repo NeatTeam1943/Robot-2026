@@ -4,10 +4,7 @@
 
 package frc.robot.Commands.Tranport;
 
-import edu.wpi.first.wpilibj.XboxController;
-import edu.wpi.first.wpilibj.simulation.XboxControllerSim;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Constants.NeckTransportConstants;
 import frc.robot.Subsystems.NeckTransporter;
 
@@ -27,16 +24,23 @@ public class NeckEndToShooter extends Command {
 
   // Called when the command is initially scheduled.
   private int ballCount;
+  private boolean mLastSwitchState;
 
   @Override
   public void initialize() {
     mNeckTransporter.transport(0);
-    }
+    ballCount = 0;
+    mLastSwitchState = false;
+  }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    ballCount = mNeckTransporter.isBallInEntranceToShooter() ? ballCount + 1 : ballCount;
+    boolean currentSwitchState = mNeckTransporter.isBallInEntranceToShooter();
+    if (currentSwitchState && !mLastSwitchState) {
+      ballCount++;
+    }
+    mLastSwitchState = currentSwitchState;
     mNeckTransporter.transport(NeckTransportConstants.kSpeedForShooter);
   }
 
