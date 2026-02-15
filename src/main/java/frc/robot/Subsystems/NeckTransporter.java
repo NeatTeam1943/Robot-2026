@@ -5,18 +5,21 @@
 package frc.robot.Subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
 
 import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.motorcontrol.Spark;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 
 public class NeckTransporter extends SubsystemBase {
-  private TalonFX mMotor;
+  private SparkMax mMotor;
 
   private DigitalInput mBallInEntranceToShooterSwitch;
 
   public NeckTransporter() {
-    mMotor = new TalonFX(RobotMap.NeckTransportMap.kMotorPort);
+    mMotor = new SparkMax(RobotMap.NeckTransportMap.kMotorPort, MotorType.kBrushless);
     mBallInEntranceToShooterSwitch = new DigitalInput(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort);
   }
 

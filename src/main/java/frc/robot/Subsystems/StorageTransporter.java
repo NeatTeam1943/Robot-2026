@@ -18,7 +18,7 @@ public class StorageTransporter extends SubsystemBase {
     mMotor = new SparkMax(RobotMap.StorageTransportConstants.kMotorPort, MotorType.kBrushless);
   }
 
-  public void TransportStorage(double speed) {
+  public void transportStorage(double speed) {
     mMotor.set(speed);
   }
 }

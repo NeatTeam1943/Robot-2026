@@ -17,6 +17,10 @@ public final class RobotMap {
         public static class StorageTransportConstants {
                 public static final int kMotorPort = 61;
         }
+        public final static class ClimbMap {
+                public static final double threshold = 1; //to be added
+                public static final int kMotorPort = 5;
+        }
 
 	public static final class SwerveMap {
                 public static final int kPigeonID = 1;
@@ -111,7 +115,6 @@ public final class RobotMap {
 		public static final int kFollowerMotorPort = 52; 
 
     		public static final int kBallDetectorSwitchPort = 1; 
-    		public static final int kBallOutPhotoSwitchPort = 0; //TODO:needs to be set
   	}
 
 	public static class TurretMap {
