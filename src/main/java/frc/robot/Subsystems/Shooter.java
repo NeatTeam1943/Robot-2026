@@ -42,7 +42,6 @@ public class Shooter extends SubsystemBase {
   }
 
   public void velocityShoot(double velocity) {
-    System.out.println("Velocity : " + velocity );
     mShooterMaster.setControl(this.velocity.withVelocity(velocity));
   }
 
