@@ -111,6 +111,7 @@ public final class RobotMap {
 		public static final int kFollowerMotorPort = 52; 
 
     		public static final int kBallDetectorSwitchPort = 1; 
+    		public static final int kBallOutPhotoSwitchPort = 0; //TODO:needs to be set
   	}
 }
 

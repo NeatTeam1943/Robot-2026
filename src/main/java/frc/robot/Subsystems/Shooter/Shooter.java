@@ -2,7 +2,9 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package frc.robot.Subsystems;
+package frc.robot.Subsystems.Shooter;
+
+import java.io.Closeable;
 
 import java.io.Closeable;
 
@@ -20,20 +22,16 @@ public class Shooter extends SubsystemBase implements Closeable {
   public Shooter() {
     mShooterMaster = new TalonFX(ShooterMap.kMasterMotorPort);
     mShooterFollower = new TalonFX(ShooterMap.kFollowerMotorPort);
-    mBallDetectorSwitch = new DigitalInput(ShooterMap.kBallDetectorSwitchPort);
+    mBallDetectorSwitch = new DigitalInput(ShooterMap.kBallOutPhotoSwitchPort);
   }
 
   public void shoot(double speed) {
     mShooterMaster.set(speed);
-    mShooterFollower.set(speed); //TODO: figure out how to create a follower on talonFX
+    mShooterFollower.set(speed);
   }
 
-  public boolean isShooterLoaded() {
+  public boolean isBallInShooter() {
     return mBallDetectorSwitch.get();
-  }
-
-  public double getVelocity() {
-    return mShooterMaster.getVelocity().getValueAsDouble();
   }
 
   @Override
