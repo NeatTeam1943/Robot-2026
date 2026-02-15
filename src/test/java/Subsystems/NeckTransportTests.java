@@ -15,7 +15,6 @@ class NeckTransportTests {
     NeckTransportSubsystem mNeckTransport;
 
     @BeforeEach
-
     void setup() {
         mNeckTransport = new NeckTransportSubsystem();
         mMotor = new TalonFX(RobotMap.NeckTransportMap.kMotorPort);
@@ -28,7 +27,7 @@ class NeckTransportTests {
     }
 
     @Test
-    void DoWerecognizeball() {
+    void isBallRecognized() {
         mLimitswitch.setValue(true);
         assert mNeckTransport.IsBallInEntranceToShooter();
         System.out.println("Limit switch is pressed");
