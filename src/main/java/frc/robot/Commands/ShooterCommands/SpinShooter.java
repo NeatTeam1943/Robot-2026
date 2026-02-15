@@ -13,14 +13,14 @@ public class SpinShooter {
 
     public static Command speedSupllierRotation(Shooter shooter, DoubleSupplier speedSupplier) {
         return Commands.runOnce(() -> {
-            shooter.velocityShoot(speedSupplier.getAsDouble());
+            shooter.Shoot(speedSupplier.getAsDouble());
         }, shooter);
     }
 
     public static Command smartDashBoaredSpeedCommand(Shooter shooter) {
         SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kSetShooterRps, 0);
         return Commands.runOnce(() -> {
-            shooter.velocityShoot(SmartDashboard.getNumber(DashboardConstants.ShooterConstants.kSetShooterRps, 0));
+            shooter.Shoot(SmartDashboard.getNumber(DashboardConstants.ShooterConstants.kSetShooterRps, 0));
         }, shooter);
     }
 

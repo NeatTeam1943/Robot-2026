@@ -21,7 +21,6 @@ public class Shooter extends SubsystemBase {
   private TalonFX mShooterMaster;
   private TalonFX mShooterFollower;
   private DigitalInput mBallDetectorSwitch;
-  private VelocityVoltage velocity;
 
   public Shooter() {
     mShooterMaster = new TalonFX(ShooterMap.kMasterMotorPort);
@@ -30,19 +29,13 @@ public class Shooter extends SubsystemBase {
     
     mShooterMaster.getConfigurator().apply(ShooterConstants.SlotConfigs.slot0Configs);
 
-    velocity = new VelocityVoltage(0);
-
     mShooterFollower.setControl(new Follower(mShooterMaster.getDeviceID(), MotorAlignmentValue.Opposed));
 
     mBallDetectorSwitch = new DigitalInput(ShooterMap.kBallDetectorSwitchPort);
   }
 
-  public void shoot(double speed) {
-    mShooterMaster.set(speed);
-  }
-
-  public void velocityShoot(double velocity) {
-    mShooterMaster.setControl(this.velocity.withVelocity(velocity));
+  public void Shoot(double velocity) {
+    mShooterMaster.setControl(new VelocityVoltage(null).withVelocity(velocity));
   }
 
   public boolean isShooterLoaded() {
