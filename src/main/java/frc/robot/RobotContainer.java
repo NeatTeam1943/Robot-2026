@@ -54,7 +54,7 @@ public class RobotContainer {
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
 		mShooter.setDefaultCommand
-		(SpinShooter.EitherJoyStickOrDashboardCommand(mShooter, mMechController));
+		(SpinShooter.eitherJoyStickOrDashboardCommand(mShooter, ()->mMechController.getLeftY()));
 	}
 
 	public Command getAutonomousCommand() {

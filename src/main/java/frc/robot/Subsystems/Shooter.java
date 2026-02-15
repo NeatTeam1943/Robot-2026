@@ -49,12 +49,12 @@ public class Shooter extends SubsystemBase {
     return mBallDetectorSwitch.get();
   }
 
-  public double getFlyWheelRps() {
+  public double getCurrentRps() {
     return mShooterMaster.getVelocity().getValueAsDouble();
   }
 
   @Override
   public void periodic() {
-    SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShooterRps, getFlyWheelRps());
+    SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShooterRps, getCurrentRps());
   }
 }
