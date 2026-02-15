@@ -12,16 +12,19 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.RobotMap.ControllerMap;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
+import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Subsystems.Intake;
+import frc.robot.Subsystems.Shooter;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.Swerve.SysidSwerve;
@@ -32,11 +35,13 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 public class RobotContainer {
 
 	private CommandXboxController mDriverController;
+	private CommandXboxController mMechController;
 
 	/* Mechanism buttons */
 
 	/* Subsystems */
-	public final Swerve mSwerve;
+	private final Swerve mSwerve;
+	private final Shooter mShooter;
 	//public final SysidSwerve mSwerve; //use this for sysid testing
 
 	private void configureDefaultCommands() {
@@ -48,7 +53,8 @@ public class RobotContainer {
 () -> -mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kRotationAxis),
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
-		
+		mShooter.setDefaultCommand
+		(SpinShooter.EitherJoyStickOrDashboardCommand(mShooter, mMechController));
 	}
 
 	public Command getAutonomousCommand() {
@@ -60,10 +66,11 @@ public class RobotContainer {
 	public RobotContainer() {
 
 		mDriverController = new CommandXboxController(RobotMap.ControllerMap.DriveController.kDriverControllerPort);
-		
+		mMechController = new CommandXboxController(RobotMap.ControllerMap.MechanismController.kMechanisemControllerPort);   
 		/* Subsystems */
 		
 		mSwerve = new Swerve();
+		mShooter = new Shooter();
 		//mSwerve = new SysidSwerve(); // Use this for sysid testing 
 		//comment the first one when testing Sysid Since it won't work otherwise it will declare 2 motors on same port
 
