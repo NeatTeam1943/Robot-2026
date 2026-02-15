@@ -1,12 +1,10 @@
 package frc.robot;
 
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.XboxController;
 import frc.lib.util.SwerveModuleConstants;
 
 public final class RobotMap {
-
 
 	public static class NeckTransportMap {
 		public static final int kMotorPort = 62;
@@ -18,12 +16,12 @@ public final class RobotMap {
                 public static final int kMotorPort = 61;
         }
 
-	public static final class SwerveMap {
+        public static final class SwerveMap {
                 public static final int kPigeonID = 1;
                 public static final int kModuleCount = 4;
 
                 /* Module Specific Constants */
-                public static final class FrontLeftModule{ // A1
+                public static final class FrontLeftModule { // A1
                         public static final int kModuleNumber = 0;
                         public static final int kAngleMotorPort = 11;
                         public static final int kDriveMotorPort = 12;
@@ -35,7 +33,7 @@ public final class RobotMap {
                                         kCanCoderID, kAngleOffset);
                 }
 
-                public static final class  FrontRightModule{ // B2
+                public static final class FrontRightModule { // B2
                         public static final int kModuleNumber = 1;
                         public static final int kAngleMotorPort = 41;
                         public static final int kDriveMotorPort = 42;
@@ -65,7 +63,7 @@ public final class RobotMap {
                         public static final int kDriveMotorPort = 32;
                         public static final int kCanCoderID = 33;
                         public static final Rotation2d kAngleOffset = Rotation2d.fromDegrees(
-                        66.45);
+                                        66.45);
                         public static final SwerveModuleConstants kConstants = new SwerveModuleConstants(
                                         kDriveMotorPort,
                                         kAngleMotorPort,
@@ -81,7 +79,7 @@ public final class RobotMap {
 
         public static final class ControllerMap {
 
-          public static final double kStickDeadband = 0.1;
+                public static final double kStickDeadband = 0.1;
 
                 public static final class DriveController {
                         public static final int kDriverControllerPort = 0;
@@ -101,16 +99,23 @@ public final class RobotMap {
         }
 
         public static class IntakeMap {
-          public static final int kMotorPort = 53; 
-          public static final int kAxisPort = 54;
-          public static final int kMagnetSwitchPort = 2;
+                public static final int kMotorPort = 0; // TODO: Need to be set
+                public static final int kAxisPort = 0; // TODO: Need to be set
+                public static final int kMagnetSwitchPort = 0;// TODO: Need to be set
+
         }
-        
-	public static class ShooterMap {
-		public static final int kMasterMotorPort = 51; 
-		public static final int kFollowerMotorPort = 52; 
 
-    		public static final int kBallDetectorSwitchPort = 1; 
-  	}
+        public static class ShooterMap {
+                public static final int kMasterMotorPort = 6; // TODO: Needs to be set
+                public static final int kFollowerMotorPort = 7; // TODO: Needs to be set
+
+                public static final double g = 9.81; // Gravity (m/s^2)
+                public static final double h = 1.4; // Height diff: (Target Height - Shooter Height) in meters
+                public static final double theta = 69; // Your fixed shooter angle in degrees
+                public static final double r = 0.0381; // Flywheel radius in meters (e.g., 2-inch radius)
+                public static final double eta = 0.5; // Slip Factor (0.5 for single wheel + hood, ~0.95 for dual wheel)
+                public static final double kOverM = 0.02; // Air resistance constant (k/m) - tune this via testing
+
+                public static final int kBallDetectorSwitchPort = 0; // TODO: Needs to be set
+        }
 }
-
