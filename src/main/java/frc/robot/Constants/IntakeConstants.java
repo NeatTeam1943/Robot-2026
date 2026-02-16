@@ -18,8 +18,9 @@ public final class IntakeConstants {
 
     public static final class IntakeAxisConstnats {
         public static final class IntakeAxisSpeeds {
-            public static final double kIntakeExtensionSpeed = 0.5;
-            public static final double kIntakeFoldSpeed = -kIntakeExtensionSpeed;
+
+            public static final double kIntakeRotationSpeed = 0.5;
+
         }
 
         public static final class AxisMotorSlotConfigs {
@@ -30,9 +31,8 @@ public final class IntakeConstants {
                 public static final double kI = 1;
                 public static final double kD = 0.11;
                 public static final double kV = 0; // max velocity of the motor
-                public static final double kS = 0; // static gain of the motor
                 public static final Slot0Configs slot0Configs = new Slot0Configs().withKP(kP).withKI(kI).withKD(kD)
-                        .withKV(kV).withKS(kS);
+                        .withKV(kV);
 
             }
         }

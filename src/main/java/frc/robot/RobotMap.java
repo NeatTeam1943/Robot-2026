@@ -120,8 +120,9 @@ public final class RobotMap {
                 public static final int kAxisPort = 54;
                 public static final int kMagnetSwitchPort = 2;
 
-                public static final double kSensorTomMchanisemRatio = 1.12 * 22/ 30.0; // TODO : verify this ratio
+
+                public static final double kSensotToMechanisemRatio = 1.12 * 22/ 30.0; // TODO : verify this ratio
                 public static final FeedbackConfigs kIntakeAxisMotorFeedbackConfigs = new FeedbackConfigs()
-                                .withSensorToMechanismRatio(kSensorTomMchanisemRatio);
+                                .withSensorToMechanismRatio(kSensotToMechanisemRatio);
         }
 }

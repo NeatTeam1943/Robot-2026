@@ -4,6 +4,7 @@
 
 package frc.robot.Subsystems;
 
+import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.controls.MotionMagicExpoTorqueCurrentFOC;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj.DigitalInput;
@@ -11,6 +12,8 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 import frc.robot.Constants.IntakeConstants;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import frc.robot.Constants.IntakeConstants;
 
 
 public class Intake extends SubsystemBase {
@@ -29,40 +32,18 @@ public class Intake extends SubsystemBase {
 
     mAxisMotor.getConfigurator()
         .apply(RobotMap.IntakeMap.kIntakeAxisMotorFeedbackConfigs);
-
     mResetEncoderSwitch = new DigitalInput(RobotMap.IntakeMap.kMagnetSwitchPort);
   }
 
-
-  public void foldIntake(double speed) {
-    mAxisMotor.set(speed);
-  }
-
-  public void setIntakeAxisPosition(double position) {
-    mAxisMotor.setControl(new MotionMagicExpoTorqueCurrentFOC(position));
-
-  public Command resetIntakeLocation() {
-    return runOnce(() -> mAxisMotor.setPosition(0));
-  }
-
-  public boolean isAtBase(){
-      return mResetEncoderSwitch.get();
-
-  }
-
-  public void setAxisEncoderValue(double position) {
+  public void setAxisEncoder(double position) {
     mAxisMotor.setPosition(position);
   }
 
   public void resetAxisEncoder() {
-    setAxisEncoderValue(0);
+    setAxisEncoder(0);
   }
 
-  public double getIntakeAxisPosition() {
-    return mAxisMotor.getPosition().getValueAsDouble();
-  }
-
-  public boolean isFolded() {
+  public boolean getMagnetSwitchState() {
     return mResetEncoderSwitch.get();
   }
 
@@ -71,11 +52,22 @@ public class Intake extends SubsystemBase {
 
   }
 
+  public void rotateIntake(double speed) {
+    mAxisMotor.set(speed);
+  }
+
+  public void setIntakeAxisPosition(double position) {
+    mAxisMotor.setControl(new MotionMagicExpoTorqueCurrentFOC(position));
+  }
+
+  public double getIntakeAxisPosition() {
+    return mAxisMotor.getPosition().getValueAsDouble();
+  }
+
   @Override
   public void periodic() {
-
-    if (isAtBase()) {
-      resetIntakeLocation();
+    if (getMagnetSwitchState()) {
+      resetAxisEncoder();
     }
   }
 }

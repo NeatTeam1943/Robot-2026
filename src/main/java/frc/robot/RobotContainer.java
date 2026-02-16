@@ -118,7 +118,5 @@ public class RobotContainer {
 			mSwerve.zeroHeading();
 		}));
 
-		new Trigger(mIntake::isAtBase)
-				.onTrue(mIntake.resetIntakeLocation());
 	}
 }
