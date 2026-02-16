@@ -62,7 +62,7 @@ public class RobotContainer {
 				SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
 						new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)),
 				() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
-
+						
 	}
 
 	public Command getAutonomousCommand() {
@@ -117,7 +117,5 @@ public class RobotContainer {
 			mSwerve.zeroHeading();
 		}));
 
-		new Trigger(mIntake::isAtBase)
-				.onTrue(mIntake.resetIntakeLocation());
 	}
 }

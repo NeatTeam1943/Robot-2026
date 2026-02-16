@@ -1,5 +1,7 @@
 package frc.robot;
 
+import com.ctre.phoenix6.configs.FeedbackConfigs;
+
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.XboxController;
 import frc.lib.util.SwerveModuleConstants;
@@ -7,7 +9,7 @@ import frc.lib.util.SwerveModuleConstants;
 public final class RobotMap {
 
         public static class NeckTransportMap {
-                public static final int kMotorPort = 0;
+                public static final int kMotorPort = 62;
                 public static final int kEntryPhotoSwitchPort = 0;
                 public static final int kExitPhotoSwitchPort = 0;
         }
@@ -15,8 +17,9 @@ public final class RobotMap {
         public static class StorageTransportConstants {
                 public static final int kMotorPort = 61;
         }
+
         public final static class ClimbMap {
-                public static final double threshold = 1; //to be added
+                public static final double threshold = 1; // to be added
                 public static final int kMotorPort = 5;
         }
 
@@ -113,5 +116,12 @@ public final class RobotMap {
                 public static final int kMasterMotorPort = 6; // TODO: Needs to be set
                 public static final int kFollowerMotorPort = 7; // TODO: Needs to be set
                 public static final int kBallDetectorSwitchPort = 0; // TODO: Needs to be set
+                public static final int kMotorPort = 53;
+                public static final int kAxisPort = 54;
+                public static final int kMagnetSwitchPort = 2;
+
+                public static final double kSensotToMechanisemRatio = 1.12 * 22/ 30.0; // TODO : verify this ratio
+                public static final FeedbackConfigs kIntakeAxisMotorFeedbackConfigs = new FeedbackConfigs()
+                                .withSensorToMechanismRatio(kSensotToMechanisemRatio);
         }
 }
