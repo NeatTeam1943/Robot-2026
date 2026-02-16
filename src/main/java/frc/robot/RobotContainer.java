@@ -47,7 +47,6 @@ public class RobotContainer {
 	// public final SysidSwerve mSwerve; //use this for sysid testing
 	private final Shooter mShooter;
 	public final Intake mIntake;
-
 	private void configureDefaultCommands() {
 		mSwerve.setDefaultCommand(
 				new TeleopDrive(
@@ -86,7 +85,6 @@ public class RobotContainer {
 		
 		mShooter = new Shooter();
 		mIntake = new Intake();
-
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
 		configureAutoSelector();
