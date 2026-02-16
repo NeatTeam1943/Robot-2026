@@ -33,11 +33,11 @@ public class Shooter extends SubsystemBase {
     mBallDetectorSwitch = new DigitalInput(ShooterMap.kBallDetectorSwitchPort);
   }
 
-  public void Shoot(double speed) {
+  public void shoot(double speed) {
     mShooterMaster.set(speed);
   }
 
-  public void Shoot(VelocityVoltage velocityVoltage) {
+  public void shoot(VelocityVoltage velocityVoltage) {
     mShooterMaster.setControl(velocityVoltage);
   }
 

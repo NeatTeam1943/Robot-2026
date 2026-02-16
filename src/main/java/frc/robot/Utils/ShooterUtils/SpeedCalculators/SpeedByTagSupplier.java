@@ -2,10 +2,10 @@ package frc.robot.Utils.ShooterUtils.SpeedCalculators;
 
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
-public class SpeedByTagCalculator implements SpeedSupplier {
+public class SpeedByTagSupplier implements SpeedSupplier {
     double mLimelightStuff;
 
-    public SpeedByTagCalculator(){
+    public SpeedByTagSupplier(){
         
     } 
 

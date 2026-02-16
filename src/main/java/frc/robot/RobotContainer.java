@@ -23,18 +23,18 @@ import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
+import frc.robot.Constants.ShooterConstants;
 import frc.robot.Subsystems.Intake;
 import frc.robot.Subsystems.Shooter;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.Swerve.SysidSwerve;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
-import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByConstantCalculator;
 import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByDashboardSupplier;
-import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedBySupplierCalculator;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 @SuppressWarnings("unused")
+
 public class RobotContainer {
 
 	private CommandXboxController mDriverController;
@@ -56,9 +56,11 @@ public class RobotContainer {
 						() -> -mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kRotationAxis),
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
-		mShooter.setDefaultCommand(SpinShooter.EitherVelocityOrDutyCycleCommand(mShooter,
-				new SpeedBySupplierCalculator(() -> mMechController.getLeftY()),
-				new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)));
+		mShooter.setDefaultCommand(Commands.either(
+				SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getLeftY),
+				SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
+						new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)),
+				() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
 
 	}
 
