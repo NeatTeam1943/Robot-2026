@@ -17,7 +17,7 @@ import frc.robot.Constants.IntakeConstants;
 
 
 public class Intake extends SubsystemBase {
-  
+
   private TalonFX mIntakeMotor;
   private TalonFX mAxisMotor;
 
@@ -43,7 +43,7 @@ public class Intake extends SubsystemBase {
     setAxisEncoderValue(0);
   }
 
-  public boolean isAtAxisZeroP() {
+  public boolean isFolded() {
     return mResetEncoderSwitch.get();
   }
 
@@ -66,7 +66,7 @@ public class Intake extends SubsystemBase {
 
   @Override
   public void periodic() {
-    if (isAtAxisZeroPoint()) {
+    if (isFolded()) {
       resetAxisEncoder();
     }
   }
