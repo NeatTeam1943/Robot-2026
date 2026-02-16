@@ -3,10 +3,10 @@ package frc.robot.Utils.ShooterUtils.SpeedCalculators;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
-public class SpeedByDashboard implements SpeedSupplier {
+public class SpeedByDashboardSupplier implements SpeedSupplier {
     private final String mKey;
 
-    public SpeedByDashboard(String key) {
+    public SpeedByDashboardSupplier(String key) {
         mKey = key;
         SmartDashboard.putNumber(mKey, 0.0);
     }

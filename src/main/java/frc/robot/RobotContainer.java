@@ -28,8 +28,11 @@ import frc.robot.Subsystems.Shooter;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.Swerve.SysidSwerve;
+import frc.robot.Utils.ShooterUtils.SpeedSupplier;
+import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByConstantCalculator;
+import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByDashboardSupplier;
+import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedBySupplierCalculator;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-
 
 @SuppressWarnings("unused")
 public class RobotContainer {
@@ -42,37 +45,41 @@ public class RobotContainer {
 	/* Subsystems */
 	private final Swerve mSwerve;
 	private final Shooter mShooter;
-	//public final SysidSwerve mSwerve; //use this for sysid testing
+	// public final SysidSwerve mSwerve; //use this for sysid testing
 
 	private void configureDefaultCommands() {
 		mSwerve.setDefaultCommand(
 				new TeleopDrive(
 						mSwerve,
 						() -> mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kStrafeAxis),
-() -> mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kTranslationAxis),
-() -> -mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kRotationAxis),
+						() -> mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kTranslationAxis),
+						() -> -mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kRotationAxis),
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
-		mShooter.setDefaultCommand
-		(SpinShooter.eitherJoyStickOrDashboardCommand(mShooter, ()->mMechController.getLeftY()));
+		mShooter.setDefaultCommand(SpinShooter.EitherVelocityOrDutyCycleCommand(mShooter,
+				new SpeedBySupplierCalculator(() -> mMechController.getLeftY()),
+				new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)));
+
 	}
 
 	public Command getAutonomousCommand() {
 		return new PathPlannerAuto(m_AutoChooserGame.getSelected());
 	}
 
-	//Pose2d targetPose = new Pose2d(1, -15, Rotation2d.fromDegrees(0));
+	// Pose2d targetPose = new Pose2d(1, -15, Rotation2d.fromDegrees(0));
 
 	public RobotContainer() {
 
 		mDriverController = new CommandXboxController(RobotMap.ControllerMap.DriveController.kDriverControllerPort);
-		mMechController = new CommandXboxController(RobotMap.ControllerMap.MechanismController.kMechanisemControllerPort);   
+		mMechController = new CommandXboxController(
+				RobotMap.ControllerMap.MechanismController.kMechanisemControllerPort);
 		/* Subsystems */
-		
+
 		mSwerve = new Swerve();
 		mShooter = new Shooter();
-		//mSwerve = new SysidSwerve(); // Use this for sysid testing 
-		//comment the first one when testing Sysid Since it won't work otherwise it will declare 2 motors on same port
+		// mSwerve = new SysidSwerve(); // Use this for sysid testing
+		// comment the first one when testing Sysid Since it won't work otherwise it
+		// will declare 2 motors on same port
 
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
@@ -92,7 +99,7 @@ public class RobotContainer {
 
 		m_AutoChooserGame.setDefaultOption(AutoConstants.AutoNameKeyConstants.kNoneKey, null);
 		m_AutoChooserGame.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey,
-		 new PathPlannerAuto(AutoConstants.AutoNameKeyConstants.AutoNameConstants.kMoveForwardName));
+				new PathPlannerAuto(AutoConstants.AutoNameKeyConstants.AutoNameConstants.kMoveForwardName));
 
 		SmartDashboard.putData(DashboardConstants.kAutoKey, m_AutoChooserGame);
 	}
