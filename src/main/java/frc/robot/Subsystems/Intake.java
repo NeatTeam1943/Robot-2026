@@ -16,7 +16,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.IntakeConstants;
 
 public class Intake extends SubsystemBase {
-  /** Creates a new Intake. */
+  
   private TalonFX mIntakeMotor;
   private TalonFX mAxisMotor;
 
@@ -34,15 +34,15 @@ public class Intake extends SubsystemBase {
     mResetEncoderSwitch = new DigitalInput(RobotMap.IntakeMap.kMagnetSwitchPort);
   }
 
-  public void setAxisEncoder(double position) {
+  public void setAxisEncoderValue(double position) {
     mAxisMotor.setPosition(position);
   }
 
   public void resetAxisEncoder() {
-    setAxisEncoder(0);
+    setAxisEncoderValue(0);
   }
 
-  public boolean getMagnetSwitchState() {
+  public boolean isAtAxisZeroP() {
     return mResetEncoderSwitch.get();
   }
 
@@ -65,7 +65,7 @@ public class Intake extends SubsystemBase {
 
   @Override
   public void periodic() {
-    if (getMagnetSwitchState()) {
+    if (isAtAxisZeroPoint()) {
       resetAxisEncoder();
     }
   }
