@@ -1,9 +1,7 @@
-package Subsystem;
+package Subsystems;
 
 import frc.robot.Subsystems.Climber;
 import frc.robot.RobotMap;
-import frc.robot.RobotMap.ClimbMap;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
