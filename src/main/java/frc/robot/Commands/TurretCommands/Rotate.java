@@ -2,29 +2,25 @@ package frc.robot.Commands.TurretCommands;
 
 import java.util.function.Supplier;
 
-import com.fasterxml.jackson.core.ErrorReportConfiguration;
-
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import frc.robot.Utils.LimelightHelpers;
 import frc.robot.RobotMap;
-import frc.robot.Subsystems.Swerve.Swerve;
+import frc.robot.Constants.TurretConstants;
 import frc.robot.Subsystems.TurretSubsystem.Turret;
-import frc.robot.Subsystems.TurretSubsystem.TurretConstants;
+import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
 public class Rotate {
 
     private static PIDController xyPID;
-    private static Supplier<Translation2d> delta2d;
 
     static {
-        xyPID = new PIDController(RotationConstnats.kXyP, RotationConstnats.kXyI, RotationConstnats.kXyD);
+        xyPID = new PIDController(TurretConstants.pidConstants.kXyP, TurretConstants.pidConstants.kXyI, TurretConstants.pidConstants.kXyD);
 
-        xyPID.setTolerance(RotationConstnats.kXyAngleThreshold);
+        xyPID.setTolerance(TurretConstants.pidConstants.kXyAngleThreshold);
     }
 
     public static Command xYBasedRotation(Turret turret, Translation2d targetPose,
@@ -51,15 +47,15 @@ public class Rotate {
                 % TurretConstants.Encoder.EncoderValuePerRotation;
     }
 
-    public static Command joyStickRotaiton(CommandXboxController controlelr, Turret turret) {
-        return Commands.runOnce(() -> turret.rotateTurret(controlelr.getLeftX()), turret);
+    public static Command doubleSupplierRotation(SpeedSupplier speedSupplier, Turret turret) {
+        return Commands.runOnce(() -> turret.rotateTurret(speedSupplier.getAsDouble()), turret);
     }
 
-    public static Command joyStickOrXyRotationEitherCommand(CommandXboxController controller, Turret turret,
+    public static Command SpeedSupplierOrXyBasedRotation(SpeedSupplier speedSupplier, Turret turret,
             Translation2d targetPose,
             Supplier<SwerveDrivePoseEstimator> PoseEstimateSupllier) {
-        return Commands.either(joyStickRotaiton(controller, turret),
+        return Commands.either(doubleSupplierRotation(speedSupplier, turret),
                 xYBasedRotation(turret, targetPose, PoseEstimateSupllier),
-                () -> Math.abs(controller.getLeftX()) > RobotMap.ControllerMap.kStickDeadband);
+                () -> Math.abs(speedSupplier.getAsDouble()) > RobotMap.ControllerMap.kStickDeadband);
     }
 }
