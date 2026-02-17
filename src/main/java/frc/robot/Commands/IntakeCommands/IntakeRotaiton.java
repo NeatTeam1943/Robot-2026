@@ -12,6 +12,6 @@ public class IntakeRotaiton {
     }
 
     public static Command rotateIntakeToPosition(IntakeAxis intake , double position) {
-        return Commands.run(() -> intake.changeIntakeAxisPosition(position), intake);
+        return Commands.run(() -> intake.setTargetPosition(position), intake);
     }
 }

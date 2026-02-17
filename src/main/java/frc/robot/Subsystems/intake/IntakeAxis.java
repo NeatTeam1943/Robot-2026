@@ -35,7 +35,7 @@ public class IntakeAxis extends SubsystemBase {
     mAxisMotor.set(speed);
   }
 
-  public void changeIntakeAxisPosition(double position) {
+  public void setTargetPosition(double position) {
     mAxisMotor.setControl(new MotionMagicExpoTorqueCurrentFOC(position));
   }
 

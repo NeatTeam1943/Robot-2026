@@ -46,7 +46,7 @@ public class RobotContainer {
 	private final Swerve mSwerve;
 	// public final SysidSwerve mSwerve; //use this for sysid testing
 	private final Shooter mShooter;
-	public final IntakeAxis mIntake;
+	public final IntakeAxis mIntakeAxis;
 	private void configureDefaultCommands() {
 		mSwerve.setDefaultCommand(
 				new TeleopDrive(
@@ -84,7 +84,7 @@ public class RobotContainer {
 		// will declare 2 motors on same port
 		
 		mShooter = new Shooter();
-		mIntake = new IntakeAxis();
+		mIntakeAxis = new IntakeAxis();
 		
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
