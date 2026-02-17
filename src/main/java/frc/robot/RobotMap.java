@@ -109,7 +109,7 @@ public final class RobotMap {
                 public static final int kMotorPort = 0; // TODO: Need to be set
                 public static final int kAxisPort = 0; // TODO: Need to be set
                 public static final int kMagnetSwitchPort = 0;// TODO: Need to be set
-                public static final double kSensorToMechanisemRatio = 1.12 * 24/44 * 22/ 30.0; // TODO : verify this ratio
+                public static final double kSensorToMechanisemRatio = 1/12 * 24/44 * 22/ 30.0; // TODO : verify this ratio
                 public static final FeedbackConfigs kIntakeAxisMotorFeedbackConfigs = new FeedbackConfigs()
                                 .withSensorToMechanismRatio(kSensorToMechanisemRatio);
 
