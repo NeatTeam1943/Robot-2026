@@ -2,7 +2,7 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package frc.robot.Subsystems;
+package frc.robot.Subsystems.intake;
 
 import com.ctre.phoenix6.controls.MotionMagicExpoTorqueCurrentFOC;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -12,24 +12,23 @@ import frc.robot.RobotMap;
 import frc.robot.Constants.IntakeConstants;
 
 
-public class Intake extends SubsystemBase {
+public class IntakeAxis extends SubsystemBase {
 
-  private TalonFX mIntakeMotor;
   private TalonFX mAxisMotor;
 
   private DigitalInput mResetEncoderSwitch;
 
-  public Intake() {
-    mIntakeMotor = new TalonFX(RobotMap.IntakeMap.kMotorPort);
-    mAxisMotor = new TalonFX(RobotMap.IntakeMap.kAxisPort);
+  public IntakeAxis() {
+
+    mAxisMotor = new TalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort);
 
     mAxisMotor.getConfigurator()
         .apply(IntakeConstants.IntakeAxisConstnats.AxisMotorSlotConfigs.SlotConfigs.slot0Configs);
 
     mAxisMotor.getConfigurator()
-        .apply(RobotMap.IntakeMap.kIntakeAxisMotorFeedbackConfigs);
+        .apply(RobotMap.IntakeMap.intakeAxis.kIntakeAxisMotorFeedbackConfigs);
 
-    mResetEncoderSwitch = new DigitalInput(RobotMap.IntakeMap.kMagnetSwitchPort);
+    mResetEncoderSwitch = new DigitalInput(RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort);
   }
 
   public void foldIntake(double speed) {
@@ -54,11 +53,6 @@ public class Intake extends SubsystemBase {
 
   public boolean isFolded() {
     return mResetEncoderSwitch.get();
-  }
-
-  public void intake(double speed) {
-    mIntakeMotor.set(speed);
-
   }
 
   @Override
