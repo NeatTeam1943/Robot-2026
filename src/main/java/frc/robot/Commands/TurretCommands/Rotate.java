@@ -22,11 +22,11 @@ public class Rotate {
         xyPID.setTolerance(TurretConstants.pidConstants.kXyAngleThreshold);
     }
 
-    public static Command xYBasedRotation(Turret turret, Translation2d targetPose,
-            Supplier<SwerveDrivePoseEstimator> PoseEstimateSupllier) {
+    public static Command xyBasedRotation(Turret turret, Translation2d targetPose,
+            Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
         return Commands.runOnce(() -> {
-            double targetAngle = getTargetAngle(targetPose, PoseEstimateSupllier);
-            double currentAngle = getFieldRelativeTurretAngle(turret, PoseEstimateSupllier);
+            double targetAngle = getTargetAngle(targetPose, poseEstimatorSupplier);
+            double currentAngle = getFieldRelativeTurretAngle(turret, poseEstimatorSupplier);
             double error = targetAngle - currentAngle;
 
             turret.rotateTurret(xyPID.atSetpoint() ? 0 : xyPID.calculate(error));
@@ -35,15 +35,15 @@ public class Rotate {
     }
 
     private static double getTargetAngle(Translation2d targetPose,
-            Supplier<SwerveDrivePoseEstimator> PoseEstimateSupllier) {
-        return targetPose.minus(PoseEstimateSupllier.get().getEstimatedPosition().getTranslation()).getAngle()
+            Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
+        return targetPose.minus(poseEstimatorSupplier.get().getEstimatedPosition().getTranslation()).getAngle()
                 .getDegrees();
     }
 
     private static double getFieldRelativeTurretAngle(Turret turret,
-            Supplier<SwerveDrivePoseEstimator> PoseEstimateSupllier) {
-                double fieldRelativeTurretAngle = turret.getPosition()
-                + PoseEstimateSupllier.get().getEstimatedPosition().getRotation().getDegrees();
+            Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
+        double fieldRelativeTurretAngle = turret.getPosition()
+                + poseEstimatorSupplier.get().getEstimatedPosition().getRotation().getDegrees();
         return fieldRelativeTurretAngle % TurretConstants.Encoder.EncoderValuePerRotation;
     }
 
@@ -51,11 +51,11 @@ public class Rotate {
         return Commands.runOnce(() -> turret.rotateTurret(speedSupplier.getAsDouble()), turret);
     }
 
-    public static Command SpeedSupplierOrXyBasedRotation(SpeedSupplier speedSupplier, Turret turret,
+    public static Command speedSupplierOrXyBasedRotation(SpeedSupplier speedSupplier, Turret turret,
             Translation2d targetPose,
-            Supplier<SwerveDrivePoseEstimator> PoseEstimateSupllier) {
+            Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
         return Commands.either(doubleSupplierRotation(speedSupplier, turret),
-                xYBasedRotation(turret, targetPose, PoseEstimateSupllier),
+                xyBasedRotation(turret, targetPose, poseEstimatorSupplier),
                 () -> Math.abs(speedSupplier.getAsDouble()) > TurretConstants.SlotConfigs.kFF);
     }
 }
