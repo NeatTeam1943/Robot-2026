@@ -12,6 +12,10 @@ public class TurretConstants {
         public static final double kXyAngleThreshold = 1;
     }
 
+    public static final class SlotConfigs{
+        public static final double kFF = 0.05;
+    }
+
     public static final class FieldConstants {
         public static final Translation2d kHubMiddle = new Translation2d(4.62, 4.03); // in meters
     }
