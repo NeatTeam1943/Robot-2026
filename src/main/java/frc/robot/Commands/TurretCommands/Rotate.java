@@ -18,10 +18,15 @@ public class Rotate {
     private static PIDController xyPID;
 
     static {
-        xyPID = new PIDController(TurretConstants.pidConstants.kXyP, TurretConstants.pidConstants.kXyI,
-                TurretConstants.pidConstants.kXyD);
+        xyPID = new PIDController(TurretConstants.PIDConstants.kXyP, TurretConstants.PIDConstants.kXyI,
+                TurretConstants.PIDConstants.kXyD);
 
-        xyPID.setTolerance(TurretConstants.pidConstants.kXyAngleThreshold);
+        xyPID.setTolerance(TurretConstants.PIDConstants.kXyAngleThreshold);
+    }
+
+    public static Command resetTurret(Turret turret) {
+        return Commands.run(() -> turret.rotateTurret(TurretConstants.RotationLimits.kMinTurretRotationSpeed), turret)
+                .until(turret::isAtBase);
     }
 
     public static Command xyBasedRotation(Turret turret, Translation2d targetPose,
