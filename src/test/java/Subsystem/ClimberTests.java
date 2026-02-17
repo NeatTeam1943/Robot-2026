@@ -28,39 +28,47 @@ public class ClimberTests{
 
     @Test
     void testStartingPosition(){
-        isEqual();
+        isitEqual();
     }
 
     @Test 
     void testClimberMovement(){
         spin(0.5);
-        isBigger();
+        isitBigger();
     }
 
     @Test
     void goDown(){
         spin(-0.5);
-        isEqual();
+        isitSmaller();
     }
 
     @Test 
     void climb (){
         spin(0.7);
-        isBigger();
+        isitBigger();
         spin(-0.5);
-        isBigger();
+        isitBigger();
     }
 
     @Test
-    void stopClimb(){}
+    void stopClimb(){
+        spin(0.6);
+        isitBigger();
+        spin(-0.8);
+        isitEqual();
+    }
 
     private void spin (double speed){
         mClimber.climb(speed);
     }
-    private void isBigger (){
+    private void isitBigger (){
         assert mClimber.getClimberPosition() > 0;
     }
-    private void isEqual (){
+    private void isitEqual (){
         assert mClimber.getClimberPosition() == 0;
     }   
+    private void isitSmaller (){
+        assert mClimber.getClimberPosition() < 0;
+    }
 }
