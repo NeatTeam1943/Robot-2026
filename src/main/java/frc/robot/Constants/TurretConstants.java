@@ -6,17 +6,17 @@ import edu.wpi.first.math.geometry.Translation2d;
 
 public class TurretConstants {
 
-    public static final class SlotConfigs {
-        public static final class slot0configs {
+    public static final class SlotConfigsConstants {
+        public static final class Slot0configsConstants {
             public static final double kP = 0.1;
             public static final double kI = 0;
             public static final double kD = 0;
             public static final double kS = 0.05;
-            public static final Slot0Configs slot0Configs = new Slot0Configs().withKP(kP).withKI(kI).withKD(kD);
+            public static final Slot0Configs kSlot0Configs = new Slot0Configs().withKP(kP).withKI(kI).withKD(kD);
         }
     }
 
-    public static final class RotationLimits {
+    public static final class RotationLimitsConstnants {
         public static final double kMaxTurretRotationSpeed = 0.5; // in motor output percentage
         public static final double kMinTurretRotationSpeed = -kMaxTurretRotationSpeed;
     }
@@ -26,7 +26,4 @@ public class TurretConstants {
         public static final Translation2d kHubMiddle = new Translation2d(4.62, 4.03);
     }
 
-    public static class Encoder {
-        public static final double EncoderValuePerRotation = 360;
-    }
 }

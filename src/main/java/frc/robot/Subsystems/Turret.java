@@ -19,7 +19,7 @@ public class Turret extends SubsystemBase {
         mMotor = new TalonFX(RobotMap.TurretMap.kMotorPort);
         mResetSwitch = new DigitalInput(RobotMap.TurretMap.kResetSwitchPort);
 
-        mMotor.getConfigurator().apply(TurretConstants.SlotConfigs.slot0configs.slot0Configs);
+        mMotor.getConfigurator().apply(TurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
 
         mMotor.getConfigurator().apply(RobotMap.TurretMap.feedbackConfigs);
     }

@@ -34,11 +34,7 @@ public class Rotate {
             Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
         double fieldRelativeRawTurretAngle = turret.getPositionInDegrees()
                 + poseEstimatorSupplier.get().getEstimatedPosition().getRotation().getDegrees();
-<<<<<<< HEAD
-        return fieldRelativeRawTurretAngle % TurretConstants.Encoder.EncoderValuePerRotation;
-=======
-        return fieldRelativeTurretAngle % 360; // Degrees in a circle ( 0-360) we dont need to do more than one rotation
->>>>>>> 26108fc (oopsie)
+        return fieldRelativeRawTurretAngle % 360; // Degrees in a circle ( 0-360) we dont need to do more than one rotation
     }
 
     public static Command rotate(SpeedSupplier speedSupplier, Turret turret) {
@@ -46,7 +42,9 @@ public class Rotate {
     }
 
     public static Command zeroTurret(Turret turret) {
-        return Commands.run(() -> turret.rotateTurret(TurretConstants.RotationLimits.kMinTurretRotationSpeed), turret)
+        return Commands
+                .run(() -> turret.rotateTurret(TurretConstants.RotationLimitsConstnants.kMinTurretRotationSpeed),
+                        turret)
                 .until(turret::isAtBase);
     }
 
@@ -55,6 +53,7 @@ public class Rotate {
             Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
         return Commands.either(rotate(speedSupplier, turret),
                 positionBasedRotation(turret, targetPose, poseEstimatorSupplier),
-                () -> Math.abs(speedSupplier.getAsDouble()) > TurretConstants.SlotConfigs.slot0configs.kS);
+                () -> Math.abs(
+                        speedSupplier.getAsDouble()) > TurretConstants.SlotConfigsConstants.Slot0configsConstants.kS);
     }
 }
