@@ -3,7 +3,6 @@ package frc.robot;
 import com.ctre.phoenix6.configs.FeedbackConfigs;
 
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.XboxController;
 import frc.lib.util.SwerveModuleConstants;
 
@@ -23,6 +22,9 @@ public final class RobotMap {
         public static class TurretMap {
                 public static final int kMotorPort = 3;
                 public static final double kGearRatioToDegrees = 360 / 12;
+
+                public static final double kMinTurretRotationdegrees = 0;
+                public static final double kMaxTurretRotationDegrees = 90;
         }
 
         public static class StorageTransportConstants {
