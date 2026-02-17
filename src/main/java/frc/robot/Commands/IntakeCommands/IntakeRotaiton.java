@@ -7,7 +7,7 @@ import frc.robot.Subsystems.Intake;
 
 public class IntakeRotaiton {
 
-    public static Command resetIntakeAxis(Intake intake) {
+    public static Command foldIntakeAxis(Intake intake) {
         return Commands.run(() -> intake.foldIntake(IntakeConstants.IntakeAxisConstnats.IntakeAxisSpeeds.kIntakeFoldSpeed)).until(intake::isFolded);
     }
 

@@ -85,6 +85,7 @@ public class RobotContainer {
 		
 		mShooter = new Shooter();
 		mIntake = new Intake();
+		
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
 		configureAutoSelector();
