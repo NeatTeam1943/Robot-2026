@@ -15,7 +15,7 @@ public class NeckTransporter extends SubsystemBase {
 
   private DigitalInput mBallInEntranceToShooterSwitch;
 
-  public NeckTransporter() {
+  public NeckTransporter() {  
     mMotor = new SparkMax(RobotMap.NeckTransportMap.kMotorPort, MotorType.kBrushless);
     mBallInEntranceToShooterSwitch = new DigitalInput(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort);
   }

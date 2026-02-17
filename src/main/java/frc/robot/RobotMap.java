@@ -1,5 +1,7 @@
 package frc.robot;
 
+import com.ctre.phoenix6.configs.FeedbackConfigs;
+
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.XboxController;
 import frc.lib.util.SwerveModuleConstants;
@@ -7,7 +9,7 @@ import frc.lib.util.SwerveModuleConstants;
 public final class RobotMap {
 
         public static class NeckTransportMap {
-                public static final int kMotorPort = 0;
+                public static final int kMotorPort = 62;
                 public static final int kEntryPhotoSwitchPort = 0;
                 public static final int kExitPhotoSwitchPort = 0;
         }
@@ -15,8 +17,9 @@ public final class RobotMap {
         public static class StorageTransportConstants {
                 public static final int kMotorPort = 61;
         }
+
         public final static class ClimbMap {
-                public static final double threshold = 1; //to be added
+                public static final double threshold = 1; // to be added
                 public static final int kMotorPort = 5;
         }
 
@@ -103,9 +106,24 @@ public final class RobotMap {
         }
 
         public static class IntakeMap {
-                public static final int kMotorPort = 0; // TODO: Need to be set
-                public static final int kAxisPort = 0; // TODO: Need to be set
-                public static final int kMagnetSwitchPort = 0;// TODO: Need to be set
+                public static final class intake {
+                        public static final int kMotorPort = 0; // TODO: Need to be set
+                }
+
+                public static final class intakeAxis {
+                        public static final int kAxisPort = 0; // TODO: Need to be set
+                        public static final int kMagnetSwitchPort = 0;// TODO: Need to be set
+                        public static final double kMotorToGearBoxRatio = 1.0 / 12.0; // this is the gear ratio from the
+                                                                                      // motor to the intake axis
+                        public static final double kPullyToSprocketRatio = 24 / 44; // this is the gear ratio from the
+                                                                                    // pully to the sprocket
+                        public static final double kSprocketToIntakeRatio = 22 / 30; // this is the gear ratio from the
+                                                                                     // sprocket to the intake
+                        public static final double kSensorToMechanisemRatio = kMotorToGearBoxRatio
+                                        * kPullyToSprocketRatio * kSprocketToIntakeRatio; // TODO : verify this ratio
+                        public static final FeedbackConfigs kIntakeAxisMotorFeedbackConfigs = new FeedbackConfigs()
+                                        .withSensorToMechanismRatio(kSensorToMechanisemRatio);
+                }
 
         }
 
@@ -113,5 +131,9 @@ public final class RobotMap {
                 public static final int kMasterMotorPort = 6; // TODO: Needs to be set
                 public static final int kFollowerMotorPort = 7; // TODO: Needs to be set
                 public static final int kBallDetectorSwitchPort = 0; // TODO: Needs to be set
+                public static final int kMotorPort = 53;
+                public static final int kAxisPort = 54;
+                public static final int kMagnetSwitchPort = 2;
+
         }
 }

@@ -24,11 +24,11 @@ import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.ShooterConstants;
-import frc.robot.Subsystems.Intake;
 import frc.robot.Subsystems.Shooter;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.Swerve.SysidSwerve;
+import frc.robot.Subsystems.intake.IntakeAxis;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByDashboardSupplier;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -44,9 +44,9 @@ public class RobotContainer {
 
 	/* Subsystems */
 	private final Swerve mSwerve;
-	private final Shooter mShooter;
 	// public final SysidSwerve mSwerve; //use this for sysid testing
-
+	private final Shooter mShooter;
+	public final IntakeAxis mIntakeAxis;
 	private void configureDefaultCommands() {
 		mSwerve.setDefaultCommand(
 				new TeleopDrive(
@@ -61,7 +61,7 @@ public class RobotContainer {
 				SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
 						new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)),
 				() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
-
+						
 	}
 
 	public Command getAutonomousCommand() {
@@ -75,14 +75,17 @@ public class RobotContainer {
 		mDriverController = new CommandXboxController(RobotMap.ControllerMap.DriveController.kDriverControllerPort);
 		mMechController = new CommandXboxController(
 				RobotMap.ControllerMap.MechanismController.kMechanisemControllerPort);
+
 		/* Subsystems */
 
 		mSwerve = new Swerve();
-		mShooter = new Shooter();
 		// mSwerve = new SysidSwerve(); // Use this for sysid testing
 		// comment the first one when testing Sysid Since it won't work otherwise it
 		// will declare 2 motors on same port
-
+		
+		mShooter = new Shooter();
+		mIntakeAxis = new IntakeAxis();
+		
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
 		configureAutoSelector();
@@ -113,5 +116,6 @@ public class RobotContainer {
 		mDriverController.start().onTrue(new InstantCommand(() -> {
 			mSwerve.zeroHeading();
 		}));
+
 	}
 }
