@@ -1,5 +1,6 @@
 package frc.robot.Subsystems;
 
+import com.ctre.phoenix6.controls.MotionMagicExpoTorqueCurrentFOC;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.wpilibj.DigitalInput;
@@ -7,6 +8,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 import frc.robot.Constants.DashboardConstants;
+import frc.robot.Constants.TurretConstants;
 
 public class Turret extends SubsystemBase {
 
@@ -16,18 +18,32 @@ public class Turret extends SubsystemBase {
     public Turret() {
         mMotor = new TalonFX(RobotMap.TurretMap.kMotorPort);
         mResetSwitch = new DigitalInput(RobotMap.TurretMap.kResetSwitchPort);
+
+        mMotor.getConfigurator().apply(TurretConstants.SlotConfigs.slot0configs.slot0Configs);
+
+        mMotor.getConfigurator().apply(RobotMap.TurretMap.feedbackConfigs);
     }
 
     public void rotateTurret(double speed) {
         mMotor.set(speed);
     }
 
-    public double getPosition() {
-        return mMotor.getRotorPosition().getValueAsDouble() * RobotMap.TurretMap.kGearRatioToDegrees;
+    public void setTargetAngle(double targetAngle) {
+        targetAngle = validAngle(targetAngle);
+        mMotor.setControl(new MotionMagicExpoTorqueCurrentFOC(null).withPosition(targetAngle));
+    }
+
+    public double getPositionInDegrees() {
+        return mMotor.getRotorPosition().getValueAsDouble();
     }
 
     public boolean isAtBase() {
         return mResetSwitch.get();
+    }
+
+    private static double validAngle(double angle) {
+        return Math.max(Math.min(angle, RobotMap.TurretMap.kMaxTurretRotationDegrees),
+                RobotMap.TurretMap.kMinTurretRotationdegrees);
     }
 
     private void setEncoderValue(double value) {
@@ -45,7 +61,7 @@ public class Turret extends SubsystemBase {
             resetEncoder();
         }
 
-        SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getPosition());
+        SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValue, mMotor.get());
     }
 }
