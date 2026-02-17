@@ -39,11 +39,11 @@ public class IntakeAxis extends SubsystemBase {
     mAxisMotor.setControl(new MotionMagicExpoTorqueCurrentFOC(position));
   }
 
-  public void setAxisEncoderValue(double position) {
+  private void setAxisEncoderValue(double position) {
     mAxisMotor.setPosition(position);
   }
 
-  public void resetAxisEncoder() {
+  private void resetAxisEncoder() {
     setAxisEncoderValue(0);
   }
 

@@ -113,28 +113,32 @@ public final class RobotMap {
                 public static final class intakeAxis {
                         public static final int kAxisPort = 0; // TODO: Need to be set
                         public static final int kMagnetSwitchPort = 0;// TODO: Need to be set
-                        public static final double kMotorToGearBoxRatio = 1.0 / 12.0; // this is the gear ratio from the motor to the intake axis
-                        public static final double kPullyToSprocketRatio = 24 /44; // this is the gear ratio from the pully to the sprocket
-                        public static final double kSprocketToIntakeRatio = 22 / 30; // this is the gear ratio from the sprocket to the intake
-                        public static final double kSensorToMechanisemRatio = kMotorToGearBoxRatio * kPullyToSprocketRatio * kSprocketToIntakeRatio; // this is
-                                                                                                            // the gear
-                                                                                                            // ratio
-                                                                                                            // from the
-                                                                                                            // IntakeAxisMotor
-                                                                                                            // to the
-                                                                                                            // actual
-                                                                                                            // intake.
-                                                                                                            // the
-                                                                                                            // ratios go
-                                                                                                            // by order
-                                                                                                            // from the
-                                                                                                            // motor to
-                                                                                                            // the
-                                                                                                            // mechanisem
-                                                                                                            // // TODO :
-                                                                                                            // verify
-                                                                                                            // this
-                                                                                                            // ratio
+                        public static final double kMotorToGearBoxRatio = 1.0 / 12.0; // this is the gear ratio from the
+                                                                                      // motor to the intake axis
+                        public static final double kPullyToSprocketRatio = 24 / 44; // this is the gear ratio from the
+                                                                                    // pully to the sprocket
+                        public static final double kSprocketToIntakeRatio = 22 / 30; // this is the gear ratio from the
+                                                                                     // sprocket to the intake
+                        public static final double kSensorToMechanisemRatio = kMotorToGearBoxRatio
+                                        * kPullyToSprocketRatio * kSprocketToIntakeRatio; // this is
+                        // the gear
+                        // ratio
+                        // from the
+                        // IntakeAxisMotor
+                        // to the
+                        // actual
+                        // intake.
+                        // the
+                        // ratios go
+                        // by order
+                        // from the
+                        // motor to
+                        // the
+                        // mechanisem
+                        // // TODO :
+                        // verify
+                        // this
+                        // ratio
                         public static final FeedbackConfigs kIntakeAxisMotorFeedbackConfigs = new FeedbackConfigs()
                                         .withSensorToMechanismRatio(kSensorToMechanisemRatio);
                 }
