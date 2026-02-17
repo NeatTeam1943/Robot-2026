@@ -120,25 +120,7 @@ public final class RobotMap {
                         public static final double kSprocketToIntakeRatio = 22 / 30; // this is the gear ratio from the
                                                                                      // sprocket to the intake
                         public static final double kSensorToMechanisemRatio = kMotorToGearBoxRatio
-                                        * kPullyToSprocketRatio * kSprocketToIntakeRatio; // this is
-                        // the gear
-                        // ratio
-                        // from the
-                        // IntakeAxisMotor
-                        // to the
-                        // actual
-                        // intake.
-                        // the
-                        // ratios go
-                        // by order
-                        // from the
-                        // motor to
-                        // the
-                        // mechanisem
-                        // // TODO :
-                        // verify
-                        // this
-                        // ratio
+                                        * kPullyToSprocketRatio * kSprocketToIntakeRatio; // TODO : verify this ratio
                         public static final FeedbackConfigs kIntakeAxisMotorFeedbackConfigs = new FeedbackConfigs()
                                         .withSensorToMechanismRatio(kSensorToMechanisemRatio);
                 }
