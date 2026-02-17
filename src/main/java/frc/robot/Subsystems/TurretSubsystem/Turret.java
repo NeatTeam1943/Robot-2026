@@ -2,6 +2,7 @@ package frc.robot.Subsystems.TurretSubsystem;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
@@ -10,9 +11,11 @@ import frc.robot.Constants.DashboardConstants;
 public class Turret extends SubsystemBase {
 
     private TalonFX mMotor;
+    private DigitalInput mResetSwitch;
 
     public Turret() {
         mMotor = new TalonFX(RobotMap.TurretMap.kMotorPort);
+        mResetSwitch = new DigitalInput(RobotMap.TurretMap.kResetSwitchPort);
     }
 
     public void rotateTurret(double speed) {
@@ -21,6 +24,10 @@ public class Turret extends SubsystemBase {
 
     public double getPosition() {
         return mMotor.getRotorPosition().getValueAsDouble() * RobotMap.TurretMap.kGearRatioToDegrees;
+    }
+
+    public boolean isAtBase() {
+        return mResetSwitch.get();
     }
 
     @Override

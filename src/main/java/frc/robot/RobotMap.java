@@ -25,6 +25,8 @@ public final class RobotMap {
 
                 public static final double kMinTurretRotationdegrees = 0;
                 public static final double kMaxTurretRotationDegrees = 90;
+
+                public static final int kResetSwitchPort = 0; // TODO : Need to be set
         }
 
         public static class StorageTransportConstants {
