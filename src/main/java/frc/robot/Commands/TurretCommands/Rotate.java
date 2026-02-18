@@ -12,7 +12,7 @@ import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
 public class Rotate {
 
-    public static Command positionBasedRotation(Turret turret, Translation2d targetPose,
+    public static Command rotate(Turret turret, Translation2d targetPose,
             Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
         return Commands.runOnce(() -> {
             double targetAngle = getTargetAngle(targetPose, poseEstimatorSupplier);
@@ -34,7 +34,7 @@ public class Rotate {
             Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
         double fieldRelativeRawTurretAngle = turret.getPositionInDegrees()
                 + poseEstimatorSupplier.get().getEstimatedPosition().getRotation().getDegrees();
-        return fieldRelativeRawTurretAngle % 360; // Degrees in a circle ( 0-360) we dont need to do more than one rotation
+        return fieldRelativeRawTurretAngle % TurretConstants.FieldConstants.kDegreesInAcricle;
     }
 
     public static Command rotate(SpeedSupplier speedSupplier, Turret turret) {
@@ -46,14 +46,5 @@ public class Rotate {
                 .run(() -> turret.rotateTurret(TurretConstants.RotationLimitsConstnants.kMinTurretRotationSpeed),
                         turret)
                 .until(turret::isAtBase);
-    }
-
-    public static Command speedSupplierOrXyBasedRotation(SpeedSupplier speedSupplier, Turret turret,
-            Translation2d targetPose,
-            Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
-        return Commands.either(rotate(speedSupplier, turret),
-                positionBasedRotation(turret, targetPose, poseEstimatorSupplier),
-                () -> Math.abs(
-                        speedSupplier.getAsDouble()) > TurretConstants.SlotConfigsConstants.Slot0configsConstants.kS);
     }
 }
