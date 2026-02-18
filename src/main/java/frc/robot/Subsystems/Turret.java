@@ -46,8 +46,8 @@ public class Turret extends SubsystemBase {
                 RobotMap.TurretMap.kMinTurretRotationdegrees);
     }
 
-    private void setEncoderValue(double value) {
-        mMotor.setPosition(value);
+    private void setEncoderValue(double angle) {
+        mMotor.setPosition(angle);
     }
 
     private void resetEncoder() {
@@ -60,7 +60,7 @@ public class Turret extends SubsystemBase {
         if (isAtBase()) {
             resetEncoder();
         }
-
+        
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValue, mMotor.get());
     }
