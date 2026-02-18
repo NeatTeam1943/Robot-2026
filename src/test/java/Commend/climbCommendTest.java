@@ -6,6 +6,10 @@ package Commend;
 
 import static org.mockito.Mockito.mock;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import frc.robot.Commands.ClimbCommands.Climb;
 import frc.robot.Subsystems.Climber;
 
@@ -14,10 +18,19 @@ public class climbCommendTest {
     private Climb mClimbCommand;
     private Climber mClimber;
 
-    public climbCommendTest() {
+    @BeforeEach
+    void setUp() {
         mClimber = mock(Climber.class);
         mClimbCommand = new Climb(mClimber, 0.5);
     }
-
+    @AfterEach
+    void shutdown() {
+        mClimber.close();
+    }
     
+    @Test
+    void executetest(){
+        mClimbCommand.initialize();
+        mClimbCommand.execute();
+    }
 }

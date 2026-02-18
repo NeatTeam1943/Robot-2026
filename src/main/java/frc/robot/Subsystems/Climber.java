@@ -4,12 +4,14 @@
 
 package frc.robot.Subsystems;
 
+import java.io.Closeable;
+
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
-  
-public class Climber extends SubsystemBase {
+
+public class Climber extends SubsystemBase implements Closeable {
   private TalonFX mMotor;
   
   /** Creates a new Climb. */
@@ -28,5 +30,10 @@ public class Climber extends SubsystemBase {
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
+  }
+  
+  @Override
+  public void close() {
+    mMotor.close();
   }
 }

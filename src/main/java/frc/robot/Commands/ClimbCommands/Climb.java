@@ -7,7 +7,7 @@ import frc.robot.Subsystems.Climber;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.RobotMap.ClimbMap;
 
-public class Climb extends Command {
+public class Climb extends Command{
   private final Climber mClimber;
   private final double mWantedPosition;
 
@@ -51,4 +51,6 @@ public class Climb extends Command {
   public boolean isFinished() {
     return mPID.atSetpoint();
   }
+
+  
 }
