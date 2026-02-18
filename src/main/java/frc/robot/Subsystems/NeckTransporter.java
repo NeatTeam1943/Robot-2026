@@ -10,7 +10,7 @@ import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 
-public class NeckTransporter extends SubsystemBase {
+public class NeckTransporter extends SubsystemBase implements AutoCloseable {
   private SparkMax mMotor;
 
   private DigitalInput mBallInEntranceToShooterSwitch;
