@@ -48,8 +48,7 @@ public class Rotate {
 
     private static double getTargetAngle(Translation2d targetPose,
             Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
-                return 
-                targetPose.minus(poseEstimatorSupplier.get().getEstimatedPosition().getTranslation())
+        return targetPose.minus(poseEstimatorSupplier.get().getEstimatedPosition().getTranslation())
                 .getAngle()
                 .getDegrees();
     }
@@ -63,13 +62,5 @@ public class Rotate {
 
     public static Command rotate(SpeedSupplier speedSupplier, Turret turret) {
         return Commands.runOnce(() -> turret.rotateTurret(speedSupplier.getAsDouble()), turret);
-    }
-
-    public static Command speedSupplierOrXyBasedRotation(SpeedSupplier speedSupplier, Turret turret,
-            Translation2d targetPose,
-            Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
-        return Commands.either(rotate(speedSupplier, turret),
-                rotate(turret, targetPose, poseEstimatorSupplier),
-                () -> Math.abs(speedSupplier.getAsDouble()) > TurretConstants.SlotConfigs.kFF);
     }
 }

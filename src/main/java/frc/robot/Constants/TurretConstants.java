@@ -21,8 +21,8 @@ public class TurretConstants {
         public static final double kMinTurretRotationSpeed = -kMaxTurretRotationSpeed;
     }
 
-    public static final class FieldConstants {
-        public static final Translation2d kHubMiddle = new Translation2d(4.62, 4.03); // in meters
+    public static final class FieldConstants { // All the field constants are currently copied off the GreenBlitz 2026 FieldConstnats. // in meters
+        public static final Translation2d kHubMiddle = new Translation2d(4.62, 4.03); 
     }
 
     public static class Encoder {

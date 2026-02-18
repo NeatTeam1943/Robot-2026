@@ -30,8 +30,21 @@ public class Turret extends SubsystemBase {
         return mResetSwitch.get();
     }
 
+    private void setEncoderValue(double value) {
+        mMotor.setPosition(value);
+    }
+
+    private void resetEncoder() {
+        setEncoderValue(0);
+    }
+
     @Override
     public void periodic() {
+
+        if (isAtBase()) {
+            resetEncoder();
+        }
+
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getPosition());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValue, mMotor.get());
     }
