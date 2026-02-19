@@ -10,7 +10,7 @@ import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 
-public class NeckTransporter extends SubsystemBase {
+public class NeckTransporter extends SubsystemBase implements AutoCloseable {
   private SparkMax mMotor;
 
   private DigitalInput mBallInEntranceToShooterSwitch;
@@ -26,6 +26,12 @@ public class NeckTransporter extends SubsystemBase {
 
   public boolean isBallInEntranceToShooter() {
     return mBallInEntranceToShooterSwitch.get();
+  }
+
+  @Override
+  public void close() {
+        mMotor.close();
+        mBallInEntranceToShooterSwitch.close();
   }
 
 }
