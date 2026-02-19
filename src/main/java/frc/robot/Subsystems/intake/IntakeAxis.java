@@ -4,6 +4,8 @@
 
 package frc.robot.Subsystems.intake;
 
+import java.io.Closeable;
+
 import com.ctre.phoenix6.controls.MotionMagicExpoTorqueCurrentFOC;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj.DigitalInput;
@@ -12,11 +14,11 @@ import frc.robot.RobotMap;
 import frc.robot.Constants.IntakeConstants;
 
 
-public class IntakeAxis extends SubsystemBase {
+public class IntakeAxis extends SubsystemBase implements Closeable {
 
   private TalonFX mAxisMotor;
 
-  private DigitalInput mResetEncoderSwitch;
+  private DigitalInput mIntakeFoldedMagnetSwitch;
 
   public IntakeAxis() {
 
@@ -28,7 +30,7 @@ public class IntakeAxis extends SubsystemBase {
     mAxisMotor.getConfigurator()
         .apply(RobotMap.IntakeMap.intakeAxis.kIntakeAxisMotorFeedbackConfigs);
 
-    mResetEncoderSwitch = new DigitalInput(RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort);
+    mIntakeFoldedMagnetSwitch = new DigitalInput(RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort);
   }
 
   public void foldIntake(double speed) {
@@ -52,7 +54,7 @@ public class IntakeAxis extends SubsystemBase {
   }
 
   public boolean isFolded() {
-    return mResetEncoderSwitch.get();
+    return mIntakeFoldedMagnetSwitch.get();
   }
 
   @Override
@@ -60,5 +62,10 @@ public class IntakeAxis extends SubsystemBase {
     if (isFolded()) {
       resetAxisEncoder();
     }
+  }
+
+  public void close() {
+    mAxisMotor.close();
+    mIntakeFoldedMagnetSwitch.close();
   }
 }
