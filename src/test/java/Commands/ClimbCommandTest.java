@@ -63,4 +63,20 @@ public class ClimbCommandTest {
         mClimbCommand.execute();
         verify(mClimber).climb(doubleThat(dbl -> dbl < 0.0));
     }
+
+    @Test
+    void isNotFinishedTest (){
+        when(mClimber.getClimberPosition()).thenReturn(mTargetPosition / 2);
+        mClimbCommand.initialize();
+        mClimbCommand.execute();
+        assert !mClimbCommand.isFinished();
+    }
+    
+    @Test
+    void isFinishedTest (){
+        when(mClimber.getClimberPosition()).thenReturn(mTargetPosition);
+        mClimbCommand.initialize();
+        mClimbCommand.execute();
+        assert mClimbCommand.isFinished();
+    }
 }
