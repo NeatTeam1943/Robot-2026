@@ -22,9 +22,20 @@ class NeckTransportTests {
     }
 
     @Test
+    void isStartEmpty() {
+        assert !mNeckTransport.isBallInEntranceToShooter();
+    }
+
+    @Test
     void isBallDetected() {
         mBallDetectedLimitswitch.setValue(true);
         assert mNeckTransport.isBallInEntranceToShooter();
+    }
+
+    @Test
+    void isThereNoBall() {
+        mBallDetectedLimitswitch.setValue(false);
+        assert !mNeckTransport.isBallInEntranceToShooter();
     }
 
 }
