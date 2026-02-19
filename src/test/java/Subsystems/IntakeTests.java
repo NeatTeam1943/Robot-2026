@@ -1,4 +1,5 @@
 package Subsystems;
+
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.wpilibj.DigitalInput;

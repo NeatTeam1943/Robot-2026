@@ -4,6 +4,8 @@
 
 package frc.robot.Subsystems.intake;
 
+import java.io.Closeable;
+
 import com.ctre.phoenix6.controls.MotionMagicExpoTorqueCurrentFOC;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj.DigitalInput;
@@ -12,7 +14,7 @@ import frc.robot.RobotMap;
 import frc.robot.Constants.IntakeConstants;
 
 
-public class IntakeAxis extends SubsystemBase implements AutoCloseable {
+public class IntakeAxis extends SubsystemBase implements Closeable {
 
   private TalonFX mAxisMotor;
 
