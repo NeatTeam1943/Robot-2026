@@ -23,7 +23,12 @@ public class DashboardConstants {
     public static final class TurretConstants {
         public static final String kMotorSpeedValue = "CurrentMotorSpeed";
         public static final String kEncoderValue = "EncoderValue";
-          
+        public static final String kSetTurretAngle = "SetTurretAngle";
+    }
+
+    public static final class IntakeConstants {
+
+        public static final String kSetIntakeExtensionAngle = "SetIntakeExtensionAngle";
     }
 
 }

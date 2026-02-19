@@ -20,6 +20,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.RobotMap.ControllerMap;
+import frc.robot.RobotMap.IntakeMap.intake;
 import frc.robot.RobotMap.ClimbMap;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
@@ -80,10 +81,31 @@ public class RobotContainer {
 						() -> -mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kRotationAxis),
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
-		// mTurret.setDefaultCommand(Rotate.rotate(mTurret, TurretConstants.FieldConstants.kHubMiddle,
-				// () -> mSwerve.getSwerveDrivePoseEstimator()));
+		// mTurret.setDefaultCommand(Rotate.rotate(mTurret,
+		// TurretConstants.FieldConstants.kHubMiddle,
+		// () -> mSwerve.getSwerveDrivePoseEstimator()));
 
-			mShooter.setDefaultCommand(SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getLeftY));
+		// All of the following are for on robot testing purposes, remove them / comment
+		// them after.
+
+		mShooter.setDefaultCommand(
+				Commands.either(SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getLeftY),
+						SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
+								new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)),
+						() -> {
+							System.out.println("if spining : probably using Duty Cycle control");
+							return mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward;
+						}));
+		mTurret.setDefaultCommand(Rotate.rotate(() -> {
+			return mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis();
+		}, mTurret));
+		mIntake.setDefaultCommand(Commands.either(IntakeRotation.rotateIntake(mIntakeAxis, mMechController::getRightX),
+				Commands.runOnce(() -> mIntake.idle(), mIntake), () -> Math.abs(
+						mMechController
+								.getRightX()) > IntakeConstants.IntakeAxisConstants.AxisMotorSlotConfigs.SlotConfigs.slot0Configs.kS));
+		// Todo : implement the next command : IntakeRotation.rotateIntake(mIntakeAxis ,
+		// new
+		// SpeedByDashboardSupplier(DashboardConstants.IntakeConstants.kSetIntakeExtensionAngle));
 
 	}
 
@@ -91,7 +113,7 @@ public class RobotContainer {
 		return new PathPlannerAuto(m_AutoChooserGame.getSelected());
 	}
 
-	// Pose2d targetPose = new Pose2d(1, -15, Rotation2d.fromDegrees(0));
+	// Pose2d targetPose = new Pose2d(1, -15, Rotation2d.fromDegrees(0));s
 
 	public RobotContainer() {
 
@@ -148,12 +170,16 @@ public class RobotContainer {
 
 		/* Mechanic Controller Buttons */ 
 
-		mMechController.rightBumper().whileTrue(new IntakeCommand(mIntake, () -> -mMechController.getLeftY()));
-
 		mMechController.leftBumper().whileTrue(
-				Commands.either(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter, ()-> 5),
+				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
+
+		mMechController.y().whileTrue(
+				Commands.either(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter, () -> 5),
 						SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getRightY),
-						() -> Math.abs(mMechController.getRightY()) < ShooterConstants.Tolerance.kFeedForward));
+						() -> {
+							System.out.println("Using Velocity Voltage Control");
+							return mMechController.getRightY() < ShooterConstants.Tolerance.kFeedForward;
+						}));
 
 		mMechController.a().whileTrue(new NeckEndToShooter(mNeckTransport, 3).alongWith(new TransportStorage(mStorageTransporter)));
 
@@ -174,7 +200,8 @@ public class RobotContainer {
 
 		mMechController.back().whileTrue(IntakeRotation.foldIntakeAxis(mIntakeAxis));
 
-		mMechController.povDown().whileTrue(IntakeRotation.rotateIntakeToPosition(mIntakeAxis, IntakeConstants.IntakeAxisConstants.kExtendedAngle));
+		mMechController.rightBumper().whileTrue(
+				IntakeRotation.rotateIntakeToPosition(mIntakeAxis, IntakeConstants.IntakeAxisConstants.kExtendedAngle));
 
 		mMechController.start().whileTrue(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
 				new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)));
