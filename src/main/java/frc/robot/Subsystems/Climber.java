@@ -9,16 +9,20 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 
-public class Intake extends SubsystemBase {
-  /** Creates a new Intake. */
+public class Climber extends SubsystemBase {
   private TalonFX mMotor;
-  public Intake() {
-    mMotor = new TalonFX(RobotMap.IntakeMap.kMotorPort);
+  
+  /** Creates a new Climb. */
+  public Climber () {
+    mMotor = new TalonFX(RobotMap.ClimbMap.kMotorPort);
   }
 
-  public void intake(double speed){
+  public void climb(double speed){
     mMotor.set(speed);
-    
+  }
+
+  public double getClimberPosition(){
+    return mMotor.getRotorPosition().getValueAsDouble();
   }
 
   @Override

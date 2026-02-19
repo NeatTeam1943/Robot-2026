@@ -4,38 +4,61 @@
 
 package frc.robot.Subsystems;
 
+import com.ctre.phoenix6.controls.Follower;
+import com.ctre.phoenix6.controls.VelocityVoltage;
+import java.io.Closeable;
+
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants.DashboardConstants;
+import frc.robot.Constants.ShooterConstants;
 import frc.robot.RobotMap.ShooterMap;
 
-public class Shooter extends SubsystemBase {
+public class Shooter extends SubsystemBase implements Closeable {
   
   private TalonFX mShooterMaster;
   private TalonFX mShooterFollower;
   private DigitalInput mBallDetectorSwitch;
-
   public Shooter() {
     mShooterMaster = new TalonFX(ShooterMap.kMasterMotorPort);
     mShooterFollower = new TalonFX(ShooterMap.kFollowerMotorPort);
+
+    mShooterMaster.getConfigurator().apply(ShooterConstants.SlotConfigs.slot0Configs);
+
+    mShooterFollower.setControl(new Follower(mShooterMaster.getDeviceID(), MotorAlignmentValue.Opposed));
+
     mBallDetectorSwitch = new DigitalInput(ShooterMap.kBallDetectorSwitchPort);
   }
 
   public void shoot(double speed) {
     mShooterMaster.set(speed);
-    mShooterFollower.set(speed); //TODO: figure out how to create a follower on talonFX
+  }
+
+  public void shoot(VelocityVoltage velocityVoltage) {
+    mShooterMaster.setControl(velocityVoltage);
   }
 
   public boolean isShooterLoaded() {
     return mBallDetectorSwitch.get();
   }
 
-  public double getVelocity() {
+  public double getCurrentRps() {
     return mShooterMaster.getVelocity().getValueAsDouble();
   }
 
   @Override
   public void periodic() {
+    SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShooterRps, getCurrentRps());
+  }
+
+  @Override
+  public void  close(){
+    mShooterMaster.close();
+    mShooterFollower.close();
+    mBallDetectorSwitch.close();
   }
 }

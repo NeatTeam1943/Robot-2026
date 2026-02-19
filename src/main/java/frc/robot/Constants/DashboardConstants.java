@@ -18,6 +18,12 @@ public final class DashboardConstants {
         public static final String kAngleKey = " Angle";
         public static final String kVelocityKey = " Velocity";
     }
+
+    public static final class ShooterConstants{
+        public static final String kSetShooterRps = "SetRps";
+        public static final String kShooterRps = "ShooterRps";
+        
+    }
     
 }
 
