@@ -16,7 +16,7 @@ public class SpinShooter {
     }
 
     public static Command VelocityVoltageSpeedSupplierCommand(Shooter shooter, SpeedSupplier speedSupplier) {
-        return Commands.run(() -> shooter.shoot(new VelocityVoltage(0).withVelocity(speedSupplier.getAsDouble())),
+        return Commands.startEnd(() -> shooter.shoot(new VelocityVoltage(0).withVelocity(-speedSupplier.getAsDouble())), ()-> shooter.shoot(new VelocityVoltage(0)) ,
                 shooter);
     }
 }

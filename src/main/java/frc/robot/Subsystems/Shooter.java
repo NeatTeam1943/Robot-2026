@@ -35,7 +35,7 @@ public class Shooter extends SubsystemBase implements Closeable {
   }
 
   public void shoot(double speed) {
-    mShooterMaster.set(speed);
+    mShooterMaster.set(-speed);
   }
 
   public void shoot(VelocityVoltage velocityVoltage) {

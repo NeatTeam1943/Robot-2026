@@ -1,37 +1,56 @@
 package frc.robot;
 
 import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.pathplanner.lib.commands.PathPlannerAuto;
 
 import edu.wpi.first.cameraserver.CameraServer;
+import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.RobotMap.ControllerMap;
+import frc.robot.RobotMap.ClimbMap;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
+import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
+import frc.robot.Commands.ClimbCommands.Climb;
+import frc.robot.Commands.TurretCommands.Rotate;
+import frc.robot.Commands.Transport.NeckEndToShooter;
+import frc.robot.Commands.Transport.TransportStorage;
+import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
+import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.ShooterConstants;
+import frc.robot.Constants.DashboardConstants;
 import frc.robot.Subsystems.Shooter;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.Swerve.SysidSwerve;
-import frc.robot.Subsystems.intake.IntakeAxis;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByDashboardSupplier;
+import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByTagSupplier;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.Subsystems.Climber;
+import frc.robot.Subsystems.intake.Intake;
+import frc.robot.Subsystems.intake.IntakeAxis;
+import frc.robot.Subsystems.NeckTransporter;
+import frc.robot.Subsystems.StorageTransporter;
+import frc.robot.Subsystems.Turret;
+import frc.robot.Constants.TurretConstants;
 
 @SuppressWarnings("unused")
 
@@ -45,8 +64,15 @@ public class RobotContainer {
 	/* Subsystems */
 	private final Swerve mSwerve;
 	// public final SysidSwerve mSwerve; //use this for sysid testing
+
 	private final Shooter mShooter;
-	public final IntakeAxis mIntakeAxis;
+	private final Turret mTurret;
+	private final Intake mIntake;
+	private final IntakeAxis mIntakeAxis;
+	private final Climber mClimber;
+	private final StorageTransporter mStorageTransporter;
+	private final NeckTransporter mNeckTransport;
+
 	private void configureDefaultCommands() {
 		mSwerve.setDefaultCommand(
 				new TeleopDrive(
@@ -56,12 +82,11 @@ public class RobotContainer {
 						() -> -mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kRotationAxis),
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
-		mShooter.setDefaultCommand(Commands.either(
-				SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getLeftY),
-				SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
-						new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)),
-				() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
-						
+		// mTurret.setDefaultCommand(Rotate.rotate(mTurret, TurretConstants.FieldConstants.kHubMiddle,
+				// () -> mSwerve.getSwerveDrivePoseEstimator()));
+
+			mShooter.setDefaultCommand(SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getLeftY));
+
 	}
 
 	public Command getAutonomousCommand() {
@@ -82,10 +107,15 @@ public class RobotContainer {
 		// mSwerve = new SysidSwerve(); // Use this for sysid testing
 		// comment the first one when testing Sysid Since it won't work otherwise it
 		// will declare 2 motors on same port
-		
+
 		mShooter = new Shooter();
+		mIntake = new Intake();
 		mIntakeAxis = new IntakeAxis();
-		
+		mTurret = new Turret();
+		mClimber = new Climber();
+		mStorageTransporter = new StorageTransporter();
+		mNeckTransport = new NeckTransporter();
+
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
 		configureAutoSelector();
@@ -113,9 +143,33 @@ public class RobotContainer {
 	}
 
 	public void configureButtonBindings() {
-		mDriverController.start().onTrue(new InstantCommand(() -> {
-			mSwerve.zeroHeading();
-		}));
 
+		// Driver Controller Buttons
+
+		mDriverController.start().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
+
+		// Mechanic Controller Buttons
+
+		mMechController.rightBumper().whileTrue(new IntakeCommand(mIntake, () -> mMechController.getLeftY()));
+
+		// mMechController.leftBumper().whileTrue(
+		// 		Commands.either(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter, ()-> 5),
+		// 				SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getRightY),
+		// 				() -> Math.abs(mMechController.getRightY()) < ShooterConstants.Tolerance.kFeedForward));
+
+		mMechController.a().whileTrue(new NeckEndToShooter(mNeckTransport, 3));
+
+		mMechController.b().whileTrue(new TransportToNeckEnd(mNeckTransport));
+
+		mMechController.x().whileTrue(new TransportStorage(mStorageTransporter));
+
+		// mMechController.start().whileTrue(Rotate.rotateToBase(mTurret));
+
+		mMechController.back().whileTrue(IntakeRotation.foldIntakeAxis(mIntakeAxis));
+
+		mMechController.povDown().whileTrue(IntakeRotation.rotateIntakeToPosition(mIntakeAxis, IntakeConstants.IntakeAxisConstants.kExtendedAngle));
+
+		// mMechController.start().whileTrue(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
+		// 		new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)));
 	}
 }

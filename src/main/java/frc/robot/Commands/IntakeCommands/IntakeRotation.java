@@ -8,7 +8,7 @@ import frc.robot.Subsystems.intake.IntakeAxis;
 public class IntakeRotation {
 
     public static Command foldIntakeAxis(IntakeAxis intake) {
-        return Commands.run(() -> intake.foldIntake(IntakeConstants.IntakeAxisConstnats.IntakeAxisSpeeds.kIntakeFoldSpeed)).until(intake::isFolded);
+        return Commands.run(() -> intake.foldIntake(IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeFoldSpeed)).until(intake::isFolded);
     }
 
     public static Command rotateIntakeToPosition(IntakeAxis intake , double position) {
