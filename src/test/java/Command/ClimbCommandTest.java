@@ -2,7 +2,7 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package Commend;
+package Command;
 
 import static org.mockito.Mockito.mock;
 
@@ -14,7 +14,7 @@ import frc.robot.Commands.ClimbCommands.Climb;
 import frc.robot.Subsystems.Climber;
 
 /** Add your docs here. */
-public class climbCommendTest {
+public class ClimbCommandTest {
     private Climb mClimbCommand;
     private Climber mClimber;
 
