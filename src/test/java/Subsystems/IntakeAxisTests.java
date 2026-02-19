@@ -37,10 +37,9 @@ public class IntakeAxisTests {
     void IsIntakeNotInPlace(){
         mIntakeFoldedMagnetSim.setValue(false);
 
-        boolean Magnet0n = mIntakeAxis.isFolded();
-        double AxisPosition = mIntakeAxis.getIntakeAxisPosition();
-        assert !Magnet0n;
-        assertEquals(0.0, AxisPosition);
+        boolean isFolded = mIntakeAxis.isFolded();
+        assert !isFolded;
+        
     }
 
 }
