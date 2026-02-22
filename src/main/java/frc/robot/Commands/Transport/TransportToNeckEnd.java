@@ -13,6 +13,8 @@ public class TransportToNeckEnd extends Command {
   /** Creates a new NeckTransportCommend. */
   private NeckTransporter mNeckTransporter;
   private boolean mPreviousStatus;
+  private boolean mCurrentStatus;
+  private boolean mStartedWithBall;
 
   public TransportToNeckEnd(NeckTransporter neckTransporter) {
     // Use addRequirements() here to declare subsystem dependencies.
@@ -25,19 +27,19 @@ public class TransportToNeckEnd extends Command {
   @Override
   public void initialize() {
     mNeckTransporter.transport(0);
-    mPreviousStatus = mNeckTransporter.isBallInEntranceToShooter();
+    mStartedWithBall = mNeckTransporter.isBallInEntranceToShooter();
+    mPreviousStatus = mStartedWithBall;
   }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    boolean currentStatus = mNeckTransporter.isBallInEntranceToShooter();
-
+    mCurrentStatus = mNeckTransporter.isBallInEntranceToShooter();
     if (!isFinished()) {
       mNeckTransporter.transport(NeckTransportConstants.kSpeedForShooter);
     }
 
-    mPreviousStatus = currentStatus;
+    mPreviousStatus = mCurrentStatus; 
   }
 
   // Called once the command ends or is interrupted.
@@ -49,7 +51,8 @@ public class TransportToNeckEnd extends Command {
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    boolean currentStatus = mNeckTransporter.isBallInEntranceToShooter();
-    return !mPreviousStatus && currentStatus;
+    if (mStartedWithBall)
+      return true;
+    return !mPreviousStatus && mCurrentStatus;
   }
 }
