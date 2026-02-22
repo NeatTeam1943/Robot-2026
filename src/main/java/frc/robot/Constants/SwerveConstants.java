@@ -13,7 +13,7 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import frc.lib.util.COTSTalonFXSwerveConstants;
 
-public final class SwerveConstants {
+public class SwerveConstants {
     public static final class SysidConstants {
         public static final double kVoltsMutableMagnitude = 0;
         public static final double kMetersMutableInitialMagnitude = 0;
