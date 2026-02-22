@@ -25,7 +25,7 @@ public class Turret extends SubsystemBase {
 
         mMotor.getConfigurator().apply(RobotMap.TurretMap.feedbackConfigs);
 
-        mLastAtBase = false;
+        mLastAtBase = isAtBase();
     }
 
     public void rotateTurret(double speed) {
