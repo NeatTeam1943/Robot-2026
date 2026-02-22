@@ -30,7 +30,7 @@ public class Turret extends SubsystemBase {
 
     public void setTargetAngle(double targetAngle) {
         targetAngle = validAngle(targetAngle);
-        mMotor.setControl(new MotionMagicExpoTorqueCurrentFOC(null).withPosition(targetAngle));
+        mMotor.setControl(new MotionMagicExpoTorqueCurrentFOC(0).withPosition(targetAngle));
     }
 
     public double getPositionInDegrees() {
@@ -54,13 +54,21 @@ public class Turret extends SubsystemBase {
         setEncoderValue(0);
     }
 
+    private boolean lastAtBase = false;
+
     @Override
     public void periodic() {
 
-        if (isAtBase()) {
+        if (isAtBase() && !lastAtBase) {
             resetEncoder();
         }
-        
+        else if(isAtBase() == false){
+            lastAtBase = false;
+        }
+        else{
+            lastAtBase = true;
+        }
+
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValue, mMotor.get());
     }

@@ -1,8 +1,12 @@
 package frc.robot.Commands.TurretCommands;
 
+import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.configs.GyroTrimConfigs;
+
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -13,37 +17,28 @@ import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 public class Rotate {
 
     public static Command rotate(Turret turret, Translation2d targetPose,
-            Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
-        return Commands.runOnce(() -> {
-            double targetAngle = getTargetAngle(targetPose, poseEstimatorSupplier);
-            double currentAngle = getFieldRelativeTurretAngle(turret, poseEstimatorSupplier);
-            double error = targetAngle - currentAngle;
-
-            turret.setTargetAngle(error);
+            Supplier<Pose2d> poseSupplier, DoubleSupplier gyro) {
+        return Commands.run(() -> {
+            double fieldRelativeTargetAngle = getFieldRelativeTargetAngle(targetPose, poseSupplier);
+            double robotRelativeTargetAngle = fieldRelativeTargetAngle - gyro.getAsDouble();
+            turret.setTargetAngle(robotRelativeTargetAngle);
         }, turret);
     }
 
-    private static double getTargetAngle(Translation2d targetPose,
-            Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
-        return targetPose.minus(poseEstimatorSupplier.get().getEstimatedPosition().getTranslation())
+    private static double getFieldRelativeTargetAngle(Translation2d targetPose,
+            Supplier<Pose2d> poseSupplier) {
+        return targetPose.minus(poseSupplier.get().getTranslation())
                 .getAngle()
                 .getDegrees();
     }
 
-    private static double getFieldRelativeTurretAngle(Turret turret,
-            Supplier<SwerveDrivePoseEstimator> poseEstimatorSupplier) {
-        double fieldRelativeRawTurretAngle = turret.getPositionInDegrees()
-                + poseEstimatorSupplier.get().getEstimatedPosition().getRotation().getDegrees();
-        return fieldRelativeRawTurretAngle % TurretConstants.FieldConstants.kDegreesInAcricle;
-    }
-
     public static Command rotate(SpeedSupplier speedSupplier, Turret turret) {
-        return Commands.runOnce(() -> turret.rotateTurret(speedSupplier.getAsDouble()), turret);
+        return Commands.run(() -> turret.rotateTurret(speedSupplier.getAsDouble()), turret);
     }
 
     public static Command zeroTurret(Turret turret) {
         return Commands
-                .run(() -> turret.rotateTurret(TurretConstants.RotationLimitsConstnants.kMinTurretRotationSpeed),
+                .run(() -> turret.rotateTurret(TurretConstants.RotationLimitsConstants.kMinTurretRotationSpeed),
                         turret)
                 .until(turret::isAtBase);
     }
