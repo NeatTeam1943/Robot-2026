@@ -25,6 +25,7 @@ public final class RobotMap {
 
         public static class TurretMap {
                 public static final int kMotorPort = 3;
+
                 public static final double kGearRatioToDegrees = 360.0 / 12.0;
                 public static final double kMotorToGearBoxRatio = 1.0 / 12.0; // this is the gear ratio from the motor to
                                                                             // the turret axis
@@ -141,7 +142,8 @@ public final class RobotMap {
                         public static final double kPullyToSprocketRatio = 24.0 / 44.0; // this is the gear ratio from the
                                                                                     // pully to the sprocket
                         public static final double kSprocketToIntakeRatio = 22.0 / 30.0; // this is the gear ratio from the
-                                                                                     // sprocket to the intake
+                                                                               
+			// sprocket to the intake
                         public static final double kSensorToMechanisemRatio = kMotorToGearBoxRatio
                                         * kPullyToSprocketRatio * kSprocketToIntakeRatio; // TODO : verify this ratio
                         public static final FeedbackConfigs kIntakeAxisMotorFeedbackConfigs = new FeedbackConfigs()
