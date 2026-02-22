@@ -72,10 +72,7 @@ public class Swerve extends SubsystemBase {
                                                                                                      // driver
                                                                                 translation.getY()*SwerveConstants.kYControllerTranslationMultiplier,
                                                                                 rotation));
-                SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, SwerveConstants.kMaxSpeed);
 
-                double change = 1;
-                mSwerveMods[0].driveVelocity.Velocity /= change;
                 setModuleStates(swerveModuleStates);
         }
 
@@ -154,7 +151,6 @@ public class Swerve extends SubsystemBase {
 
         public void runPureVelocity(ChassisSpeeds speeds) {
                 var moduleStates = kinematics.toSwerveModuleStates(speeds);
-                SwerveDriveKinematics.desaturateWheelSpeeds(moduleStates, SwerveConstants.kMaxSpeed);
                 setModuleStates(moduleStates);
         }
 
@@ -180,8 +176,6 @@ public class Swerve extends SubsystemBase {
         }
 
         private void displayDashboard() {
-                // SwerveUtils.megaTagPoseEstimator(swervePoseEstimator , gyro);       
-                swervePoseEstimator.update(getGyroYaw(), getModulePositions());
                 SmartDashboard.putString(DashboardConstants.SwerveKeyConstants.kCurrentPoseKey, swervePoseEstimator.getEstimatedPosition().toString());
 
                 SmartDashboard.putData(DashboardConstants.SwerveKeyConstants.kFieldPoseEstimateKey, field2d);
@@ -200,6 +194,8 @@ public class Swerve extends SubsystemBase {
 
         @Override
         public void periodic() {
+                // SwerveUtils.megaTagPoseEstimator(swervePoseEstimator , gyro);       
+                swervePoseEstimator.update(getGyroYaw(), getModulePositions());
                 displayDashboard();
         }
 }

@@ -16,7 +16,11 @@ public final class RobotMap {
 
         public final static class ClimbMap {
                 public static final double threshold = 1; // to be added
-                public static final int kMotorPort = 5;
+                public static final int kMotorPort = 5; 
+                
+                // Maximum absolute output to send to the motor 
+                public static final double kMaxOutput = 0.5;
+                
         }
 
         public static class TurretMap {
@@ -124,7 +128,7 @@ public final class RobotMap {
                         public static final int kAxisPort = 0; // TODO: Need to be set
                         public static final int kMagnetSwitchPort = 0;// TODO: Need to be set
                         public static final double kMotorToGearBoxRatio = 1.0 / 12.0; // this is the gear ratio from the
-                                                                                      // motor to the intake axis
+                                                                                         // motor to the intake axis
                         public static final double kPullyToSprocketRatio = 24 / 44; // this is the gear ratio from the
                                                                                     // pully to the sprocket
                         public static final double kSprocketToIntakeRatio = 22 / 30; // this is the gear ratio from the

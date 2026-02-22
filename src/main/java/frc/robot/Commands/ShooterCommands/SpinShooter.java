@@ -10,13 +10,13 @@ import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 public class SpinShooter {
 
     public static Command DutyCycleOutspeedSupllierRotation(Shooter shooter, SpeedSupplier speedSupplier) {
-        return Commands.runOnce(() -> {
+        return Commands.run(() -> {
             shooter.shoot(speedSupplier.getAsDouble());
         }, shooter);
     }
 
     public static Command VelocityVoltageSpeedSupplierCommand(Shooter shooter, SpeedSupplier speedSupplier) {
-        return Commands.runOnce(() -> shooter.shoot(new VelocityVoltage(0).withVelocity(speedSupplier.getAsDouble())),
+        return Commands.run(() -> shooter.shoot(new VelocityVoltage(0).withVelocity(speedSupplier.getAsDouble())),
                 shooter);
     }
 }
