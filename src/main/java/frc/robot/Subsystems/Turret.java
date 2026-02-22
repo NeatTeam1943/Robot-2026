@@ -1,37 +1,57 @@
 package frc.robot.Subsystems;
 
+import com.ctre.phoenix6.controls.MotionMagicExpoTorqueCurrentFOC;
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 import frc.robot.Constants.DashboardConstants;
+import frc.robot.Constants.TurretConstants;
 
 public class Turret extends SubsystemBase {
 
     private TalonFX mMotor;
     private DigitalInput mResetSwitch;
+    private boolean mLastAtBase;
 
     public Turret() {
         mMotor = new TalonFX(RobotMap.TurretMap.kMotorPort);
         mResetSwitch = new DigitalInput(RobotMap.TurretMap.kResetSwitchPort);
+
+        mMotor.getConfigurator().apply(TurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
+
+        mMotor.getConfigurator().apply(RobotMap.TurretMap.feedbackConfigs);
+
+        mLastAtBase = isAtBase();
     }
 
     public void rotateTurret(double speed) {
         mMotor.set(speed);
     }
 
-    public double getPosition() {
-        return mMotor.getRotorPosition().getValueAsDouble() * RobotMap.TurretMap.kGearRatioToDegrees;
+    public void setTargetAngle(double targetAngle) {
+        targetAngle = convertToValidAngle(targetAngle);
+        mMotor.setControl(new MotionMagicExpoTorqueCurrentFOC(0).withPosition(targetAngle));
+    }
+
+    public double getPositionInDegrees() {
+        return mMotor.getRotorPosition().getValueAsDouble();
     }
 
     public boolean isAtBase() {
         return mResetSwitch.get();
     }
 
-    private void setEncoderValue(double value) {
-        mMotor.setPosition(value);
+    private static double convertToValidAngle(double angle) {
+        return MathUtil.clamp(angle, TurretConstants.RotationLimitsConstants.kMinTurretRotationSpeed,
+                TurretConstants.RotationLimitsConstants.kMaxTurretRotationSpeed);
+    }
+
+    private void setEncoderValue(double angle) {
+        mMotor.setPosition(angle);
     }
 
     private void resetEncoder() {
@@ -41,11 +61,12 @@ public class Turret extends SubsystemBase {
     @Override
     public void periodic() {
 
-        if (isAtBase()) {
+        if (isAtBase() && !mLastAtBase) {
             resetEncoder();
         }
+        mLastAtBase = isAtBase();
 
-        SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getPosition());
+        SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValue, mMotor.get());
     }
 }
