@@ -1,11 +1,10 @@
-package Subsystems;
+package frc.robot.Subsystems;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import edu.wpi.first.wpilibj.simulation.DIOSim;
 import frc.robot.RobotMap;
-import frc.robot.Subsystems.NeckTransporter;
 
 class NeckTransportTests {
     NeckTransporter mNeckTransport;

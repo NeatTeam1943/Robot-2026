@@ -47,16 +47,16 @@ public class Turret extends SubsystemBase implements Closeable {
         return mResetSwitch.get();
     }
 
-    public static double convertToValidAngle(double angle) {
+    static double convertToValidAngle(double angle) {
         return MathUtil.clamp(angle, RobotMap.TurretMap.kMinTurretRotationDegrees,
-                RobotMap.TurretMap.kMaxTurretRotationDegrees);
+            RobotMap.TurretMap.kMaxTurretRotationDegrees);
     }
 
-    private void setEncoderValue(double angle) {
+    void setEncoderValue(double angle) {
         mMotor.setPosition(angle);
     }
 
-    private void resetEncoder() {
+    void resetEncoder() {
         setEncoderValue(0);
     }
 
@@ -68,6 +68,7 @@ public class Turret extends SubsystemBase implements Closeable {
         }
         mLastAtBase = isAtBase();
 
+         
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValue, mMotor.get());
     }
