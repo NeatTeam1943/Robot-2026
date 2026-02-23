@@ -1,4 +1,5 @@
 package Subsystems;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,11 +10,12 @@ import frc.robot.Subsystems.NeckTransporter;
 class NeckTransportTests {
     NeckTransporter mNeckTransport;
     DIOSim mBallDetectedLimitswitch;
-   
+
     @BeforeEach
     void setup() {
         mNeckTransport = new NeckTransporter();
         mBallDetectedLimitswitch = new DIOSim(RobotMap.NeckTransportMap.kExitPhotoSwitchPort);
+        mBallDetectedLimitswitch.setValue(false);
     }
 
     @AfterEach
