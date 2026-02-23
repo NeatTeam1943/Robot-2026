@@ -16,17 +16,30 @@ public final class RobotMap {
 
         public final static class ClimbMap {
                 public static final double threshold = 1; // to be added
-                public static final int kMotorPort = 5;
+                public static final int kMotorPort = 5; 
+                
+                // Maximum absolute output to send to the motor 
+                public static final double kMaxOutput = 0.5;
+                
         }
 
         public static class TurretMap {
                 public static final int kMotorPort = 3;
                 public static final double kGearRatioToDegrees = 360.0 / 12.0;
+                public static final double kMotorToGearBoxRatio = 1.0 / 12.0; // this is the gear ratio from the motor to
+                                                                            // the turret axis
+                public static final double kSmallToBigGearRatio = 1.0 / 10.0; // this is the gear ratio from the small gear
+                                                                          // to the big gear
+
+                public static final double kGearRatioToDegrees = kMotorToGearBoxRatio * kSmallToBigGearRatio * 360;
+
+                public static final FeedbackConfigs feedbackConfigs = new FeedbackConfigs()
+                                .withSensorToMechanismRatio(kGearRatioToDegrees);
 
                 public static final double kMinTurretRotationdegrees = 0;
                 public static final double kMaxTurretRotationDegrees = 90;
 
-                public static final int kResetSwitchPort = 0; // TODO : Need to be set
+                public static final int kResetSwitchPort = 0; // TODO: Need to be set
         }
 
         public static class StorageTransportConstants {

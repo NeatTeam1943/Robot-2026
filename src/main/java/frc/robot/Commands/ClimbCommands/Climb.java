@@ -1,5 +1,6 @@
 package frc.robot.Commands.ClimbCommands;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Subsystems.Climber;
@@ -34,7 +35,7 @@ public class Climb extends Command {
   @Override
   public void execute() {
     double output = mPID.calculate(mClimber.getClimberPosition(), mWantedPosition);
-
+    output = MathUtil.clamp(output, -ClimbMap.kMaxOutput, ClimbMap.kMaxOutput); // limit output to max speed
     mClimber.climb(output);
   }
 
