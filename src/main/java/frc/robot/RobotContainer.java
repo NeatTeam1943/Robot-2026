@@ -2,10 +2,8 @@ package frc.robot;
 
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
-
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.pathplanner.lib.commands.PathPlannerAuto;
-
 import edu.wpi.first.cameraserver.CameraServer;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -17,6 +15,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -59,11 +58,10 @@ public class RobotContainer {
 	private CommandXboxController mDriverController;
 	private CommandXboxController mMechController;
 
-	/* Mechanism buttons */
-
 	/* Subsystems */
+
 	private final Swerve mSwerve;
-	// public final SysidSwerve mSwerve; //use this for sysid testing
+	// public final SysidSwerve mSwerve; // Use this for sysid testing
 
 	private final Shooter mShooter;
 	private final Turret mTurret;
@@ -104,9 +102,9 @@ public class RobotContainer {
 		/* Subsystems */
 
 		mSwerve = new Swerve();
-		// mSwerve = new SysidSwerve(); // Use this for sysid testing
-		// comment the first one when testing Sysid Since it won't work otherwise it
-		// will declare 2 motors on same port
+		// mSwerve = new SysidSwerve();		// Use this for sysid testing
+											// comment the first one when testing Sysid Since it won't work otherwise it
+											// will declare 2 motors on same port
 
 		mShooter = new Shooter();
 		mIntake = new Intake();
@@ -123,14 +121,14 @@ public class RobotContainer {
 		configureButtonBindings();
 	}
 
-	// Path Planner
+	/* Path Planner */
 	public SendableChooser<PathPlannerAuto> m_AutoChooserGame;
 
-	// Chosses an auto for Path Planner
+	/* Chooses an auto for Path Planner */
 	private void configureAutoSelector() {
 		m_AutoChooserGame = new SendableChooser<PathPlannerAuto>();
 
-		// Game Autos
+		/* Game Autos */
 
 		m_AutoChooserGame.setDefaultOption(AutoConstants.AutoNameKeyConstants.kNoneKey, null);
 		m_AutoChooserGame.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey,
@@ -144,32 +142,42 @@ public class RobotContainer {
 
 	public void configureButtonBindings() {
 
-		// Driver Controller Buttons
+		/* Driver Controller Buttons */ 
 
 		mDriverController.start().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
 
-		// Mechanic Controller Buttons
+		/* Mechanic Controller Buttons */ 
 
-		mMechController.rightBumper().whileTrue(new IntakeCommand(mIntake, () -> mMechController.getLeftY()));
+		mMechController.rightBumper().whileTrue(new IntakeCommand(mIntake, () -> -mMechController.getLeftY()));
 
-		// mMechController.leftBumper().whileTrue(
-		// 		Commands.either(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter, ()-> 5),
-		// 				SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getRightY),
-		// 				() -> Math.abs(mMechController.getRightY()) < ShooterConstants.Tolerance.kFeedForward));
+		mMechController.leftBumper().whileTrue(
+				Commands.either(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter, ()-> 5),
+						SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getRightY),
+						() -> Math.abs(mMechController.getRightY()) < ShooterConstants.Tolerance.kFeedForward));
 
-		mMechController.a().whileTrue(new NeckEndToShooter(mNeckTransport, 3));
+		mMechController.a().whileTrue(new NeckEndToShooter(mNeckTransport, 3).alongWith(new TransportStorage(mStorageTransporter)));
 
-		mMechController.b().whileTrue(new TransportToNeckEnd(mNeckTransport));
+		// mMechController.x().whileTrue(new RunCommand(() -> mStorageTransporter.transportStorage(1), mStorageTransporter));
 
-		mMechController.x().whileTrue(new TransportStorage(mStorageTransporter));
+		// mMechController.b().whileTrue(new TransportToNeckEnd(mNeckTransport));
 
+		// mMechController.x().whileTrue(new TransportStorage(mStorageTransporter));
+
+		// mMechController.y().whileTrue(new Climb(mClimber, 900));
+		// mMechController.leftBumper().whileTrue(new Climb(mClimber, 0));
+	
 		// mMechController.start().whileTrue(Rotate.rotateToBase(mTurret));
+
+		mMechController.povLeft().onTrue(Rotate.rotate(-0.2, mTurret));
+		mMechController.povRight().onTrue(Rotate.rotate(0.2, mTurret));
+		mMechController.povDown().onTrue(Rotate.rotate(0, mTurret));
 
 		mMechController.back().whileTrue(IntakeRotation.foldIntakeAxis(mIntakeAxis));
 
 		mMechController.povDown().whileTrue(IntakeRotation.rotateIntakeToPosition(mIntakeAxis, IntakeConstants.IntakeAxisConstants.kExtendedAngle));
 
-		// mMechController.start().whileTrue(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
-		// 		new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)));
+		mMechController.start().whileTrue(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
+				new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)));
+
 	}
 }

@@ -4,6 +4,7 @@
 
 package frc.robot.Subsystems;
 
+import com.ctre.phoenix6.hardware.TalonFX;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
@@ -12,10 +13,10 @@ import frc.robot.RobotMap;
 
 public class StorageTransporter extends SubsystemBase {
   
-  private SparkMax mMotor;
+  private TalonFX mMotor;
 
   public StorageTransporter() {
-    mMotor = new SparkMax(RobotMap.StorageTransportConstants.kMotorPort, MotorType.kBrushless);
+    mMotor = new TalonFX(RobotMap.StorageTransportConstants.kMotorPort);
   }
 
   public void transportStorage(double speed) {
