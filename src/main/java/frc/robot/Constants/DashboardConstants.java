@@ -1,5 +1,6 @@
 package frc.robot.Constants;
 
+
 public class DashboardConstants {
 
     public static final String kAutoKey = "Auto";
@@ -22,6 +23,7 @@ public class DashboardConstants {
     public static final class TurretConstants {
         public static final String kMotorSpeedValue = "CurrentMotorSpeed";
         public static final String kEncoderValue = "EncoderValue";
+          
     }
 
 }

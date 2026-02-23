@@ -1,5 +1,7 @@
 package frc.robot.Subsystems;
 
+import java.io.Closeable;
+
 import com.ctre.phoenix6.controls.MotionMagicExpoTorqueCurrentFOC;
 import com.ctre.phoenix6.hardware.TalonFX;
 
@@ -11,7 +13,7 @@ import frc.robot.RobotMap;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.TurretConstants;
 
-public class Turret extends SubsystemBase {
+public class Turret extends SubsystemBase implements Closeable {
 
     private TalonFX mMotor;
     private DigitalInput mResetSwitch;
@@ -45,16 +47,16 @@ public class Turret extends SubsystemBase {
         return mResetSwitch.get();
     }
 
-    private static double convertToValidAngle(double angle) {
-        return MathUtil.clamp(angle, TurretConstants.RotationLimitsConstants.kMinTurretRotationSpeed,
-                TurretConstants.RotationLimitsConstants.kMaxTurretRotationSpeed);
+    static double convertToValidAngle(double angle) {
+        return MathUtil.clamp(angle, RobotMap.TurretMap.kMinTurretRotationDegrees,
+            RobotMap.TurretMap.kMaxTurretRotationDegrees);
     }
 
-    private void setEncoderValue(double angle) {
+    void setEncoderValue(double angle) {
         mMotor.setPosition(angle);
     }
 
-    private void resetEncoder() {
+    void resetEncoder() {
         setEncoderValue(0);
     }
 
@@ -66,7 +68,14 @@ public class Turret extends SubsystemBase {
         }
         mLastAtBase = isAtBase();
 
+         
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValue, mMotor.get());
+    }
+
+    @Override
+    public void close() {
+        mMotor.close();
+        mResetSwitch.close();
     }
 }
