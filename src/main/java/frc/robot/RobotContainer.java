@@ -21,16 +21,14 @@ import frc.robot.RobotMap.ControllerMap;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
+import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByDashboardSupplier;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.ShooterConstants;
 import frc.robot.Subsystems.Shooter;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
-import frc.robot.Subsystems.Swerve.SysidSwerve;
 import frc.robot.Subsystems.intake.IntakeAxis;
-import frc.robot.Utils.ShooterUtils.SpeedSupplier;
-import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByDashboardSupplier;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 @SuppressWarnings("unused")
