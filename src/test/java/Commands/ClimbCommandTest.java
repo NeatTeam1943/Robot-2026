@@ -61,6 +61,7 @@ public class ClimbCommandTest {
         when(mClimber.getClimberPosition()).thenReturn(mTargetPosition * 2);
         mClimbCommand.initialize();
         mClimbCommand.execute();
+
         verify(mClimber).climb(doubleThat(dbl -> dbl < 0.0));
     }
 
@@ -69,6 +70,7 @@ public class ClimbCommandTest {
         when(mClimber.getClimberPosition()).thenReturn(mTargetPosition / 2);
         mClimbCommand.initialize();
         mClimbCommand.execute();
+        mClimber.setClimberPosition(0.5);
         assert !mClimbCommand.isFinished();
     }
     

@@ -27,6 +27,10 @@ public class Climber extends SubsystemBase implements Closeable {
     return mMotor.getRotorPosition().getValueAsDouble();
   }
 
+  public void setClimberPosition(double position){
+    mMotor.setPosition(position);
+  }
+
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
