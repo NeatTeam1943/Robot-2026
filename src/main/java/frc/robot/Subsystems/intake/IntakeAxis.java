@@ -9,8 +9,10 @@ import java.io.Closeable;
 import com.ctre.phoenix6.controls.MotionMagicExpoTorqueCurrentFOC;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
+import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.IntakeConstants;
 
 
@@ -62,6 +64,7 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
     if (isFolded()) {
       resetAxisEncoder();
     }
+    SmartDashboard.putBoolean(DashboardConstants.IntakeConstants.kIntakeFolded, isFolded());
   }
 
   public void close() {

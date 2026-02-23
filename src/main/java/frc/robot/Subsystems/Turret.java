@@ -38,11 +38,11 @@ public class Turret extends SubsystemBase {
     }
 
     public double getPositionInDegrees() {
-        return mMotor.getRotorPosition().getValueAsDouble();
+        return mMotor.getRotorPosition().getValueAsDouble(); 
     }
 
     public boolean isAtBase() {
-        return mResetSwitch.get();
+        return mResetSwitch.get(); 
     }
 
     private static double convertToValidAngle(double angle) {
@@ -68,5 +68,7 @@ public class Turret extends SubsystemBase {
 
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValue, mMotor.get());
+        SmartDashboard.putBoolean(DashboardConstants.TurretConstants.kIsAtBase, isAtBase());
+        SmartDashboard.putNumber(DashboardConstants.TurretConstants.kPositionInDegrees, getPositionInDegrees());
     }
 }

@@ -47,12 +47,13 @@ public class Shooter extends SubsystemBase implements Closeable {
   }
 
   public double getCurrentRps() {
-    return mShooterMaster.getVelocity().getValueAsDouble();
+    return mShooterMaster.getVelocity().getValueAsDouble(); 
   }
 
   @Override
   public void periodic() {
     SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShooterRps, getCurrentRps());
+    SmartDashboard.putBoolean(DashboardConstants.ShooterConstants.kShooterLoaded, isShooterLoaded());
   }
 
   @Override

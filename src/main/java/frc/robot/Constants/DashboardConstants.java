@@ -17,11 +17,18 @@ public class DashboardConstants {
     public static final class ShooterConstants {
         public static final String kSetShooterRps = "SetRps";
         public static final String kShooterRps = "ShooterRps";
+        public static final String kShooterLoaded = "ShooterLoaded";
     }
 
     public static final class TurretConstants {
         public static final String kMotorSpeedValue = "CurrentMotorSpeed";
         public static final String kEncoderValue = "EncoderValue";
+        public static final String kIsAtBase = "IsAtBase";
+        public static final String kPositionInDegrees = "PositionInDegrees";
+    }
+
+    public static final class IntakeConstants {
+        public static final String kIntakeFolded = "IntakeFolded";
     }
 
 }
