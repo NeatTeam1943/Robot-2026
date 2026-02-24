@@ -21,7 +21,9 @@ import frc.robot.RobotMap.ControllerMap;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
+import frc.robot.Utils.FieldMath;
 import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByDashboardSupplier;
+import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.ShooterConstants;
@@ -114,6 +116,8 @@ public class RobotContainer {
 		mDriverController.start().onTrue(new InstantCommand(() -> {
 			mSwerve.zeroHeading();
 		}));
+
+		mMechController.leftBumper().whileTrue(SpinShooter.DesignetedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
 
 	}
 }
