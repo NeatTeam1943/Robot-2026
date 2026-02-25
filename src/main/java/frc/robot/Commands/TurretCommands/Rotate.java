@@ -8,7 +8,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.TurretConstants;
 import frc.robot.Subsystems.Turret;
-import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
 public class Rotate {
 

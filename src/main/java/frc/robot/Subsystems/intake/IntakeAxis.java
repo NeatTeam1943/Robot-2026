@@ -20,6 +20,8 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
 
   private DigitalInput mIntakeFoldedMagnetSwitch;
 
+  boolean wasFolded = false;
+
   public IntakeAxis() {
 
     mAxisMotor = new TalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort);
@@ -38,7 +40,7 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
   }
 
   public void setTargetPosition(double position) {
-    mAxisMotor.setControl(new MotionMagicExpoTorqueCurrentFOC(position));
+    mAxisMotor.setControl(new MotionMagicExpoDutyCycle(position));
   }
 
   private void setAxisEncoderValue(double position) {
@@ -59,8 +61,9 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
 
   @Override
   public void periodic() {
-    if (isFolded()) {
+    if (isFolded() && !wasFolded) {
       resetAxisEncoder();
+      wasFolded = true;
     }
   }
 

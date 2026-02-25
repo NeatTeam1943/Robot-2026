@@ -10,8 +10,9 @@ public final class AutoConstants {
         public static final String kNoneKey = "None";
         public static final String kMoveForwardKey = "Move Forward";
         
-        public static final class AutoNameConstants {
+    }
+
+     public static final class AutoNameConstants {
             public static final String kMoveForwardName = "Forward"; 
         }
-    }
 }
