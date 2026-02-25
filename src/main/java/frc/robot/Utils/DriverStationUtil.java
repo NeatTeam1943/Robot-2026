@@ -1,6 +1,7 @@
-package frc.robot.Constants.Field;
+package frc.robot.Utils;
 
 import edu.wpi.first.wpilibj.DriverStation;
+import frc.robot.Constants.DriverStationConstans;
 
 public class DriverStationUtil {
 
@@ -8,6 +9,10 @@ public class DriverStationUtil {
 
 	public static DriverStation.Alliance getAlliance() {
 		return DriverStation.getAlliance().orElse(DEFAULT_ALLIANCE);
+	}
+
+	public static boolean isFieldConventionAlliance() {
+		return DriverStationUtil.getAlliance() == DriverStationConstans.kDefaultAlliance;
 	}
 
 	public static boolean isBlueAlliance() {
@@ -53,5 +58,4 @@ public class DriverStationUtil {
 	public static boolean isMatch() {
 		return DriverStation.getMatchType() != DriverStation.MatchType.None;
 	}
-
 }

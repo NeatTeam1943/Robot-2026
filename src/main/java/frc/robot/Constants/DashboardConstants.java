@@ -17,7 +17,7 @@ public class DashboardConstants {
 
     public static final class ShooterConstants {
         public static final String kSetShooterRps = "SetRps";
-        public static final String kShooterRps = "ShooterRps";
+        public static final String kShooterRps = "Shooter's RPS";
     }
 
     public static final class TurretConstants {
