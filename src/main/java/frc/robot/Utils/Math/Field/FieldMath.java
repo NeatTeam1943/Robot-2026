@@ -1,12 +1,12 @@
-package frc.robot.Utils;
+package frc.robot.Utils.Math.Field;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
-import frc.robot.Constants.Field.Field;
-import frc.robot.Constants.Field.MathConstants;
+import frc.robot.Constants.FieldConstans;
+import frc.robot.Constants.MathConstants;
 
 
 public class FieldMath {
@@ -39,9 +39,9 @@ public class FieldMath {
 	public static Rotation2d transformAngle(Rotation2d angle, AngleTransform angleTransform) {
 		return switch (angleTransform) {
 			case KEEP -> angle;
-			case MIRROR_X -> MathConstants.HALF_CIRCLE.minus(angle);
-			case MIRROR_Y -> MathConstants.FULL_CIRCLE.minus(angle);
-			case INVERT -> MathConstants.HALF_CIRCLE.plus(angle);
+			case MIRROR_X -> MathConstants.kHalfCircle.minus(angle);
+			case MIRROR_Y -> MathConstants.kFullCircle.minus(angle);
+			case INVERT -> MathConstants.kHalfCircle.plus(angle);
 		};
 	}
 
@@ -50,7 +50,7 @@ public class FieldMath {
 		AngleTransform rollTransform,
 		AngleTransform pitchTransform,
 		AngleTransform yawTransform
-	) {
+		) {
 		double roll = transformAngle(Rotation2d.fromRadians(rotation.getX()), rollTransform).getRadians();
 		double pitch = transformAngle(Rotation2d.fromRadians(rotation.getY()), pitchTransform).getRadians();
 		double yaw = transformAngle(Rotation2d.fromRadians(rotation.getZ()), yawTransform).getRadians();
@@ -58,11 +58,11 @@ public class FieldMath {
 	}
 
 	public static double mirrorX(double x) {
-		return Field.LENGTH_METERS - x;
+		return FieldConstans.kFieldLength - x;
 	}
 
 	public static double mirrorY(double y) {
-		return Field.WIDTH_METERS - y;
+		return FieldConstans.kFieldWidth - y;
 	}
 
 	public static Pose2d mirror(Pose2d pose2d, boolean mirrorX, boolean mirrorY, AngleTransform angleTransform) {
@@ -84,8 +84,7 @@ public class FieldMath {
 		return translation2d;
 	}
 
-
 	public static double distanceToHub(Pose2d robotPosition) {
-		return robotPosition.getTranslation().getDistance(Field.getHubMiddle());
+		return robotPosition.getTranslation().getDistance(FieldUtils.getHubMiddle());
 	}
 }
