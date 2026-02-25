@@ -1,12 +1,7 @@
-package frc.robot.Utils.ShooterUtils.SpeedCalculators;
-
-import frc.robot.Utils.ShooterUtils.*;
+package frc.robot.Utils.Math.SpeedCalculators;
 
 import java.util.function.Supplier;
-
 import edu.wpi.first.math.geometry.Pose2d;
-import frc.robot.Subsystems.Swerve.Swerve;
-import frc.robot.Utils.FieldMath;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
 public class SpeedByTagSupplier implements SpeedSupplier {
