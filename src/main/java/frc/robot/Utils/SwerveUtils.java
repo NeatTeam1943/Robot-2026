@@ -22,8 +22,7 @@ public class SwerveUtils {
                         if (megaTag2PoseEstimate.tagCount != 0) {
                                 doUpdate = 1;
                         }
-                }
-                else{
+                } else {
                         doUpdate = 1;
                 }
 
@@ -50,20 +49,18 @@ public class SwerveUtils {
                                 .getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName);
                 LimelightHelpers.PoseEstimate mt2 = LimelightHelpers
                                 .getBotPoseEstimate_wpiBlue_MegaTag2(RobotMap.VisionMap.klimelightName);
-                int isValidPose = isValidPoseUpdate(mt1, mt2, poseEsitamtor, gyro.getAngularVelocityXDevice().getValueAsDouble());
+                int isValidPose = isValidPoseUpdate(mt1, mt2, poseEsitamtor,
+                                gyro.getAngularVelocityXDevice().getValueAsDouble());
                 if (isValidPose == 2) {
-                        poseEsitamtor.setVisionMeasurementStdDevs(VecBuilder.fill(.7,.7,9999999));
+                        poseEsitamtor.setVisionMeasurementStdDevs(VecBuilder.fill(.7, .7, 9999999));
                         poseEsitamtor.addVisionMeasurement(mt2.pose, mt2.timestampSeconds);
+                } else if (isValidPose == 1) {
+                        poseEsitamtor.setVisionMeasurementStdDevs(VecBuilder.fill(.7, .7, 9999999));
+                        poseEsitamtor.addVisionMeasurement(mt1.pose, mt1.timestampSeconds);
                 }
-                else if(isValidPose == 1){
-                        poseEsitamtor.setVisionMeasurementStdDevs(VecBuilder.fill(.7,.7,9999999));
-                        poseEsitamtor.addVisionMeasurement(mt1.pose , mt1.timestampSeconds);
-                }
-                System.out.println("help");
                 SmartDashboard.putString("mt1 - ", mt1.pose.toString());
                 SmartDashboard.putString("mt2 - ", mt2.pose.toString());
                 SmartDashboard.putString("poseEsitamtor - ", poseEsitamtor.getEstimatedPosition().toString());
         }
 
-        
 }

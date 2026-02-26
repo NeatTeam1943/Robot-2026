@@ -45,7 +45,7 @@ public class RobotContainer {
 	/* Mechanism buttons */
 
 	/* Subsystems */
-	private Swerve mSwerve;
+	private final Swerve mSwerve = new Swerve();
 	// public final SysidSwerve mSwerve; //use this for sysid testing
 	public final Shooter mShooter;
 	public final SpeedByTagSupplier mSpeedByTagSupplier = new SpeedByTagSupplier(() -> mSwerve.getPose());
@@ -82,7 +82,6 @@ public class RobotContainer {
 
 		/* Subsystems */
 
-		mSwerve = new Swerve();
 		// mSwerve = new SysidSwerve(); // Use this for sysid testing
 		// comment the first one when testing Sysid Since it won't work otherwise it
 		// will declare 2 motors on same port
