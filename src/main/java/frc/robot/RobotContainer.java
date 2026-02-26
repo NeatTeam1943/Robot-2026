@@ -48,8 +48,9 @@ public class RobotContainer {
 	private Swerve mSwerve;
 	// public final SysidSwerve mSwerve; //use this for sysid testing
 	public final Shooter mShooter;
-	public final SpeedByTagSupplier mSpeedByTagSupplier = new SpeedByTagSupplier(() -> mSwerve.getPose()); 
+	public final SpeedByTagSupplier mSpeedByTagSupplier = new SpeedByTagSupplier(() -> mSwerve.getPose());
 	public final IntakeAxis mIntakeAxis;
+
 	private void configureDefaultCommands() {
 		mSwerve.setDefaultCommand(
 				new TeleopDrive(
@@ -60,11 +61,11 @@ public class RobotContainer {
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
 		mShooter.setDefaultCommand(Commands.either(
-				SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getLeftY),
-				SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
+				SpinShooter.dutyCycleOutspeedSupplierRotation(mShooter, mMechController::getLeftY),
+				SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
 						new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)),
 				() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
-						
+
 	}
 
 	public Command getAutonomousCommand() {
@@ -85,10 +86,10 @@ public class RobotContainer {
 		// mSwerve = new SysidSwerve(); // Use this for sysid testing
 		// comment the first one when testing Sysid Since it won't work otherwise it
 		// will declare 2 motors on same port
-		
+
 		mShooter = new Shooter();
 		mIntakeAxis = new IntakeAxis();
-		
+
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
 		configureAutoSelector();
@@ -121,9 +122,10 @@ public class RobotContainer {
 		}));
 
 		// Mechanism bindings:
-		// Left bumper: run the designated (tag-based) velocity-to-hub command while held
-		
+		// Left bumper: run the designated (tag-based) velocity-to-hub command while
+		// held
+
 		mMechController.leftBumper().whileTrue(
-			SpinShooter.DesignetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
+				SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
 	}
 }
