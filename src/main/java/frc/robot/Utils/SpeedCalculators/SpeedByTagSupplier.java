@@ -1,4 +1,4 @@
-package frc.robot.Utils.Math.SpeedCalculators;
+package frc.robot.Utils.SpeedCalculators;
 
 import java.util.function.Supplier;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -15,7 +15,7 @@ public class SpeedByTagSupplier implements SpeedSupplier {
         return mRobotPoseSupplier.get();
     }
 
-    public double getAsDouble(){
+    public double getAsDouble() {
         return 0;
     }
 }
