@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.RobotMap.ControllerMap;
 import frc.robot.RobotMap.IntakeMap.intake;
 import frc.robot.RobotMap.ClimbMap;
+import frc.robot.Commands.ClimbCommands.Climb;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
@@ -19,6 +20,7 @@ import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToShooter;
 import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Constants.AutoConstants;
+import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.ShooterConstants;
@@ -149,7 +151,8 @@ public class RobotContainer {
 
 		// mMechController.x().whileTrue(new TransportStorage(mStorageTransporter));
 
-		// mMechController.y().whileTrue(new Climb(mClimber, 900));
+		 mMechController.rightTrigger().onTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
+		 mMechController.leftTrigger().onTrue(new Climb(mClimber, ClimberConstants.kOpedRotations));
 		// mMechController.leftBumper().whileTrue(new Climb(mClimber, 0));
 	
 		// mMechController.start().whileTrue(Rotate.rotateToBase(mTurret));
@@ -158,7 +161,7 @@ public class RobotContainer {
 		//mMechController.povRight().onTrue(Rotate.rotate(0.2, mTurret));
 		//mMechController.povDown().onTrue(Rotate.rotate(0, mTurret));
 
-		mMechController.back().whileTrue(IntakeRotation.foldIntakeAxis(mIntakeAxis));
+		mMechController.b().whileTrue(IntakeRotation.foldIntakeAxis(mIntakeAxis));
 
 		mMechController.rightBumper().whileTrue(
 				IntakeRotation.rotateIntakeToPosition(mIntakeAxis, IntakeConstants.IntakeAxisConstants.kExtendedAngle));
