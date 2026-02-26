@@ -13,7 +13,7 @@ class NeckTransportTests {
     @BeforeEach
     void setup() {
         mNeckTransport = new NeckTransporter();
-        mBallDetectedLimitswitch = new DIOSim(RobotMap.NeckTransportMap.kExitPhotoSwitchPort);
+        mBallDetectedLimitswitch = new DIOSim(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort);
         mBallDetectedLimitswitch.setValue(false);
     }
 
