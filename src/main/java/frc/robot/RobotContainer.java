@@ -154,8 +154,8 @@ public class RobotContainer {
 
 		 mMechController.rightTrigger().whileTrue(new TransportStorage(mStorageTransporter));
 
-		 mMechController.leftTrigger().whileTrue(new Climb(mClimber, 900)); //to constant
-		 mMechController.povDown().whileTrue(new Climb(mClimber, 0));
+		 mMechController.leftTrigger().whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations)); //to constant
+		 mMechController.povDown().whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 	
 		 mMechController.start().whileTrue(Rotate.zeroTurret(mTurret));
 
