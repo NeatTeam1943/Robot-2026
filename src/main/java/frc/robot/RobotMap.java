@@ -155,9 +155,9 @@ public final class RobotMap {
         }
 
         public static class ShooterMap {
-                public static final int kMasterMotorPort = 6;
-                public static final int kFollowerMotorPort = 7;
-                public static final int kBallDetectorSwitchPort = 0;
+                public static final int kMasterMotorPort = 51;
+                public static final int kFollowerMotorPort = 52;
+                public static final int kBallDetectorSwitchPort = 2;
 
         }
 }
