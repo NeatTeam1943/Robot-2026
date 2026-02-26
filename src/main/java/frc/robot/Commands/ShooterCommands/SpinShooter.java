@@ -13,30 +13,34 @@ import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
 public class SpinShooter {
 
-    public static Command DutyCycleOutspeedSupllierRotation(Shooter shooter, SpeedSupplier speedSupplier) {
-        return Commands.runOnce(() -> {
+    public static Command dutyCycleOutspeedSupplierRotation(Shooter shooter, SpeedSupplier speedSupplier) {
+        return Commands.run(() -> {
             shooter.shoot(speedSupplier.getAsDouble());
         }, shooter);
     }
 
-    public static Command VelocityVoltageSpeedSupplierCommand(Shooter shooter, SpeedSupplier speedSupplier) {
-        return Commands.startEnd(() -> shooter.shoot(new VelocityVoltage(0).withVelocity(-speedSupplier.getAsDouble())), ()-> shooter.shoot(new VelocityVoltage(0)) ,
+    public static Command velocityVoltageSpeedSupplierCommand(Shooter shooter, SpeedSupplier speedSupplier) {
+        return Commands.run(() -> shooter.shoot(new VelocityVoltage(0).withVelocity(speedSupplier.getAsDouble())),
                 shooter);
     }
 
-    public static Command DesignetedVelocityToHubCommand(Shooter shooter, SpeedByTagSupplier speedByTagSupplier) {
-        SmartDashboard.putNumber("Wanted RPS:", DesiredRpsToHub(speedByTagSupplier));
+    public static Command designatedVelocityToHubCommand(Shooter shooter, SpeedByTagSupplier speedByTagSupplier) {
+        SmartDashboard.putNumber("Wanted RPS:", desiredRpsToHub(speedByTagSupplier));
         SmartDashboard.putNumber("Distance from Hub:", FieldMath.distanceToHub(speedByTagSupplier.getRobotPose()));
-        return Commands.startEnd(() -> shooter.shoot(new VelocityVoltage(0).withVelocity(DesiredRpsToHub(speedByTagSupplier))), ()-> shooter.shoot(new VelocityVoltage(0)) ,
-                shooter);
-                }
-        public static Command DesignetedVelocityToHubCommand(Shooter shooter, double distance) {
-            return Commands.startEnd(() -> shooter.shoot(new VelocityVoltage(0).withVelocity(ShooterUtils.calculateTargetRPS(distance))), ()-> shooter.shoot(new VelocityVoltage(0)) ,
+        return Commands.startEnd(
+                () -> shooter.shoot(new VelocityVoltage(0).withVelocity(desiredRpsToHub(speedByTagSupplier))),
+                () -> shooter.shoot(new VelocityVoltage(0)),
                 shooter);
     }
-    
-    
-    public static double DesiredRpsToHub(SpeedByTagSupplier speedByTagSupplier) {
+
+    public static Command designatedVelocityToHubCommand(Shooter shooter, double distance) {
+        return Commands.startEnd(
+                () -> shooter.shoot(new VelocityVoltage(0).withVelocity(ShooterUtils.calculateTargetRPS(distance))),
+                () -> shooter.shoot(new VelocityVoltage(0)),
+                shooter);
+    }
+
+    public static double desiredRpsToHub(SpeedByTagSupplier speedByTagSupplier) {
         return ShooterUtils.calculateTargetRPS(FieldMath.distanceToHub(speedByTagSupplier.getRobotPose()));
     }
 }

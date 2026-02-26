@@ -20,10 +20,11 @@ import frc.robot.Utils.ShooterUtils.ShooterUtils;
 import frc.robot.RobotMap.ShooterMap;
 
 public class Shooter extends SubsystemBase implements Closeable {
-  
+
   private TalonFX mShooterMaster;
   private TalonFX mShooterFollower;
   private DigitalInput mBallDetectorSwitch;
+
   public Shooter() {
     mShooterMaster = new TalonFX(ShooterMap.kMasterMotorPort);
     mShooterFollower = new TalonFX(ShooterMap.kFollowerMotorPort);
@@ -50,8 +51,9 @@ public class Shooter extends SubsystemBase implements Closeable {
   public double getCurrentRps() {
     return mShooterMaster.getVelocity().getValueAsDouble();
   }
+
   public double getCurrentRpm() {
-    return mShooterMaster.getVelocity().getValueAsDouble() * 60;
+    return mShooterMaster.getVelocity().getValueAsDouble() * ShooterConstants.RpsClass.secPerMin;
   }
 
   @Override
@@ -62,7 +64,7 @@ public class Shooter extends SubsystemBase implements Closeable {
   }
 
   @Override
-  public void  close(){
+  public void close() {
     mShooterMaster.close();
     mShooterFollower.close();
     mBallDetectorSwitch.close();
