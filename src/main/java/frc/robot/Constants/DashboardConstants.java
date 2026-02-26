@@ -24,7 +24,7 @@ public class DashboardConstants {
     public static final class TurretConstants {
         public static final String kMotorSpeedValue = "CurrentMotorSpeed";
         public static final String kEncoderValue = "EncoderValue";
-        public static final String kIsAtBase = "IsAtBase";
+        public static final String kIsAtBase = "TurretIsAtBaseMaybe";
         public static final String kPositionInDegrees = "PositionInDegrees";
     }
 
