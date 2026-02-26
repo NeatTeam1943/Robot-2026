@@ -93,7 +93,6 @@ public class RobotContainer {
 				RobotMap.ControllerMap.MechanismController.kMechanisemControllerPort);
 
 		/* Subsystems */
-
 		mSwerve = new Swerve();
 		// mSwerve = new SysidSwerve(); // Use this for sysid testing
 		// comment the first one when testing Sysid Since it won't work otherwise it
