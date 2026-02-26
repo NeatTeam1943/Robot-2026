@@ -16,7 +16,7 @@ public final class RobotMap {
 
         public final static class ClimbMap {
                 public static final double threshold = 1; // to be added
-                public static final int kMotorPort = 5;
+                public static final int kMotorPort = 55;
 
                 // Maximum absolute output to send to the motor
                 public static final double kMaxOutput = 0.5;
