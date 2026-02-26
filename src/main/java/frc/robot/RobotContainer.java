@@ -5,6 +5,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -20,8 +21,6 @@ import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToShooter;
 import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
-import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
-import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
@@ -34,10 +33,16 @@ import frc.robot.Subsystems.StorageTransporter;
 import frc.robot.Subsystems.Turret;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
-import frc.robot.Subsystems.intake.Intake;
 import frc.robot.Subsystems.intake.IntakeAxis;
+import frc.robot.Subsystems.intake.Intake;
+import frc.robot.Subsystems.Turret;
+import frc.robot.Subsystems.Climber;
+import frc.robot.Subsystems.StorageTransporter;
+import frc.robot.Subsystems.NeckTransporter;
+import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
-
+import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 @SuppressWarnings("unused")
 
@@ -106,7 +111,6 @@ public class RobotContainer {
 		mStorageTransporter = new StorageTransporter();
 		mNeckTransport = new NeckTransporter();
 		mSpeedByTagSupplier = new SpeedByTagSupplier(mSwerve::getPose);
-		
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
 		configureAutoChooser();
@@ -187,7 +191,7 @@ public class RobotContainer {
 				new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)));
 
 		mMechController.leftBumper().whileTrue(
-				SpinShooter.designatedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
+				SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
 
 		mMechController.leftBumper().whileTrue(SpinShooter.designatedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
 
