@@ -1,6 +1,7 @@
 package frc.robot.Subsystems.Swerve;
 
 import frc.robot.RobotMap;
+import frc.robot.Utils.SwerveUtils;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SwerveConstants;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -39,10 +40,14 @@ public class Swerve extends SubsystemBase {
                 gyro = initGyro();
 
                 mSwerveMods = new SwerveModule[] {
-                                new SwerveModule(RobotMap.SwerveMap.FrontLeftModule.kModuleNumber, RobotMap.SwerveMap.FrontLeftModule.kConstants),
-                                new SwerveModule(RobotMap.SwerveMap.FrontRightModule.kModuleNumber, RobotMap.SwerveMap.FrontRightModule.kConstants),
-                                new SwerveModule(RobotMap.SwerveMap.BackLeftModule.kModuleNumber, RobotMap.SwerveMap.BackLeftModule.kConstants),
-                                new SwerveModule(RobotMap.SwerveMap.BackRightModule.kModuleNumber, RobotMap.SwerveMap.BackRightModule.kConstants)
+                                new SwerveModule(RobotMap.SwerveMap.FrontLeftModule.kModuleNumber,
+                                                RobotMap.SwerveMap.FrontLeftModule.kConstants),
+                                new SwerveModule(RobotMap.SwerveMap.FrontRightModule.kModuleNumber,
+                                                RobotMap.SwerveMap.FrontRightModule.kConstants),
+                                new SwerveModule(RobotMap.SwerveMap.BackLeftModule.kModuleNumber,
+                                                RobotMap.SwerveMap.BackLeftModule.kConstants),
+                                new SwerveModule(RobotMap.SwerveMap.BackRightModule.kModuleNumber,
+                                                RobotMap.SwerveMap.BackRightModule.kConstants)
                 };
 
                 swervePoseEstimator = new SwerveDrivePoseEstimator(SwerveConstants.kSwerveKinematics, getGyroYaw(),
@@ -54,23 +59,28 @@ public class Swerve extends SubsystemBase {
                 SwerveModuleState[] swerveModuleStates = SwerveConstants.kSwerveKinematics
                                 .toSwerveModuleStates(
                                                 fieldRelative ? ChassisSpeeds.fromFieldRelativeSpeeds(
-                                                                translation.getX()*SwerveConstants.kXControllerTranslationMultiplier,
-                                                                translation.getY()*SwerveConstants.kYControllerTranslationMultiplier,
+                                                                translation.getX()
+                                                                                * SwerveConstants.kXControllerTranslationMultiplier,
+                                                                translation.getY()
+                                                                                * SwerveConstants.kYControllerTranslationMultiplier,
                                                                 rotation,
                                                                 getHeading())
                                                                 : new ChassisSpeeds(
-                                                                                translation.getX()*SwerveConstants.kXControllerTranslationMultiplier, // these values
-                                                                                                     // have
-                                                                                                     // a multiplier
-                                                                                                     // since our field
-                                                                                                     // relative and
-                                                                                                     // robot relative
-                                                                                                     // are oposite to
-                                                                                                     // each other since
-                                                                                                     // the robot starts
-                                                                                                     // facing the
-                                                                                                     // driver
-                                                                                translation.getY()*SwerveConstants.kYControllerTranslationMultiplier,
+                                                                                translation.getX()
+                                                                                                * SwerveConstants.kXControllerTranslationMultiplier, // these
+                                                                                                                                                     // values
+                                                                                // have
+                                                                                // a multiplier
+                                                                                // since our field
+                                                                                // relative and
+                                                                                // robot relative
+                                                                                // are oposite to
+                                                                                // each other since
+                                                                                // the robot starts
+                                                                                // facing the
+                                                                                // driver
+                                                                                translation.getY()
+                                                                                                * SwerveConstants.kYControllerTranslationMultiplier,
                                                                                 rotation));
 
                 setModuleStates(swerveModuleStates);
@@ -94,16 +104,17 @@ public class Swerve extends SubsystemBase {
                 }
         }
 
-         // private void megaTagPoseEstimation() {
-        //         PoseEstimate mt1 = LimelightHelpers
-        //                         .getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName);
+        // private void megaTagPoseEstimation() {
+        // PoseEstimate mt1 = LimelightHelpers
+        // .getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName);
 
-        //         if (SwerveUtils.isValidPoseUpdate(mt1)) {
-        //                 swervePoseEstimator.setVisionMeasurementStdDevs(VecBuilder.fill(.5, .5, 9999999));
-        //                 swervePoseEstimator.addVisionMeasurement(
-        //                                 mt1.pose,
-        //                                 mt1.timestampSeconds);
-        //         }
+        // if (SwerveUtils.isValidPoseUpdate(mt1)) {
+        // swervePoseEstimator.setVisionMeasurementStdDevs(VecBuilder.fill(.5, .5,
+        // 9999999));
+        // swervePoseEstimator.addVisionMeasurement(
+        // mt1.pose,
+        // mt1.timestampSeconds);
+        // }
         // }
 
         public SwerveModuleState[] getModuleStates() {
@@ -176,25 +187,33 @@ public class Swerve extends SubsystemBase {
         }
 
         private void displayDashboard() {
-                SmartDashboard.putString(DashboardConstants.SwerveKeyConstants.kCurrentPoseKey, swervePoseEstimator.getEstimatedPosition().toString());
+                SmartDashboard.putString(DashboardConstants.SwerveKeyConstants.kCurrentPoseKey,
+                                swervePoseEstimator.getEstimatedPosition().toString());
 
                 SmartDashboard.putData(DashboardConstants.SwerveKeyConstants.kFieldPoseEstimateKey, field2d);
 
-                SmartDashboard.putNumber(DashboardConstants.SwerveKeyConstants.kGyroAngleKey, getGyroYaw().getDegrees());
+                SmartDashboard.putNumber(DashboardConstants.SwerveKeyConstants.kGyroAngleKey,
+                                getGyroYaw().getDegrees());
 
                 for (SwerveModule mod : mSwerveMods) {
-                        SmartDashboard.putNumber(DashboardConstants.SwerveKeyConstants.kModKey + mod.mModuleNumber + DashboardConstants.SwerveKeyConstants.kCANcoderKey,
+                        SmartDashboard.putNumber(
+                                        DashboardConstants.SwerveKeyConstants.kModKey + mod.mModuleNumber
+                                                        + DashboardConstants.SwerveKeyConstants.kCANcoderKey,
                                         mod.getCANcoder().getDegrees());
-                        SmartDashboard.putNumber(DashboardConstants.SwerveKeyConstants.kModKey + mod.mModuleNumber + DashboardConstants.SwerveKeyConstants.kAngleKey,
+                        SmartDashboard.putNumber(
+                                        DashboardConstants.SwerveKeyConstants.kModKey + mod.mModuleNumber
+                                                        + DashboardConstants.SwerveKeyConstants.kAngleKey,
                                         mod.getPosition().angle.getDegrees());
-                        SmartDashboard.putNumber(DashboardConstants.SwerveKeyConstants.kModKey + mod.mModuleNumber + DashboardConstants.SwerveKeyConstants.kVelocityKey,
+                        SmartDashboard.putNumber(
+                                        DashboardConstants.SwerveKeyConstants.kModKey + mod.mModuleNumber
+                                                        + DashboardConstants.SwerveKeyConstants.kVelocityKey,
                                         mod.getState().speedMetersPerSecond);
                 }
         }
 
         @Override
         public void periodic() {
-                // SwerveUtils.megaTagPoseEstimator(swervePoseEstimator , gyro);       
+                SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, gyro);
                 swervePoseEstimator.update(getGyroYaw(), getModulePositions());
                 displayDashboard();
         }
