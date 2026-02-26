@@ -13,7 +13,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 import frc.robot.Constants.IntakeConstants;
 
-
 public class IntakeAxis extends SubsystemBase implements Closeable {
 
   private TalonFX mAxisMotor;
@@ -43,6 +42,14 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
     mAxisMotor.setControl(new MotionMagicExpoDutyCycle(position));
   }
 
+  public void stopAxis() {
+    mAxisMotor.set(0);
+  }
+
+  public boolean isExtended() {
+    return getIntakeAxisPosition() >= IntakeConstants.IntakeAxisConstants.kExtendedAngle;
+  }
+
   private void setAxisEncoderValue(double position) {
     mAxisMotor.setPosition(position);
   }
@@ -64,6 +71,16 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
     if (isFolded() && !wasFolded) {
       resetAxisEncoder();
       wasFolded = true;
+    } else if (!isFolded()) {
+      wasFolded = false;
+    }
+
+    double motorOutput = mAxisMotor.get();
+    if (isFolded() && motorOutput < 0) {
+      stopAxis();
+    }
+    if (isExtended() && motorOutput > 0) {
+      stopAxis();
     }
   }
 

@@ -9,14 +9,23 @@ import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 public class IntakeRotation {
 
     public static Command foldIntakeAxis(IntakeAxis intake) {
-        return Commands.run(() -> intake.foldIntake(IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeFoldSpeed)).until(intake::isFolded);
+        return Commands
+                .run(() -> intake.foldIntake(IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeFoldSpeed),
+                        intake)
+                .until(intake::isFolded);
+    }
+
+    public static Command extendIntakeAxis(IntakeAxis intake) {
+        return Commands.startEnd(() -> intake.setTargetPosition(IntakeConstants.IntakeAxisConstants.kExtendedAngle),
+                () -> intake.setTargetPosition(0), intake);
     }
 
     public static Command rotateIntakeToPosition(IntakeAxis intake, double position) {
-        return Commands.startEnd(() -> intake.setTargetPosition(position), () -> intake.setTargetPosition(0),  intake);
+        return Commands.startEnd(() -> intake.setTargetPosition(position), () -> intake.setTargetPosition(0), intake);
     }
 
     public static Command rotateIntake(IntakeAxis intake, SpeedSupplier speedSupplier) {
-        return Commands.startEnd(() -> intake.foldIntake(speedSupplier.getAsDouble()), () -> intake.foldIntake(0), intake);
+        return Commands.startEnd(() -> intake.foldIntake(speedSupplier.getAsDouble()), () -> intake.foldIntake(0),
+                intake);
     }
 }
