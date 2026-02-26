@@ -14,6 +14,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -24,6 +25,7 @@ import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Utils.Math.Field.FieldMath;
 import frc.robot.Utils.Math.SpeedCalculators.SpeedByDashboardSupplier;
 import frc.robot.Utils.Math.SpeedCalculators.SpeedByTagSupplier;
+import frc.robot.Utils.ShooterUtils.ShooterUtils;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.ShooterConstants;
@@ -43,9 +45,10 @@ public class RobotContainer {
 	/* Mechanism buttons */
 
 	/* Subsystems */
-	private final Swerve mSwerve;
+	private Swerve mSwerve;
 	// public final SysidSwerve mSwerve; //use this for sysid testing
-	private final Shooter mShooter;
+	public final Shooter mShooter;
+	public final SpeedByTagSupplier mSpeedByTagSupplier = new SpeedByTagSupplier(() -> mSwerve.getPose()); 
 	public final IntakeAxis mIntakeAxis;
 	private void configureDefaultCommands() {
 		mSwerve.setDefaultCommand(
@@ -119,15 +122,8 @@ public class RobotContainer {
 
 		// Mechanism bindings:
 		// Left bumper: run the designated (tag-based) velocity-to-hub command while held
+		
 		mMechController.leftBumper().whileTrue(
-			SpinShooter.DesignetedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
-
-		// Right bumper: while held, run velocity/voltage supplier using left stick Y as the control input
-		mMechController.rightBumper().whileTrue(
-			SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter, () -> mMechController.getLeftY()));
-
-		// Right trigger: while held, run a direct shoot using the right stick Y as the duty input
-		mMechController.rightTrigger().whileTrue(Commands.run(() -> mShooter.shoot(mMechController.getRightY()), mShooter));
-
+			SpinShooter.DesignetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
 	}
 }
