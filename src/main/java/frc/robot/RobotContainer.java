@@ -72,11 +72,11 @@ public class RobotContainer {
 						() -> -mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kRotationAxis),
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
-		// mTurret.setDefaultCommand(Rotate.rotate(mTurret,
-		// TurretConstants.FieldConstants.kHubMiddle,
-		// () -> mSwerve.getSwerveDrivePoseEstimator()));
-
-		mShooter.setDefaultCommand(SpinShooter.dutyCycleOutspeedSupplierRotation(mShooter, mMechController::getLeftY));
+		mShooter.setDefaultCommand(Commands.either(
+				SpinShooter.dutyCycleOutspeedSupplierRotation(mShooter, mMechController::getLeftY),
+				SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
+						new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)),
+				() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
 
 	}
 
