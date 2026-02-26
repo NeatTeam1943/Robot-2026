@@ -19,8 +19,8 @@ import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToShooter;
 import frc.robot.Commands.Transport.TransportStorage;
-import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByDashboardSupplier;
-import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByTagSupplier;
+import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
+import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
@@ -72,7 +72,7 @@ public class RobotContainer {
 		// TurretConstants.FieldConstants.kHubMiddle,
 		// () -> mSwerve.getSwerveDrivePoseEstimator()));
 
-		mShooter.setDefaultCommand(SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getLeftY));
+		mShooter.setDefaultCommand(SpinShooter.dutyCycleOutspeedSupplierRotation(mShooter, mMechController::getLeftY));
 
 	}
 
@@ -136,8 +136,8 @@ public class RobotContainer {
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
 
 		mMechController.y().whileTrue(
-				Commands.either(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter, () -> 5),
-						SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getRightY),
+				Commands.either(SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter, () -> 5),
+						SpinShooter.dutyCycleOutspeedSupplierRotation(mShooter, mMechController::getRightY),
 						() -> {
 							System.out.println("Using Velocity Voltage Control");
 							return mMechController.getRightY() < ShooterConstants.Tolerance.kFeedForward;
@@ -177,11 +177,11 @@ public class RobotContainer {
 			mIntakeAxis.foldIntake(0.05);
 		}, mIntakeAxis));
 
-		mMechController.start().whileTrue(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
+		mMechController.start().whileTrue(SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
 				new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)));
 
 		mMechController.leftBumper().whileTrue(
-				SpinShooter.DesignetedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
+				SpinShooter.designatedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
 
 	}
 }
