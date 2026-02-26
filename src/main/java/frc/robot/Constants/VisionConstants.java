@@ -1,0 +1,21 @@
+package frc.robot.Constants;
+
+public final class VisionConstants {
+    public static final String[] kCameraNames = {
+        "limelight-front",
+        "limelight-back",
+        "limelight-side"
+    };
+
+    public static final double[] kAmbiguityThresholds = {
+        0.7,
+        0.8,
+        0.75
+    };
+
+    public static final double kMaxTagDistance = 5.0;
+    public static final boolean kEnableVisionLogging = true;
+
+    public static final double kVisionTranslationStdDev = 0.5;
+    public static final double kVisionRotationStdDev = 9999999;
+}
