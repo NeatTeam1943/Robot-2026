@@ -29,12 +29,13 @@ public class Climb extends Command {
   public void initialize() {
     mPID.reset();
     mPID.setTolerance(ClimbMap.threshold);
+    mPID.setSetpoint(mWantedPosition);
   }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    double output = mPID.calculate(mClimber.getClimberPosition(), mWantedPosition);
+    double output = mPID.calculate(mClimber.getClimberPosition());
     output = MathUtil.clamp(output, -ClimbMap.kMaxOutput, ClimbMap.kMaxOutput); // limit output to max speed
     mClimber.climb(output);
   }
