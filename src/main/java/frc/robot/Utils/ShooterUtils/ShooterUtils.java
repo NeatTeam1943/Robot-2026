@@ -28,8 +28,8 @@ public class ShooterUtils {
         // Check if denominator is valid (must be positive for square root)
         if (denominator <= 0) {
             System.err.println("Error: Cannot reach target at distance " + distance + "m with current angle and height difference.");
-            System.err.println("  Current: Angle=" + Math.toDegrees(ShooterConstants.RpsClass.shooterAngle) + "°, Height Diff=" + ShooterConstants.RpsClass.heightDiff + "m");
-            System.err.println("  Minimum distance needed: " + getMinimumDistance());
+            System.err.println("Current: Angle = " + Math.toDegrees(ShooterConstants.RpsClass.shooterAngle) + "°, Height Diff=" + ShooterConstants.RpsClass.heightDiff + "m");
+            System.err.println("Minimum distance needed: " + getMinimumDistance());
             return -1;
         }
 
@@ -43,7 +43,7 @@ public class ShooterUtils {
         }
         
         double airResistanceFactor = 1 + (ShooterConstants.RpsClass.kOverM * distance);
-        double rps = (1 / (2 * Math.PI * ShooterConstants.RpsClass.flywhellRadius * ShooterConstants.RpsClass.slipFactor)) * velocityFactor * airResistanceFactor;
+        double rps = (1 / (2 * Math.PI * ShooterConstants.RpsClass.flywhellRadius * ShooterConstants.RpsClass.slipFactor)) * velocityFactor * airResistanceFactor * 3; // Multiply by 3 to convert from theoretical to practical RPS based on testing
         
         // Final NaN check
         if (Double.isNaN(rps) || Double.isInfinite(rps)) {

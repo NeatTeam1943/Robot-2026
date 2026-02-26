@@ -14,7 +14,7 @@ import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 public class SpinShooter {
 
     public static Command DutyCycleOutspeedSupllierRotation(Shooter shooter, SpeedSupplier speedSupplier) {
-        return Commands.run(() -> {
+        return Commands.runOnce(() -> {
             shooter.shoot(speedSupplier.getAsDouble());
         }, shooter);
     }
@@ -27,8 +27,14 @@ public class SpinShooter {
     public static Command DesignetedVelocityToHubCommand(Shooter shooter, SpeedByTagSupplier speedByTagSupplier) {
         SmartDashboard.putNumber("Wanted RPS:", DesiredRpsToHub(speedByTagSupplier));
         SmartDashboard.putNumber("Distance from Hub:", FieldMath.distanceToHub(speedByTagSupplier.getRobotPose()));
-        return VelocityVoltageSpeedSupplierCommand(shooter, () -> DesiredRpsToHub(speedByTagSupplier));
+        return Commands.startEnd(() -> shooter.shoot(new VelocityVoltage(0).withVelocity(DesiredRpsToHub(speedByTagSupplier))), ()-> shooter.shoot(new VelocityVoltage(0)) ,
+                shooter);
+                }
+        public static Command DesignetedVelocityToHubCommand(Shooter shooter, double distance) {
+            return Commands.startEnd(() -> shooter.shoot(new VelocityVoltage(0).withVelocity(ShooterUtils.calculateTargetRPS(distance))), ()-> shooter.shoot(new VelocityVoltage(0)) ,
+                shooter);
     }
+    
     
     public static double DesiredRpsToHub(SpeedByTagSupplier speedByTagSupplier) {
         return ShooterUtils.calculateTargetRPS(FieldMath.distanceToHub(speedByTagSupplier.getRobotPose()));
