@@ -27,6 +27,6 @@ public class Climber extends SubsystemBase {
 
   @Override
   public void periodic() {
-    System.out.println(getClimberPosition());
+    //System.out.println(getClimberPosition());
   }
 }
