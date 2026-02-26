@@ -17,7 +17,7 @@ import frc.robot.Utils.Math.Field.FieldMath.AngleTransform;
 
 /** Add your docs here. */
 public class FieldUtils {
-    	public static Translation2d getHubMiddle() {
+	public static Translation2d getHubMiddle() {
 		return getAllianceRelative(FieldConstans.kHubMiddle);
 	}
 
@@ -70,7 +70,7 @@ public class FieldUtils {
 
 	public static Rotation3d getAllianceRelative(Rotation3d rotation) {
 		return DriverStationUtil.isFieldConventionAlliance()
-			? rotation
-			: FieldMath.transformAngle(rotation, AngleTransform.KEEP, AngleTransform.KEEP, AngleTransform.INVERT);
+				? rotation
+				: FieldMath.transformAngle(rotation, AngleTransform.KEEP, AngleTransform.KEEP, AngleTransform.INVERT);
 	}
 }

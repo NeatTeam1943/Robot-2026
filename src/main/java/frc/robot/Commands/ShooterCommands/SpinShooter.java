@@ -7,6 +7,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Subsystems.Shooter;
 import frc.robot.Utils.Math.Field.FieldMath;
+import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Utils.ShooterUtils.ShooterUtils;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
