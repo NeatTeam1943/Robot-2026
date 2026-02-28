@@ -9,6 +9,7 @@ public class ShooterUtils {
      * 
      * This uses projectile motion physics to determine the launch velocity needed,
      * then converts that to motor RPS based on wheel geometry and slip characteristics.
+<<<<<<< HEAD
      *
      * Uses projectile motion physics to determine the exit velocity needed
      * to travel a horizontal distance 'd' while also rising/falling by
@@ -21,6 +22,8 @@ public class ShooterUtils {
      * Combining both equations and solving for v₀ (exit velocity):
      * v₀² = (g · d²) / (2 · cos²(θ) · (d·tan(θ) - Δh))
      * v₀ = sqrt( numerator / denominator )
+=======
+>>>>>>> 9388344 (CR changes)
      *
      * @param distance Horizontal distance to target in meters.
      * @return Target RPS for the flywheel, or -1 if distance is invalid.

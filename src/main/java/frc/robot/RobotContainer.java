@@ -23,7 +23,6 @@ import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Utils.Math.Field.FieldMath;
 import frc.robot.Utils.ShooterUtils.ShooterUtils;
-import frc.robot.Utils.ShooterUtils.ShooterUtils;
 import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
 import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Constants.AutoConstants;
@@ -125,14 +124,13 @@ public class RobotContainer {
 		// mSwerve = new SysidSwerve(); // Use this for sysid testing
 		// comment the first one when testing Sysid Since it won't work otherwise it
 		// will declare 2 motors on same port
-
+		mSpeedByTagSupplier = new SpeedByTagSupplier(() -> mSwerve.getPose());
 		mShooter = new Shooter();
 		mIntake = new Intake();
 		mIntakeAxis = new IntakeAxis();
 		mClimber = new Climber();
 		mStorageTransporter = new StorageTransporter();
 		mNeckTransport = new NeckTransporter();
-		mSpeedByTagSupplier = new SpeedByTagSupplier(mSwerve::getPose);
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
 		configureAutoChooser();
