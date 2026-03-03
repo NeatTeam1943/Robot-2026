@@ -129,7 +129,9 @@ public class RobotContainer {
 
 		mMechController.a().whileTrue(Rotate.rotate(mTurret, FieldConstans.kHubMiddle, () -> (LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName) == null ? new Translation2d(0,0) : LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName).pose.getTranslation()), () -> 0));
 
-		mMechController.b().whileTrue(Rotate.rotate(() -> mMechController.getLeftX(), mTurret));
+		mMechController.povDown().whileTrue(Commands.run(() -> mTurret.setTargetAngle(45), mTurret));
+
+		mMechController.b().onTrue(Rotate.rotate(() -> Math.abs(mMechController.getLeftX()) > 0.05 ? mMechController.getLeftX() : 0, mTurret));
 
 	}
 }

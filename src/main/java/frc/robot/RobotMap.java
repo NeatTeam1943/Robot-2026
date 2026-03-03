@@ -26,10 +26,10 @@ public final class RobotMap {
         public static class TurretMap {
                 public static final int kMotorPort = 3;
 
-                public static final double kMotorToGearBoxRatio = 12.0 / 1.0; // this is the gear ratio from the motor
+                public static final double kMotorToGearBoxRatio = 1.0 / 12.0; // this is the gear ratio from the motor
                                                                               // to
                                                                               // the turret axis
-                public static final double kSmallToBigGearRatio = 10.0 / 1.0; // this is the gear ratio from the small
+                public static final double kSmallToBigGearRatio = 1.0 / 10.0 ; // this is the gear ratio from the small
                                                                               // gear
                                                                               // to the big gear
 

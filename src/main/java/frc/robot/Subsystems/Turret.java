@@ -3,7 +3,9 @@ package frc.robot.Subsystems;
 import java.io.Closeable;
 
 import com.ctre.phoenix6.controls.MotionMagicDutyCycle;
+import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.controls.MotionMagicExpoTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.MotionMagicExpoVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.math.MathUtil;
@@ -36,9 +38,9 @@ public class Turret extends SubsystemBase implements Closeable {
 
     public void setTargetAngle(double targetAngle) {
         System.out.println("Before: " + targetAngle);
-        targetAngle = convertToValidAngle(targetAngle / 360.0);
+        targetAngle = convertToValidAngle(targetAngle) * 39.13375796178344;
         System.out.println("After: " + targetAngle);
-        mMotor.setControl(new MotionMagicDutyCycle(0).withPosition(targetAngle));
+        mMotor.setControl(new MotionMagicExpoDutyCycle(0).withPosition(targetAngle));
     }
 
     public double getPositionInDegrees() {
