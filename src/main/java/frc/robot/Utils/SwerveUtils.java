@@ -6,7 +6,7 @@
 // import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 // import frc.robot.RobotMap;
 
-//         public static int isValidPoseUpdate(LimelightHelpers.PoseEstimate megaTagPoseEstimation,
+        // public static int isValidPoseUpdate(LimelightHelpers.PoseEstimate megaTagPoseEstimation,
 //                         LimelightHelpers.PoseEstimate megaTag2PoseEstimate, SwerveDrivePoseEstimator poseEstimator,
 //                         Double degree) {
 
@@ -45,23 +45,24 @@
 
 //         }
 
-//         public static void megaTagPoseEstimator(SwerveDrivePoseEstimator poseEsitamtor, Pigeon2 gyro) {
 
-//                 LimelightHelpers.PoseEstimate mt1 = LimelightHelpers
-//                                 .getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName);
-//                 LimelightHelpers.PoseEstimate mt2 = LimelightHelpers
-//                                 .getBotPoseEstimate_wpiBlue_MegaTag2(RobotMap.VisionMap.klimelightName);
-//                 int isValidPose = isValidPoseUpdate(mt1, mt2, poseEsitamtor,
-//                                 gyro.getAngularVelocityXDevice().getValueAsDouble());
-//                 if (isValidPose == 2) {
-//                         poseEsitamtor.setVisionMeasurementStdDevs(VecBuilder.fill(.7, .7, 9999999));
-//                         poseEsitamtor.addVisionMeasurement(mt2.pose, mt2.timestampSeconds);
-//                 } else if (isValidPose == 1) {
-//                         poseEsitamtor.setVisionMeasurementStdDevs(VecBuilder.fill(.7, .7, 9999999));
-//                         poseEsitamtor.addVisionMeasurement(mt1.pose, mt1.timestampSeconds);
-//                 }
-//                 SmartDashboard.putString("mt1 - ", mt1.pose.toString());
-//                 SmartDashboard.putString("mt2 - ", mt2.pose.toString());
-//                 SmartDashboard.putString("poseEsitamtor - ", poseEsitamtor.getEstimatedPosition().toString());
-//         }
-// }
+        // public static void megaTagPoseEstimator(SwerveDrivePoseEstimator poseEsitamtor, Pigeon2 gyro) {
+
+        //         LimelightHelpers.PoseEstimate mt1 = LimelightHelpers
+        //                         .getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName);
+        //         LimelightHelpers.PoseEstimate mt2 = LimelightHelpers
+        //                         .getBotPoseEstimate_wpiBlue_MegaTag2(RobotMap.VisionMap.klimelightName);
+        //         int isValidPose = isValidPoseUpdate(mt1, mt2, poseEsitamtor, gyro.getAngularVelocityXDevice().getValueAsDouble());
+        //         if (isValidPose == 2) {
+        //                 poseEsitamtor.setVisionMeasurementStdDevs(VecBuilder.fill(.7,.7,9999999));
+        //                 poseEsitamtor.addVisionMeasurement(mt2.pose, mt2.timestampSeconds);
+        //         }
+        //         else if(isValidPose == 1){
+        //                 poseEsitamtor.setVisionMeasurementStdDevs(VecBuilder.fill(.7,.7,9999999));
+        //                 poseEsitamtor.addVisionMeasurement(mt1.pose , mt1.timestampSeconds);
+        //         }
+        //         System.out.println("help");
+        //         SmartDashboard.putString("mt1 - ", mt1.pose.toString());
+        //         SmartDashboard.putString("mt2 - ", mt2.pose.toString());
+        //         SmartDashboard.putString("poseEsitamtor - ", poseEsitamtor.getEstimatedPosition().toString());
+        // }

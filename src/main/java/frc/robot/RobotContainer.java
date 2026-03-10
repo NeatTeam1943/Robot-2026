@@ -22,9 +22,10 @@ import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Utils.Math.Field.FieldMath;
-import frc.robot.Utils.Math.SpeedCalculators.SpeedByDashboardSupplier;
-import frc.robot.Utils.Math.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Utils.ShooterUtils.ShooterUtils;
+import frc.robot.Utils.ShooterUtils.ShooterUtils;
+import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
+import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
@@ -80,8 +81,8 @@ public class RobotContainer {
 		// new
 		// SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
 		// () -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
-		mTurret.setDefaultCommand(Rotate.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
-
+		mTurret.setDefaultCommand(Rotate
+				.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
 	}
 
 	public Command getAutonomousCommand() {
@@ -145,7 +146,6 @@ public class RobotContainer {
 
 		SmartDashboard.putData(DashboardConstants.kAutoChooserKey, mAutoChooser);
 		/* Game Autos */
-
 		mAutoChooser.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey,
 				new PathPlannerAuto(AutoConstants.AutoNameConstants.kMoveForwardName));
 	}
@@ -164,7 +164,7 @@ public class RobotContainer {
 		mMechController.a().whileTrue(
 				new TransportStorage(mStorageTransporter)
 						.alongWith(new NeckEndToEndShooter(mNeckTransport))
-						.alongWith(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
+						.alongWith(SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter,
 								() -> mMechController.getLeftY())));
 		mMechController.y().onTrue(Rotate.zeroTurret(mTurret));
 
@@ -198,7 +198,7 @@ public class RobotContainer {
 
 		mMechController.rightBumper().whileTrue(
 				Commands.either(SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter, () -> 5),
-						SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, mMechController::getRightY),
+						SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter, mMechController::getRightY),
 						() -> {
 							System.out.println("Using Velocity Voltage Control");
 							return mMechController.getRightY() < ShooterConstants.Tolerance.kFeedForward;
@@ -239,6 +239,6 @@ public class RobotContainer {
 		// Left bumper: run the designated (tag-based) velocity-to-hub command while held
 		
 		mMechController.leftBumper().whileTrue(
-			SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
+			SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
 	}
 }
