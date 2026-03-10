@@ -20,6 +20,7 @@ import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToShooter;
 import frc.robot.Commands.Transport.TransportStorage;
 <<<<<<< HEAD
+<<<<<<< HEAD
 import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Commands.TurretCommands.Rotate;
 =======
@@ -29,6 +30,10 @@ import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByDashboardSupplier;
 =======
 import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByTagSupplier;
 >>>>>>> db7a152 (Speed by distance calc)
+=======
+import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
+import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
+>>>>>>> ffef555 (Fixed REBASE)
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
@@ -143,7 +148,7 @@ public class RobotContainer {
 		// () -> mSwerve.getSwerveDrivePoseEstimator()));
 >>>>>>> e1e62fa (Starting function)
 
-		mShooter.setDefaultCommand(SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getLeftY));
+		mShooter.setDefaultCommand(SpinShooter.dutyCycleOutspeedSupplierRotation(mShooter, mMechController::getLeftY));
 
 	}
 
@@ -206,9 +211,15 @@ public class RobotContainer {
 		mMechController.leftBumper().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
 
+<<<<<<< HEAD
 		mMechController.rightBumper().whileTrue(
 				Commands.either(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter, () -> 5),
 						SpinShooter.DutyCycleOutspeedSupllierRotation(mShooter, mMechController::getRightY),
+=======
+		mMechController.y().whileTrue(
+				Commands.either(SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter, () -> 5),
+						SpinShooter.dutyCycleOutspeedSupplierRotation(mShooter, mMechController::getRightY),
+>>>>>>> ffef555 (Fixed REBASE)
 						() -> {
 							System.out.println("Using Velocity Voltage Control");
 							return mMechController.getRightY() < ShooterConstants.Tolerance.kFeedForward;
@@ -261,11 +272,16 @@ public class RobotContainer {
 			mIntakeAxis.foldIntake(0.05);
 		}, mIntakeAxis));
 
+<<<<<<< HEAD
 		// mMechController.start().whileTrue(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
 		// 		new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps ))); //difrent binding
+=======
+		mMechController.start().whileTrue(SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
+				new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)));
+>>>>>>> ffef555 (Fixed REBASE)
 
 		mMechController.leftBumper().whileTrue(
-				SpinShooter.DesignetedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
+				SpinShooter.designatedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
 
 	}
 }
