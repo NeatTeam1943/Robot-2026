@@ -56,6 +56,7 @@ public class RobotContainer {
 	private final Intake mIntake;
 	private final IntakeAxis mIntakeAxis;
 	private final Climber mClimber;
+	public final SpeedByTagSupplier mSpeedByTagSupplier; 
 	private final StorageTransporter mStorageTransporter;
 	private final NeckTransporter mNeckTransport;
 
@@ -105,7 +106,8 @@ public class RobotContainer {
 		mClimber = new Climber();
 		mStorageTransporter = new StorageTransporter();
 		mNeckTransport = new NeckTransporter();
-
+		mSpeedByTagSupplier = new SpeedByTagSupplier(mSwerve::getPose);
+		
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
 		configureAutoChooser();

@@ -16,6 +16,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.ShooterConstants;
+import frc.robot.Utils.ShooterUtils.ShooterUtils;
 import frc.robot.RobotMap.ShooterMap;
 
 public class Shooter extends SubsystemBase implements Closeable {
