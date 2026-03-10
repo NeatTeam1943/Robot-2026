@@ -2,23 +2,13 @@
 package frc.robot;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
-
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.RunCommand;
-import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.RobotMap.ControllerMap;
-import frc.robot.RobotMap.IntakeMap.intake;
-import frc.robot.RobotMap.ClimbMap;
 import frc.robot.Commands.ClimbCommands.Climb;
 import frc.robot.Commands.IntakeCommands.ExtendIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.FoldIntakeAxisCommand;
@@ -36,18 +26,13 @@ import frc.robot.Commands.Transport.NeckEndToStartShooter;
 import frc.robot.Commands.Transport.ReverseNeckTransport;
 import frc.robot.Commands.Transport.ReverseTransportStorage;
 import frc.robot.Commands.Transport.TransportStorage;
-import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
-import frc.robot.Constants.ControllerConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.IntakeConstants;
-import frc.robot.Constants.NeckTransportConstants;
-import frc.robot.Constants.ShooterConstants;
-import frc.robot.Constants.TurretConstants;
 import frc.robot.Constants.IntakeConstants.IntakeAxisConstants;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.NeckTransporter;
@@ -56,17 +41,9 @@ import frc.robot.Subsystems.StorageTransporter;
 import frc.robot.Subsystems.Turret;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
-import frc.robot.Subsystems.intake.IntakeAxis;
 import frc.robot.Subsystems.intake.Intake;
-import frc.robot.Subsystems.Turret;
-import frc.robot.Subsystems.Climber;
-import frc.robot.Subsystems.StorageTransporter;
-import frc.robot.Subsystems.NeckTransporter;
-import frc.robot.Utils.LimelightHelpers;
-import frc.robot.Utils.ShooterUtils.SpeedSupplier;
-import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
+import frc.robot.Subsystems.intake.IntakeAxis;
 import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 @SuppressWarnings("unused")
 
