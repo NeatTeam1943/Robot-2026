@@ -24,7 +24,11 @@ import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Commands.TurretCommands.Rotate;
 =======
 import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByDashboardSupplier;
+<<<<<<< HEAD
 >>>>>>> e1e62fa (Starting function)
+=======
+import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByTagSupplier;
+>>>>>>> db7a152 (Speed by distance calc)
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
@@ -259,6 +263,9 @@ public class RobotContainer {
 
 		// mMechController.start().whileTrue(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
 		// 		new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps ))); //difrent binding
+
+		mMechController.leftBumper().whileTrue(
+				SpinShooter.DesignetedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
 
 	}
 }
