@@ -1,4 +1,4 @@
-package frc.robot.Utils.ShooterUtils.SpeedCalculators;
+package frc.robot.Utils.SpeedCalculators;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
