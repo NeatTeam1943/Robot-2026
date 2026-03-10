@@ -30,6 +30,9 @@ import frc.robot.Commands.Transport.ReverseTransportStorage;
 import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Commands.TurretCommands.Rotate;
+import frc.robot.Utils.Math.Field.FieldMath;
+import frc.robot.Utils.Math.SpeedCalculators.SpeedByDashboardSupplier;
+import frc.robot.Utils.Math.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
@@ -47,7 +50,6 @@ import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.intake.Intake;
 import frc.robot.Subsystems.intake.IntakeAxis;
-import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByTagSupplier;
 
 @SuppressWarnings("unused")
 
@@ -280,7 +282,17 @@ public class RobotContainer {
 		// mMechController.start().whileTrue(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
 		// 		new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps ))); //difrent binding
 
-		mMechController.leftBumper().whileTrue(SpinShooter.designatedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
+		// Mechanism bindings:
+		// Left bumper: run the designated (tag-based) velocity-to-hub command while held
+		mMechController.leftBumper().whileTrue(
+			SpinShooter.designatedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
+
+		// Right bumper: while held, run velocity/voltage supplier using left stick Y as the control input
+		mMechController.rightBumper().whileTrue(
+			SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter, () -> mMechController.getLeftY()));
+
+		// Right trigger: while held, run a direct shoot using the right stick Y as the duty input
+		mMechController.rightTrigger().whileTrue(Commands.run(() -> mShooter.shoot(mMechController.getRightY()), mShooter));
 
 
 	}
