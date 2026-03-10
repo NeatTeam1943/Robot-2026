@@ -10,18 +10,19 @@ import frc.robot.Utils.Math.Field.FieldMath;
 import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Utils.ShooterUtils.ShooterUtils;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
-import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 
 public class SpinShooter {
 
     public static Command dutyCycleOutspeedSupplierRotation(Shooter shooter, SpeedSupplier speedSupplier) {
-        return Commands.run(() -> {
+        return Commands.runEnd(() -> {
             shooter.shoot(speedSupplier.getAsDouble());
-        }, shooter);
+        }, () -> shooter.shoot(new VelocityVoltage(0)),
+                shooter);
     }
 
     public static Command velocityVoltageSpeedSupplierCommand(Shooter shooter, SpeedSupplier speedSupplier) {
-        return Commands.run(() -> shooter.shoot(new VelocityVoltage(0).withVelocity(speedSupplier.getAsDouble())),
+        return Commands.runEnd(() -> shooter.shoot(new VelocityVoltage(0).withVelocity(speedSupplier.getAsDouble())),
+                () -> shooter.shoot(new VelocityVoltage(0)),
                 shooter);
     }
 

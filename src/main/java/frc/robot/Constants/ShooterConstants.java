@@ -11,7 +11,6 @@ public class ShooterConstants {
 
     public static class Tolerance {
         public static final double kFeedForward = 0.05;
-
     }
 
     public static class SlotConfigs {
@@ -29,8 +28,11 @@ public class ShooterConstants {
         public static final double flywheelRadius = 0.0381; // 2-inch radius in meters
         public static final double slipFactor = 1; // 0.5 for single wheel + hood, ~0.95 for dual wheel
         public static final double kOverM = 0.02; // Air resistance constant - tune via testing
-        public static final double secPerMin = 60.0;
-        public static final double practicalRpsFactor = 3;
+        public static final double secPerMin = 60.0; // Seconds per minute for RPS to RPM conversion
+        public static final double practicalRpsFactor = 3; // Multiply by 3 to convert from theoretical to practical RPS
+                                                           // based on testing
+        public static final double kMaxRps = 0; // Set this to the maximum RPS your shooter can achieve for validation
+                                                // TODO: needs calibration
 
     }
 }
