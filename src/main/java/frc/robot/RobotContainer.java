@@ -20,6 +20,9 @@ import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToShooter;
 import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
+import frc.robot.Utils.FieldMath;
+import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
+import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
@@ -35,7 +38,6 @@ import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.intake.Intake;
 import frc.robot.Subsystems.intake.IntakeAxis;
 import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
-import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 
 
 @SuppressWarnings("unused")
@@ -186,6 +188,8 @@ public class RobotContainer {
 
 		mMechController.leftBumper().whileTrue(
 				SpinShooter.designatedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
+
+		mMechController.leftBumper().whileTrue(SpinShooter.designatedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
 
 	}
 }

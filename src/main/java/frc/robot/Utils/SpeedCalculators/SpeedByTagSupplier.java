@@ -19,6 +19,6 @@ public class SpeedByTagSupplier implements SpeedSupplier {
 
     public double getAsDouble() {
         double distance = FieldMath.distanceToHub(mRobotPoseSupplier.get());
-        return ShooterUtils.calculateTargetRPM(distance);
+        return ShooterUtils.calculateTargetRPS(distance);
     }
 }

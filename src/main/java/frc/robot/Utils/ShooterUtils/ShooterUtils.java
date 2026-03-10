@@ -4,18 +4,21 @@
 
 package frc.robot.Utils.ShooterUtils;
 
-import frc.robot.Constants.ShooterConstants.*;
+import frc.robot.Constants.ShooterConstants;
+import frc.robot.Constants.Field.Field;
+import frc.robot.Subsystems.Swerve.Swerve;
+import frc.robot.Utils.FieldMath;
 
 public class ShooterUtils {
 
  
     /**
-     * Calculates required RPM based on distance to target.
+     * Calculates required RPS based on distance to target.
      *
      * @param distance Horizontal distance to target in meters.
-     * @return Target RPM for the flywheel, or -1 if distance is invalid.
+     * @return Target RPS for the flywheel, or -1 if distance is invalid.
      */
-    public static double calculateTargetRPM(double distance) {
+    public static double calculateTargetRPS(double distance) {
         // Validate distance
         if (distance <= 0) {
             System.err.println("Error: Distance must be positive. Got: " + distance);
@@ -23,17 +26,17 @@ public class ShooterUtils {
         }
 
         // Calculate the denominator
-        double denominator = 2 * Math.pow(Math.cos(RpsClass.shooterAngle), 2) * (distance * Math.tan(RpsClass.shooterAngle) - RpsClass.heightDiff);
+        double denominator = 2 * Math.pow(Math.cos(ShooterConstants.RpsClass.shooterAngle), 2) * (distance * Math.tan(ShooterConstants.RpsClass.shooterAngle) - ShooterConstants.RpsClass.heightDiff);
         
         // Check if denominator is valid (must be positive for square root)
         if (denominator <= 0) {
             System.err.println("Error: Cannot reach target at distance " + distance + "m with current angle and height difference.");
-            System.err.println("  Current: Angle=" + Math.toDegrees(RpsClass.shooterAngle) + "°, Height Diff=" + RpsClass.heightDiff + "m");
+            System.err.println("  Current: Angle=" + Math.toDegrees(ShooterConstants.RpsClass.shooterAngle) + "°, Height Diff=" + ShooterConstants.RpsClass.heightDiff + "m");
             System.err.println("  Minimum distance needed: " + getMinimumDistance());
             return -1;
         }
 
-        double numerator = RpsClass.gravity * Math.pow(distance, 2);
+        double numerator = ShooterConstants.RpsClass.gravity * Math.pow(distance, 2);
         double velocityFactor = Math.sqrt(numerator / denominator);
         
         // Check for NaN
@@ -42,16 +45,16 @@ public class ShooterUtils {
             return -1;
         }
         
-        double airResistanceFactor = 1 + (RpsClass.kOverM * distance);
-        double rpm = (60 / (2 * Math.PI * RpsClass.flywhellRadius * RpsClass.slipFactor)) * velocityFactor * airResistanceFactor;
+        double airResistanceFactor = 1 + (ShooterConstants.RpsClass.kOverM * distance);
+        double rps = (1 / (2 * Math.PI * ShooterConstants.RpsClass.flywhellRadius * ShooterConstants.RpsClass.slipFactor)) * velocityFactor * airResistanceFactor;
         
         // Final NaN check
-        if (Double.isNaN(rpm) || Double.isInfinite(rpm)) {
-            System.err.println("Error: RPM calculation resulted in NaN or Infinity");
+        if (Double.isNaN(rps) || Double.isInfinite(rps)) {
+            System.err.println("Error: RPS calculation resulted in NaN or Infinity");
             return -1;
         }
         
-        return rpm;
+        return rps;
     }
 
     /**
@@ -60,13 +63,13 @@ public class ShooterUtils {
      * @return Minimum distance in meters.
      */
     public static double getMinimumDistance() {
-        return RpsClass.heightDiff / Math.tan(RpsClass.shooterAngle);
+        return ShooterConstants.RpsClass.heightDiff / Math.tan(ShooterConstants.RpsClass.shooterAngle);
     }
 
     /**
      * Calculates the air resistance constant (k/m factor) for a foam ball.
      *
-     * @return The k/m factor used in the RPM formula.
+     * @return The k/m factor used in the RPS formula.
      */
     public static double getAirResistanceConstant() {
         double airDensity = 1.225; // kg/m^3
@@ -79,3 +82,4 @@ public class ShooterUtils {
         return (airDensity * dragCoefficient * crossSectionalArea) / (2 * ballMass);
     }
 }
+
