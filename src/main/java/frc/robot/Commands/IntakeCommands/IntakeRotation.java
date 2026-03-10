@@ -14,4 +14,9 @@ public class IntakeRotation {
         return Commands.startEnd(() -> intake.moveIntake(speedSupplier.getAsDouble()), () -> intake.stopAxis(),
                 intake);
     }
+
+    public static Command foldIntakeAxis(IntakeAxis mIntakeAxis) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'foldIntakeAxis'");
+    }
 }

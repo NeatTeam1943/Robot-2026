@@ -8,20 +8,24 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Commands.ClimbCommands.Climb;
 import frc.robot.Commands.IntakeCommands.ExtendIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.FoldIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
+import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToEndShooter;
 import frc.robot.Commands.Transport.TransportStorage;
+import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.IntakeConstants;
+import frc.robot.Constants.ShooterConstants;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.NeckTransporter;
 import frc.robot.Subsystems.Shooter;
@@ -31,7 +35,7 @@ import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.intake.Intake;
 import frc.robot.Subsystems.intake.IntakeAxis;
-import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
+import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByTagSupplier;
 
 @SuppressWarnings("unused")
 
@@ -189,6 +193,46 @@ public class RobotContainer {
 		mMechController.leftBumper().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
 
-		mMechController.leftTrigger().whileTrue(new NeckEndToEndShooter(mNeckTransport));
+		mMechController.rightBumper().whileTrue(
+				Commands.either(SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter, () -> 5),
+						SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, mMechController::getRightY),
+						() -> {
+							System.out.println("Using Velocity Voltage Control");
+							return mMechController.getRightY() < ShooterConstants.Tolerance.kFeedForward;
+						}));
+
+		mMechController.x().whileTrue(new IntakeCommand(mIntake, ()-> 0.4));
+
+		 mMechController.y().whileTrue(new RunCommand(() -> mStorageTransporter.transportStorage(1), mStorageTransporter));
+
+		 mMechController.b().whileTrue(new TransportToNeckEnd(mNeckTransport));
+
+		 mMechController.rightTrigger().whileTrue(new TransportStorage(mStorageTransporter));
+
+		 mMechController.leftTrigger().whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations)); //to constant
+		 mMechController.povDown().whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
+	
+		 mMechController.start().whileTrue(Rotate.zeroTurret(mTurret));
+
+		mMechController.b().whileTrue(IntakeRotation.foldIntakeAxis(mIntakeAxis));
+
+		// mMechController.povUp().whileTrue(
+			//	IntakeRotation.rotateIntakeToPosition(mIntakeAxis, IntakeConstants.IntakeAxisConstants.kExtendedAngle));
+			// mMechController.povDown().whileTrue(
+			// 	IntakeRotation.rotateIntakeToPosition(mIntakeAxis, 0)); // no constans
+
+		mMechController.povLeft().whileTrue(new RunCommand(() -> {
+			mIntakeAxis.foldIntake(-0.05);
+		}, mIntakeAxis));
+		
+		mMechController.povRight().whileTrue(new RunCommand(() -> {
+			mIntakeAxis.foldIntake(0.05);
+		}, mIntakeAxis));
+
+		// mMechController.start().whileTrue(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
+		// 		new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps ))); //difrent binding
+
+		mMechController.leftBumper().whileTrue(SpinShooter.designatedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
+
 	}
 }
