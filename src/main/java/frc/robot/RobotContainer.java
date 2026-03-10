@@ -52,18 +52,16 @@ public class RobotContainer {
 	private CommandXboxController mMechController;
 
 	/* Subsystems */
-
 	private final Swerve mSwerve;
-	// public final SysidSwerve mSwerve; // Use this for sysid testing
-
+	// public final SysidSwerve mSwerve; //use this for sysid testing
 	private final Shooter mShooter;
 	private final Turret mTurret;
 	private final Intake mIntake;
-	private final IntakeAxis mIntakeAxis;
+	public final IntakeAxis mIntakeAxis;
 	private final Climber mClimber;
-	public final SpeedByTagSupplier mSpeedByTagSupplier; 
 	private final StorageTransporter mStorageTransporter;
 	private final NeckTransporter mNeckTransport;
+	private final SpeedByTagSupplier mSpeedByTagSupplier;
 
 	/* Path Planner */
 	private SendableChooser<Command> mAutoChooser;
@@ -193,7 +191,11 @@ public class RobotContainer {
 		mMechController.leftBumper().whileTrue(
 				SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
 
-		mMechController.leftBumper().whileTrue(SpinShooter.designatedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
+		// Mechanism bindings:
+		// Left bumper: run the designated (tag-based) velocity-to-hub command while
+		// held
 
+		mMechController.leftBumper().whileTrue(
+				SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
 	}
 }

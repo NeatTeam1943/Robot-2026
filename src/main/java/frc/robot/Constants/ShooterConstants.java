@@ -23,7 +23,6 @@ public class ShooterConstants {
     }
 
     public static final class RpsClass {
-        
         public static final double gravity = 9.81; // m/s^2
         public static final double heightDiff = 1.41; // Target height - Shooter height in meters
         public static final double shooterAngle = Math.toRadians(70); // Fixed shooter angle in radians
