@@ -3,7 +3,6 @@ package frc.robot.Utils.SpeedCalculators;
 import java.util.function.Supplier;
 import edu.wpi.first.math.geometry.Pose2d;
 import frc.robot.Utils.Math.Field.FieldMath;
-import frc.robot.Utils.ShooterUtils.ShooterUtils;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
 public class SpeedByTagSupplier implements SpeedSupplier {

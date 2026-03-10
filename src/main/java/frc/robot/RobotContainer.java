@@ -17,6 +17,7 @@ import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
+<<<<<<< HEAD
 import frc.robot.Commands.Transport.NeckEndToShooter;
 import frc.robot.Commands.Transport.TransportStorage;
 <<<<<<< HEAD
@@ -34,6 +35,9 @@ import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
 import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 >>>>>>> ffef555 (Fixed REBASE)
+=======
+import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByDashboardSupplier;
+>>>>>>> 13f66f9 (Starting function)
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
@@ -42,6 +46,7 @@ import frc.robot.Constants.ShooterConstants;
 import frc.robot.Subsystems.Shooter;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
+<<<<<<< HEAD
 <<<<<<< HEAD
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 import frc.robot.Utils.ShooterUtils.SpeedCalculators.SpeedByDashboardSupplier;
@@ -53,6 +58,10 @@ import frc.robot.Subsystems.intake.IntakeAxis;
 import frc.robot.Subsystems.NeckTransporter;
 import frc.robot.Subsystems.StorageTransporter;
 import frc.robot.Subsystems.Turret;
+=======
+import frc.robot.Subsystems.intake.IntakeAxis;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+>>>>>>> 13f66f9 (Starting function)
 
 @SuppressWarnings("unused")
 
