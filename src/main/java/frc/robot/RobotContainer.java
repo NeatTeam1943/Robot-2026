@@ -31,9 +31,10 @@ import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Utils.Math.Field.FieldMath;
-import frc.robot.Utils.Math.SpeedCalculators.SpeedByDashboardSupplier;
-import frc.robot.Utils.Math.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Utils.ShooterUtils.ShooterUtils;
+import frc.robot.Utils.ShooterUtils.ShooterUtils;
+import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
+import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
@@ -190,7 +191,6 @@ public class RobotContainer {
 
 		SmartDashboard.putData(DashboardConstants.kAutoChooserKey, mAutoChooser);
 		/* Game Autos */
-
 		mAutoChooser.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey,
 				new PathPlannerAuto(AutoConstants.AutoNameConstants.kMoveForwardName));
 	}
@@ -211,7 +211,9 @@ public class RobotContainer {
 		mMechController.a().whileTrue(
 				new TransportStorage(mStorageTransporter)
 						.alongWith(new NeckEndToEndShooter(mNeckTransport))
-						.alongWith(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, () -> 1))); // filler
+						.alongWith(SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter,
+								() -> mMechController.getLeftY())));
+		mMechController.y().onTrue(Rotate.zeroTurret(mTurret));
 
 		mMechController.x().whileTrue(
 				new TransportStorage(mStorageTransporter)
@@ -246,7 +248,7 @@ public class RobotContainer {
 
 		mMechController.rightBumper().whileTrue(
 				Commands.either(SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter, () -> 5),
-						SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, mMechController::getRightY),
+						SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter, mMechController::getRightY),
 						() -> {
 							System.out.println("Using Velocity Voltage Control");
 							return mMechController.getRightY() < ShooterConstants.Tolerance.kFeedForward;
