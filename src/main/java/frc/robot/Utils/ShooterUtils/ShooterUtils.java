@@ -5,9 +5,6 @@
 package frc.robot.Utils.ShooterUtils;
 
 import frc.robot.Constants.ShooterConstants;
-import frc.robot.Constants.Field.Field;
-import frc.robot.Subsystems.Swerve.Swerve;
-import frc.robot.Utils.FieldMath;
 
 public class ShooterUtils {
 
