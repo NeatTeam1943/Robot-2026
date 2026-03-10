@@ -28,7 +28,7 @@ public class SpinShooter {
         return Commands.runEnd(
                 () -> {
                     double distance = FieldMath.distanceToHub(speedByTagSupplier.getRobotPose());
-                    double rps = ShooterUtils.calculateTargetRPS(distance);
+                    double rps = ShooterUtils.calculateTargetRPM(distance);
                     SmartDashboard.putNumber("Distance from Hub:", distance);
                     SmartDashboard.putNumber("Wanted RPS:", rps);
                     shooter.shoot(new VelocityVoltage(0).withVelocity(rps));
@@ -39,12 +39,12 @@ public class SpinShooter {
 
     public static Command designatedVelocityToHubCommand(Shooter shooter, double distance) {
         return Commands.startEnd(
-                () -> shooter.shoot(new VelocityVoltage(0).withVelocity(ShooterUtils.calculateTargetRPS(distance))),
+                () -> shooter.shoot(new VelocityVoltage(0).withVelocity(ShooterUtils.calculateTargetRPM(distance))),
                 () -> shooter.shoot(new VelocityVoltage(0)),
                 shooter);
     }
 
     public static double desiredRpsToHub(SpeedByTagSupplier speedByTagSupplier) {
-        return ShooterUtils.calculateTargetRPS(FieldMath.distanceToHub(speedByTagSupplier.getRobotPose()));
+        return ShooterUtils.calculateTargetRPM(FieldMath.distanceToHub(speedByTagSupplier.getRobotPose()));
     }
 }
