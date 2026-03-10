@@ -86,4 +86,9 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
     mAxisMotor.close();
     mIntakeFoldedMagnetSwitch.close();
   }
+
+public void foldIntake(double d) {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'foldIntake'");
+}
 }
