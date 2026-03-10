@@ -35,8 +35,8 @@ public class ShooterUtils {
         // Check if denominator is valid (must be positive for square root)
         if (denominator <= 0) {
             System.err.println("Error: Cannot reach target at distance " + distance + "m with current angle and height difference.");
-            System.err.println("  Current: Angle=" + Math.toDegrees(ShooterConstants.RpsClass.shooterAngle) + "°, Height Diff=" + ShooterConstants.RpsClass.heightDiff + "m");
-            System.err.println("  Minimum distance needed: " + getMinimumDistance());
+            System.err.println("Current: Angle = " + Math.toDegrees(ShooterConstants.RpsClass.shooterAngle) + "°, Height Diff=" + ShooterConstants.RpsClass.heightDiff + "m");
+            System.err.println("Minimum distance needed: " + getMinimumDistance());
             return -1;
         }
 

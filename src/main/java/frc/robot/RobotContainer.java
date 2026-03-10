@@ -24,6 +24,7 @@ import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Utils.Math.Field.FieldMath;
 import frc.robot.Utils.Math.SpeedCalculators.SpeedByDashboardSupplier;
 import frc.robot.Utils.Math.SpeedCalculators.SpeedByTagSupplier;
+import frc.robot.Utils.ShooterUtils.ShooterUtils;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
@@ -236,15 +237,8 @@ public class RobotContainer {
 
 		// Mechanism bindings:
 		// Left bumper: run the designated (tag-based) velocity-to-hub command while held
+		
 		mMechController.leftBumper().whileTrue(
-			SpinShooter.designatedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose)));
-
-		// Right bumper: while held, run velocity/voltage supplier using left stick Y as the control input
-		mMechController.rightBumper().whileTrue(
-			SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter, () -> mMechController.getLeftY()));
-
-		// Right trigger: while held, run a direct shoot using the right stick Y as the duty input
-		mMechController.rightTrigger().whileTrue(Commands.run(() -> mShooter.shoot(mMechController.getRightY()), mShooter));
-
+			SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
 	}
 }
