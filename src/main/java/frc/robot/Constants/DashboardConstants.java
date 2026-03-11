@@ -1,6 +1,5 @@
 package frc.robot.Constants;
 
-
 public class DashboardConstants {
 
     public static final String kAutoKey = "Auto";
@@ -28,7 +27,14 @@ public class DashboardConstants {
 
     public static final class IntakeConstants {
 
-        public static final String kSetIntakeExtensionAngle = "SetIntakeExtensionAngle";
+        public static final String kSetIntakeExtendedAngle = "SetIntakeExtensionAngle";
     }
 
+    public static final class VisionConstants {
+        public static final String kVisionKey = "Vision/";
+        public static final String kPoseKey = "/Pose";
+        public static final String kAmbiguityKey = "/Ambiguity";
+        public static final String kTagCountKey = "/TagCount";
+
+    }
 }

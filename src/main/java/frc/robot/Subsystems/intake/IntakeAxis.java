@@ -34,8 +34,12 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
     mIntakeFoldedMagnetSwitch = new DigitalInput(RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort);
   }
 
-  public void foldIntake(double speed) {
+  public void moveIntake(double speed) {
     mAxisMotor.set(speed);
+  }
+
+  public void stopIntake() {
+    mAxisMotor.set(0);
   }
 
   public void setTargetPosition(double position) {
@@ -73,14 +77,6 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
       wasFolded = true;
     } else if (!isFolded()) {
       wasFolded = false;
-    }
-
-    double motorOutput = mAxisMotor.get();
-    if (isFolded() && motorOutput < 0) {
-      stopAxis();
-    }
-    if (isExtended() && motorOutput > 0) {
-      stopAxis();
     }
   }
 

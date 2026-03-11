@@ -11,22 +11,22 @@ import frc.robot.RobotMap;
 
 public class Climber extends SubsystemBase {
   private TalonFX mMotor;
-  
-  /** Creates a new Climb. */
-  public Climber () {
-    mMotor = new TalonFX(RobotMap.ClimbMap.kMotorPort);
-  } 
 
-  public void climb(double speed){
+  /** Creates a new Climb. */
+  public Climber() {
+    mMotor = new TalonFX(RobotMap.ClimbMap.kMotorPort);
+  }
+
+  public void climb(double speed) {
     mMotor.set(speed);
   }
 
-  public double getClimberPosition(){
+  public double getClimberPosition() {
     return mMotor.getRotorPosition().getValueAsDouble();
   }
 
   @Override
   public void periodic() {
-    System.out.println(getClimberPosition());
+    System.out.println(getClimberPosition()); // TODO: remove after testing
   }
 }

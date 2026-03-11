@@ -6,6 +6,7 @@ import java.util.List;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.VisionConstants;
 
 public class VisionManager {
@@ -52,31 +53,30 @@ public class VisionManager {
         }
 
         double distanceToTag = estimate.pose.getTranslation().getNorm();
-        if (distanceToTag > VisionConstants.kMaxTagDistance) {
-            return false;
-        }
-
-        return true;
+        return (distanceToTag < VisionConstants.kMaxTagDistance);
     }
 
     private void logVisionData(LimelightHelpers.PoseEstimate estimate, String camName) {
         if (VisionConstants.kEnableVisionLogging) {
-            SmartDashboard.putString("Vision/" + camName + "/Pose", estimate.pose.toString());
-            SmartDashboard.putNumber("Vision/" + camName + "/TagCount", estimate.tagCount);
+            SmartDashboard.putString(DashboardConstants.VisionConstants.kVisionKey + camName
+                    + DashboardConstants.VisionConstants.kPoseKey, estimate.pose.toString());
+            SmartDashboard.putNumber(DashboardConstants.VisionConstants.kVisionKey + camName
+                    + DashboardConstants.VisionConstants.kTagCountKey, estimate.tagCount);
             if (estimate.rawFiducials.length > 0) {
-                SmartDashboard.putNumber("Vision/" + camName + "/Ambiguity", estimate.rawFiducials[0].ambiguity);
+                SmartDashboard.putNumber(DashboardConstants.VisionConstants.kVisionKey + camName
+                        + DashboardConstants.VisionConstants.kAmbiguityKey, estimate.rawFiducials[0].ambiguity);
             }
         }
     }
 
     public static class VisionMeasurement {
         public final Pose2d pose;
-        public final double timestampSeconds;
+        public final double timeStampSeconds;
         public final String cameraName;
 
         public VisionMeasurement(Pose2d pose, double timestampSeconds, String cameraName) {
             this.pose = pose;
-            this.timestampSeconds = timestampSeconds;
+            this.timeStampSeconds = timestampSeconds;
             this.cameraName = cameraName;
         }
     }

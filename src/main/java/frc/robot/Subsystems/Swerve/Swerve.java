@@ -141,10 +141,6 @@ public class Swerve extends SubsystemBase {
                 swervePoseEstimator.resetPosition(getGyroYaw(), getModulePositions(), pose);
         }
 
-        public SwerveDrivePoseEstimator getSwerveDrivePoseEstimator() {
-                return swervePoseEstimator;
-        }
-
         public Rotation2d getHeading() {
                 return getPose().getRotation();
         }
