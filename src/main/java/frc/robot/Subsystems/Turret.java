@@ -74,7 +74,6 @@ public class Turret extends SubsystemBase implements Closeable {
 
          
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValue, getPositionInDegrees());
-        // System.out.println(RobotMap.TurretMap.feedbackConfigs);
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValue, mMotor.get());
     }
 
