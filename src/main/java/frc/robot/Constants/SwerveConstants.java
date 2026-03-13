@@ -22,26 +22,26 @@ public class SwerveConstants {
         public static final double kVoltsOfMagnitude = 4;
         public static final double kSecondOfMagnitude = 10;
     }
+
     public static final int kXControllerTranslationMultiplier = -1;
     public static final int kYControllerTranslationMultiplier = -1;
     public static final DCMotor kDriveGearbox = DCMotor.getFalcon500(1);
 
-    public static final COTSTalonFXSwerveConstants kChosenModule = 
-            COTSTalonFXSwerveConstants.SDS.MK4n
-                    .Falcon500(COTSTalonFXSwerveConstants.SDS.MK4n.driveRatios.L2);
+    public static final COTSTalonFXSwerveConstants kChosenModule = COTSTalonFXSwerveConstants.SDS.MK4n
+            .Falcon500(COTSTalonFXSwerveConstants.SDS.MK4n.driveRatios.L2);
 
     public static final int kPigeonMountingAngle = 90;
 
     /* Drivetrain Constants */
-    public static final double kTrackWidth = Units.inchesToMeters(21.73); 
-    public static final double kWheelBase = Units.inchesToMeters(21.73); 
+    public static final double kTrackWidth = Units.inchesToMeters(21.73);
+    public static final double kWheelBase = Units.inchesToMeters(21.73);
     public static final double kWheelCircumference = kChosenModule.wheelCircumference;
 
     /*
-        * Swerve Kinematics
-        * No need to ever change this unless you are not doing a traditional
-        * rectangular/square 4 module swerve
-        */
+     * Swerve Kinematics
+     * No need to ever change this unless you are not doing a traditional
+     * rectangular/square 4 module swerve
+     */
     public static final SwerveDriveKinematics kSwerveKinematics = new SwerveDriveKinematics(
             new Translation2d(kWheelBase / 2.0, kTrackWidth / 2.0),
             new Translation2d(kWheelBase / 2.0, -kTrackWidth / 2.0),
@@ -70,8 +70,9 @@ public class SwerveConstants {
     public static final double kRobotMassKg = 45;
     public static final double kRobotLength = 0.69;
     public static final double kRobotWidth = 0.69;
-    public static final double kMOIEstimationConstant = 1/12;
-    public static final double kRobotMOI = kMOIEstimationConstant * kRobotMassKg * (Math.pow(kRobotLength,2) + Math.pow(kRobotWidth,2));
+    public static final double kMOIEstimationConstant = 1 / 12;
+    public static final double kRobotMOI = kMOIEstimationConstant * kRobotMassKg
+            * (Math.pow(kRobotLength, 2) + Math.pow(kRobotWidth, 2));
     public static final double kWheelCOF = 1.2;
     public static final double kDriveMotorReduction = 5.96;
     public static final int kDriveMotorCurrentLimit = 24;
@@ -82,6 +83,7 @@ public class SwerveConstants {
         public static final double kI = 0.0;
         public static final double kD = 0.0;
     }
+
     public static final class PathPlannerRotationPIDConstants {
         public static final double kP = 0.01;
         public static final double kI = 0.0;
@@ -114,10 +116,10 @@ public class SwerveConstants {
     public static final boolean kDriveEnableCurrentLimit = true;
 
     /*
-        * These values are used by the drive falcon to ramp in open loop and closed
-        * loop driving.
-        * We found a small open loop ramp (0.25) helps with tread wear, tipping, etc
-        */
+     * These values are used by the drive falcon to ramp in open loop and closed
+     * loop driving.
+     * We found a small open loop ramp (0.25) helps with tread wear, tipping, etc
+     */
     public static final double kOpenLoopRamp = 0.25;
     public static final double kClosedLoopRamp = 0.0;
 
@@ -139,7 +141,7 @@ public class SwerveConstants {
 
     // Angle Motor Stator Current Limiting
     public static final boolean kAngleEnableStatorCurrentLimit = true; // Enable[]\ or disable stator current
-                                                                        // limiting
+                                                                       // limiting
     public static final double kAngleStatorCurrentLimit = 40.0; // Stator current limit in Amperes
     public static final double kAngleStatorCurrentThreshold = 45.0; // Threshold current in Amperes to trigger
                                                                     // limiting
@@ -163,7 +165,6 @@ public class SwerveConstants {
     public static final NeutralModeValue kAngleNeutralMode = NeutralModeValue.Brake;
     public static final NeutralModeValue kDriveNeutralMode = NeutralModeValue.Coast;
 
-        
     public static final class AutoConstants {
         public static final double kMaxSpeedMetersPerSecond = 3;
         public static final double kMaxAccelerationMetersPerSecondSquared = 3;
@@ -177,6 +178,15 @@ public class SwerveConstants {
         /* Constraint for the motion profilied robot angle controller */
         public static final TrapezoidProfile.Constraints kThetaControllerConstraints = new TrapezoidProfile.Constraints(
                 kMaxAngularSpeedRadiansPerSecond, kMaxAngularSpeedRadiansPerSecondSquared);
+    }
+
+    public static final class PoseConstants {
+        public static final double kYawRate = 0.0;
+        public static final double kPitch = 0.0;
+        public static final double kPitchRate = 0.0;
+        public static final double kRoll = 0.0;
+        public static final double kRollRate = 0.0;
+
     }
 
 }

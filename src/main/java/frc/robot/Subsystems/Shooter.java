@@ -36,7 +36,7 @@ public class Shooter extends SubsystemBase implements Closeable {
   }
 
   public void shoot(double speed) {
-    mShooterMaster.set(-speed);
+    mShooterMaster.set(speed);
   }
 
   public void shoot(VelocityVoltage velocityVoltage) {
@@ -57,8 +57,8 @@ public class Shooter extends SubsystemBase implements Closeable {
 
   @Override
   public void periodic() {
-    SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShooterRps, getCurrentRps());
-    SmartDashboard.putNumber("Shooter's RPM", (getCurrentRpm()));
+    SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShooterRpsKey, getCurrentRps());
+    SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShootersRpmKey, getCurrentRpm());
 
   }
 

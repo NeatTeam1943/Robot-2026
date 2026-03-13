@@ -2,7 +2,7 @@ package frc.robot.Constants;
 
 public class DashboardConstants {
 
-    public static final String kAutoKey = "Auto";
+    public static final String kAutoChooserKey = "Auto";
 
     public static final class SwerveKeyConstants {
         public static final String kCurrentPoseKey = "CurrentPose";
@@ -15,19 +15,17 @@ public class DashboardConstants {
     }
 
     public static final class ShooterConstants {
-        public static final String kSetShooterRps = "SetRps";
-        public static final String kShooterRps = "Shooter's RPS";
+        public static final String kSetShooterRpsKey = "SetRps";
+        public static final String kShooterRpsKey = "Shooter's RPS";
+        public static final String kShootersRpmKey = "Shooter's RPM";
+        public static final String kDistanceFromHubKey = "Distance from Hub";
+        public static final String kWantedRpsKey = "Wanted RPS";
     }
 
     public static final class TurretConstants {
-        public static final String kMotorSpeedValue = "CurrentMotorSpeed";
-        public static final String kEncoderValue = "EncoderValue";
-        public static final String kSetTurretAngle = "SetTurretAngle";
-    }
-
-    public static final class IntakeConstants {
-
-        public static final String kSetIntakeExtendedAngle = "SetIntakeExtensionAngle";
+        public static final String kMotorSpeedValueKey = "CurrentMotorSpeed";
+        public static final String kEncoderValueKey = "EncoderValue";
+        public static final String kSetTurretAngleKey = "SetTurretAngle";
     }
 
     public static final class VisionConstants {

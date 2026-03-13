@@ -38,10 +38,6 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
     mAxisMotor.set(speed);
   }
 
-  public void stopIntake() {
-    mAxisMotor.set(0);
-  }
-
   public void setTargetPosition(double position) {
     mAxisMotor.setControl(new MotionMagicExpoDutyCycle(position));
   }

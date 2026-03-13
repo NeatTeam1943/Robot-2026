@@ -21,6 +21,11 @@ public class ShooterConstants {
 
     }
 
+    public static class VelocityConfigs {
+        public static final double kStartingVelocity = 0;
+
+    }
+
     public static final class RpsClass {
         public static final double gravity = 9.81; // m/s^2
         public static final double heightDiff = 1.41; // Target height - Shooter height in meters

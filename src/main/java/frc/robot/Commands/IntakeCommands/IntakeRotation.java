@@ -20,7 +20,7 @@ public class IntakeRotation {
     }
 
     public static Command rotateIntake(IntakeAxis intake, SpeedSupplier speedSupplier) {
-        return Commands.startEnd(() -> intake.moveIntake(speedSupplier.getAsDouble()), () -> intake.stopIntake(),
+        return Commands.startEnd(() -> intake.moveIntake(speedSupplier.getAsDouble()), () -> intake.stopAxis(),
                 intake);
     }
 }

@@ -1,12 +1,14 @@
 package frc.robot;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
+import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -23,6 +25,7 @@ import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
+import frc.robot.Constants.ControllerConstans;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.NeckTransportConstants;
@@ -79,15 +82,37 @@ public class RobotContainer {
 
 		mShooter.setDefaultCommand(Commands.either(
 				SpinShooter.dutyCycleOutspeedSupplierRotation(mShooter,
-						() -> mMechController.getLeftY() > 0.05 ? mMechController.getLeftY() : 0),
+						() -> mMechController.getLeftY() > ControllerConstans.kMinSubsystemSpeed
+								? mMechController.getLeftY()
+								: ControllerConstans.kDeadbandReset),
 				SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
-						new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps)),
+						new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
 				() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
 
 	}
 
 	public Command getAutonomousCommand() {
 		return mAutoChooser.getSelected();
+	}
+
+	/**
+	 * Creates a command that resets all subsystems in parallel.
+	 */
+	public Command resetAll() {
+		return Commands.parallel(
+				Commands.runOnce(() -> {
+					mSwerve.stopSwerve();
+					mSwerve.zeroHeading();
+					mSwerve.resetModulesToAbsolute();
+					mSwerve.setPose(new Pose2d());
+				}, mSwerve),
+				Commands.runOnce(() -> mShooter.shoot(0), mShooter),
+				Commands.runOnce(() -> mIntake.intake(0), mIntake),
+				Commands.runOnce(() -> mIntakeAxis.stopAxis(), mIntakeAxis),
+				Commands.runOnce(() -> mTurret.rotateTurret(0), mTurret),
+				Commands.runOnce(() -> mClimber.climb(0), mClimber),
+				Commands.runOnce(() -> mStorageTransporter.transportStorage(0), mStorageTransporter),
+				Commands.runOnce(() -> mNeckTransport.transport(0), mNeckTransport));
 	}
 
 	public RobotContainer() {
@@ -121,7 +146,7 @@ public class RobotContainer {
 	private void configureAutoChooser() {
 		mAutoChooser = AutoBuilderWrapper.getAutoChooser();
 
-		SmartDashboard.putData(DashboardConstants.kAutoKey, mAutoChooser);
+		SmartDashboard.putData(DashboardConstants.kAutoChooserKey, mAutoChooser);
 		/* Game Autos */
 
 		mAutoChooser.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey,
@@ -139,13 +164,12 @@ public class RobotContainer {
 
 		/* Mechanic Controller Buttons */
 
-		mMechController.leftBumper().whileTrue(
-				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
-
 		mMechController.a().onTrue(
 				new NeckEndToShooter(mNeckTransport, NeckTransportConstants.kNumberOfBallsToShoot)
 						.alongWith(new TransportStorage(mStorageTransporter)));
-		mMechController.x().whileTrue(new IntakeCommand(mIntake, () -> 0.4));
+
+		mMechController.x().whileTrue(
+				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
 
 		mMechController.b().whileTrue(new TransportToNeckEnd(mNeckTransport));
 
@@ -163,5 +187,7 @@ public class RobotContainer {
 
 		mMechController.y().whileTrue(
 				SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
+		mMechController.leftBumper().whileTrue(
+				new StartEndCommand(() -> mShooter.shoot(1), () -> mShooter.shoot(0), mShooter));
 	}
 }
