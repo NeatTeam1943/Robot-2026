@@ -21,8 +21,8 @@ public class DashboardConstants {
     }
 
     public static final class TurretConstants {
-        public static final String kMotorSpeedValue = "CurrentMotorSpeedKey";
-        public static final String kEncoderValue = "EncoderValueKey";
+        public static final String kMotorSpeedValueKey = "CurrentMotorSpeedKey";
+        public static final String kEncoderValueKey = "EncoderValueKey";
           
     }
 
