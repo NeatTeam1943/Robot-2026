@@ -36,7 +36,7 @@ public class ShooterConstants {
         public static final double secPerMin = 60.0; // Seconds per minute for RPS to RPM conversion
         public static final double practicalRpsFactor = 3; // Multiply by 3 to convert from theoretical to practical RPS
                                                            // based on testing
-        public static final double kMaxRps = 0; // Set this to the maximum RPS your shooter can achieve for validation
+        public static final double kMaxRps = 100; // Set this to the maximum RPS your shooter can achieve for validation
                                                 // TODO: needs calibration
 
     }

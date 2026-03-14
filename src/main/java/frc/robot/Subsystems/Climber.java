@@ -6,8 +6,10 @@ package frc.robot.Subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
+import frc.robot.Constants.DashboardConstants;
 
 public class Climber extends SubsystemBase {
   private TalonFX mMotor;
@@ -25,8 +27,12 @@ public class Climber extends SubsystemBase {
     return mMotor.getRotorPosition().getValueAsDouble();
   }
 
+  public void resetClimberPosition() {
+    mMotor.setPosition(0);
+  }
+
   @Override
   public void periodic() {
-    System.out.println(getClimberPosition()); // TODO: remove after testing
+    SmartDashboard.putNumber(DashboardConstants.ClimberConstans.kClimberPositionKey ,getClimberPosition());
   }
 }

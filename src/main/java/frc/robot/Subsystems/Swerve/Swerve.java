@@ -1,7 +1,7 @@
 package frc.robot.Subsystems.Swerve;
 
 import frc.robot.RobotMap;
-import frc.robot.Utils.SwerveUtils;
+// import frc.robot.Utils.SwerveUtils;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SwerveConstants;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -213,7 +213,7 @@ public class Swerve extends SubsystemBase {
 
         @Override
         public void periodic() {
-                SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, gyro);
+                // SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, gyro);
                 swervePoseEstimator.update(getGyroYaw(), getModulePositions());
                 displayDashboard();
         }

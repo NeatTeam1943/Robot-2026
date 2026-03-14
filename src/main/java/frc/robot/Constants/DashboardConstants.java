@@ -14,6 +14,10 @@ public class DashboardConstants {
         public static final String kVelocityKey = " Velocity";
     }
 
+    public static final class ClimberConstans {
+        public static final String kClimberPositionKey = "Climber Position";
+    }
+
     public static final class ShooterConstants {
         public static final String kSetShooterRpsKey = "SetRps";
         public static final String kShooterRpsKey = "Shooter's RPS";
