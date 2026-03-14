@@ -21,13 +21,14 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.RobotMap.ControllerMap;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
-import frc.robot.Commands.ShooterCommands.SpinShooter;
+import frc.robot.Commands.ShooterCommands.SpinShooter; 
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.FieldConstans;
 import frc.robot.Constants.ShooterConstants;
+import frc.robot.Constants.TurretConstants;
 import frc.robot.Subsystems.Shooter;
 import frc.robot.Subsystems.Turret;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
@@ -127,11 +128,10 @@ public class RobotContainer {
 
 		mMechController.x().whileTrue(new RunCommand(() -> mTurret.setEncoderValue(0), mTurret));
 
-		mMechController.a().whileTrue(Rotate.rotate(mTurret, FieldConstans.kHubMiddle, () -> (LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName) == null ? new Translation2d(0,0) : LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName).pose.getTranslation()), () -> 0));
+		mMechController.a().whileTrue(Rotate.rotate(mTurret, FieldConstans.kHubMiddle, () -> (LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName) == null ? new Translation2d() : LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName).pose.getTranslation()), () -> 0));
 
-		mMechController.povDown().whileTrue(Commands.run(() -> mTurret.setTargetAngle(45), mTurret));
 
-		mMechController.b().onTrue(Rotate.rotate(() -> Math.abs(mMechController.getLeftX()) > 0.05 ? mMechController.getLeftX() : 0, mTurret));
+		mMechController.b().onTrue(Rotate.rotate(() -> Math.abs(mMechController.getLeftX()) > TurretConstants.SlotConfigsConstants.Slot0configsConstants.kS ? mMechController.getLeftX() : 0, mTurret));
 
 	}
 }
