@@ -1,7 +1,6 @@
 package frc.robot.Utils.ShooterUtils;
 
 import frc.robot.Constants.ShooterConstants;
-import frc.robot.Subsystems.Shooter;
 
 public class ShooterUtils {
 

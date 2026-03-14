@@ -173,9 +173,11 @@ public class RobotContainer {
 
 		mMechController.b().whileTrue(new TransportToNeckEnd(mNeckTransport));
 
-		mMechController.povUp().whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () -> mClimber.climb(0), mClimber));
-		mMechController.povDown().whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () -> mClimber.climb(0), mClimber));
-		
+		mMechController.povUp()
+				.whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () -> mClimber.climb(0), mClimber));
+		mMechController.povDown()
+				.whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () -> mClimber.climb(0), mClimber));
+
 		mMechController.povLeft().whileTrue(IntakeRotation.foldIntakeAxis(mIntakeAxis));
 
 		mMechController.povRight()
@@ -187,4 +189,5 @@ public class RobotContainer {
 
 		mMechController.y().whileTrue(
 				SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
+	}
 }
