@@ -59,6 +59,7 @@ public class RobotContainer {
 	/* Subsystems */
 	private final Swerve mSwerve;
 	// public final SysidSwerve mSwerve; //use this for sysid testing
+	private final Turret mTurret;
 	private final Shooter mShooter;
 	private final Turret mTurret;
 	private final Intake mIntake;
@@ -123,6 +124,7 @@ public class RobotContainer {
 
 		/* Subsystems */
 		mSwerve = new Swerve();
+		mTurret = new Turret();
 		// mSwerve = new SysidSwerve(); // Use this for sysid testing
 		// comment the first one when testing Sysid Since it won't work otherwise it
 		// will declare 2 motors on same port
@@ -189,5 +191,12 @@ public class RobotContainer {
 
 		mMechController.y().whileTrue(
 				SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
+		mMechController.x().whileTrue(new RunCommand(() -> mTurret.setEncoderValue(0), mTurret));
+
+		mMechController.a().whileTrue(Rotate.rotate(mTurret, FieldConstans.kHubMiddle, () -> (LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName) == null ? new Translation2d() : LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName).pose.getTranslation()), () -> 0));
+
+
+		mMechController.b().onTrue(Rotate.rotate(() -> Math.abs(mMechController.getLeftX()) > TurretConstants.SlotConfigsConstants.Slot0configsConstants.kS ? mMechController.getLeftX() : 0, mTurret));
+
 	}
 }

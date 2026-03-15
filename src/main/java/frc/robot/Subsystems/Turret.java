@@ -2,7 +2,7 @@ package frc.robot.Subsystems;
 
 import java.io.Closeable;
 
-import com.ctre.phoenix6.controls.MotionMagicExpoTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.math.MathUtil;
@@ -26,7 +26,6 @@ public class Turret extends SubsystemBase implements Closeable {
         mMotor.getConfigurator().apply(TurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
 
         mMotor.getConfigurator().apply(RobotMap.TurretMap.feedbackConfigs);
-
         mLastAtBase = isAtBase();
     }
 
@@ -35,8 +34,8 @@ public class Turret extends SubsystemBase implements Closeable {
     }
 
     public void setTargetAngle(double targetAngle) {
-        targetAngle = convertToValidAngle(targetAngle);
-        mMotor.setControl(new MotionMagicExpoTorqueCurrentFOC(0).withPosition(targetAngle));
+        targetAngle = convertToValidAngle(targetAngle) * TurretConstants.kMagicNumber;
+        mMotor.setControl(new MotionMagicExpoDutyCycle(0).withPosition(targetAngle));
     }
 
     public double getPositionInDegrees() {
@@ -52,7 +51,7 @@ public class Turret extends SubsystemBase implements Closeable {
                 RobotMap.TurretMap.kMaxTurretRotationDegrees);
     }
 
-    void setEncoderValue(double angle) {
+    public void setEncoderValue(double angle) {
         mMotor.setPosition(angle);
     }
 
@@ -68,6 +67,7 @@ public class Turret extends SubsystemBase implements Closeable {
         }
         mLastAtBase = isAtBase();
 
+         
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValueKey, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValueKey, mMotor.get());
     }
