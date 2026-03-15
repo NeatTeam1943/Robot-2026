@@ -22,7 +22,9 @@ public class VisionManager {
     public void setRobotOrientation(Rotation2d gyroYaw) {
         double yaw = gyroYaw.getDegrees();
         for (String camName : cameraNames) {
-            LimelightHelpers.SetRobotOrientation(camName, yaw, 0.0, 0.0, 0.0, 0.0, 0.0);
+            LimelightHelpers.SetRobotOrientation(camName, yaw,
+                    VisionConstants.kYawRate, VisionConstants.kPitch, VisionConstants.kPitchRate, VisionConstants.kRoll,
+                    VisionConstants.kRollRate);
         }
     }
 
