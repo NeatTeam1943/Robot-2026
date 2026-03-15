@@ -27,7 +27,7 @@ import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
-import frc.robot.Constants.ControllerConstans;
+import frc.robot.Constants.ControllerConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.FieldConstans;
 import frc.robot.Constants.IntakeConstants;
@@ -86,10 +86,10 @@ public class RobotContainer {
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
 		mShooter.setDefaultCommand(Commands.either(
-				SpinShooter.dutyCycleOutspeedSupplierRotation(mShooter,
-						() -> mMechController.getLeftY() > ControllerConstans.kMinSubsystemSpeed
+				SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
+						() -> mMechController.getLeftY() > ControllerConstants.kMinSubsystemSpeed
 								? mMechController.getLeftY()
-								: ControllerConstans.kDeadbandReset),
+								: ControllerConstants.kDeadbandReset),
 				SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
 						new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
 				() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));

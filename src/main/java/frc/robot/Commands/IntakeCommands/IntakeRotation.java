@@ -6,14 +6,6 @@ import frc.robot.Subsystems.intake.IntakeAxis;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
 public class IntakeRotation {
-
-    public static Command foldIntakeAxis(IntakeAxis intake, SpeedSupplier speedSupplier) {
-        return Commands
-                .run(() -> intake.moveIntake(speedSupplier.getAsDouble()),
-                        intake)
-                .until(intake::isFolded);
-    }
-
     public static Command rotateIntakeToPosition(IntakeAxis intake, double position) {
         return Commands.startEnd(() -> intake.setTargetPosition(position), () -> intake.stopAxis(), intake);
     }

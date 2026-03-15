@@ -15,7 +15,7 @@ import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 
 public class SpinShooter {
 
-    public static Command dutyCycleOutspeedSupplierRotation(Shooter shooter, SpeedSupplier speedSupplier) {
+    public static Command dutyCycleOutSpeedSupplierRotation(Shooter shooter, SpeedSupplier speedSupplier) {
         return Commands.runEnd(() -> {
             shooter.shoot(speedSupplier.getAsDouble());
         }, () -> shooter.shoot(new VelocityVoltage(ShooterConstants.VelocityConfigs.kStartingVelocity)),
