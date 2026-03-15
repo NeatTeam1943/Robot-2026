@@ -2,6 +2,7 @@ package frc.robot;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -23,13 +24,16 @@ import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToShooter;
 import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
+import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.ControllerConstans;
 import frc.robot.Constants.DashboardConstants;
+import frc.robot.Constants.FieldConstans;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.NeckTransportConstants;
 import frc.robot.Constants.ShooterConstants;
+import frc.robot.Constants.TurretConstants;
 import frc.robot.Constants.IntakeConstants.IntakeAxisConstants;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.NeckTransporter;
@@ -44,6 +48,7 @@ import frc.robot.Subsystems.Turret;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.StorageTransporter;
 import frc.robot.Subsystems.NeckTransporter;
+import frc.robot.Utils.LimelightHelpers;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
 import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
@@ -61,7 +66,6 @@ public class RobotContainer {
 	// public final SysidSwerve mSwerve; //use this for sysid testing
 	private final Turret mTurret;
 	private final Shooter mShooter;
-	private final Turret mTurret;
 	private final Intake mIntake;
 	public final IntakeAxis mIntakeAxis;
 	private final Climber mClimber;
@@ -132,7 +136,6 @@ public class RobotContainer {
 		mShooter = new Shooter();
 		mIntake = new Intake();
 		mIntakeAxis = new IntakeAxis();
-		mTurret = new Turret();
 		mClimber = new Climber();
 		mStorageTransporter = new StorageTransporter();
 		mNeckTransport = new NeckTransporter();
@@ -193,10 +196,20 @@ public class RobotContainer {
 				SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
 		mMechController.x().whileTrue(new RunCommand(() -> mTurret.setEncoderValue(0), mTurret));
 
-		mMechController.a().whileTrue(Rotate.rotate(mTurret, FieldConstans.kHubMiddle, () -> (LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName) == null ? new Translation2d() : LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName).pose.getTranslation()), () -> 0));
+		mMechController.a()
+				.whileTrue(Rotate.rotate(mTurret, FieldConstans.kHubMiddle,
+						() -> (LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName) == null
+								? new Translation2d()
+								: LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName).pose
+										.getTranslation()),
+						() -> 0));
 
-
-		mMechController.b().onTrue(Rotate.rotate(() -> Math.abs(mMechController.getLeftX()) > TurretConstants.SlotConfigsConstants.Slot0configsConstants.kS ? mMechController.getLeftX() : 0, mTurret));
+		mMechController.b()
+				.onTrue(Rotate.rotate(() -> Math
+						.abs(mMechController.getLeftX()) > TurretConstants.SlotConfigsConstants.Slot0configsConstants.kS
+								? mMechController.getLeftX()
+								: 0,
+						mTurret));
 
 	}
 }

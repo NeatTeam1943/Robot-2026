@@ -4,7 +4,9 @@
 
 package frc.robot.Constants;
 
+import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
+import com.ctre.phoenix6.signals.InvertedValue;
 
 /** Add your docs here. */
 public class ShooterConstants {
@@ -18,7 +20,8 @@ public class ShooterConstants {
         public static final double kI = 1; // no output for integrated error
         public static final double kD = 0.11; // A velocity of 1 rps results in 0.1 V output
         public static final Slot0Configs slot0Configs = new Slot0Configs().withKP(kP).withKI(kI).withKD(kD);
-
+        public static final MotorOutputConfigs motorOutputConfigs = new MotorOutputConfigs()
+                .withInverted(InvertedValue.Clockwise_Positive);
     }
 
     public static class VelocityConfigs {
@@ -37,7 +40,7 @@ public class ShooterConstants {
         public static final double practicalRpsFactor = 3; // Multiply by 3 to convert from theoretical to practical RPS
                                                            // based on testing
         public static final double kMaxRps = 100; // Set this to the maximum RPS your shooter can achieve for validation
-                                                // TODO: needs calibration
+                                                  // TODO: needs calibration
 
     }
 }

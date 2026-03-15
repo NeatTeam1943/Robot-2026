@@ -29,6 +29,7 @@ public class Shooter extends SubsystemBase implements Closeable {
     mShooterFollower = new TalonFX(ShooterMap.kFollowerMotorPort);
 
     mShooterMaster.getConfigurator().apply(ShooterConstants.SlotConfigs.slot0Configs);
+    mShooterMaster.getConfigurator().apply(ShooterConstants.SlotConfigs.motorOutputConfigs);
 
     mShooterFollower.setControl(new Follower(mShooterMaster.getDeviceID(), MotorAlignmentValue.Opposed));
 
