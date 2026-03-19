@@ -194,7 +194,7 @@ public class RobotContainer {
 				SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
 		mMechController.x().whileTrue(new RunCommand(() -> mTurret.setEncoderValue(0), mTurret));
 
-		mMechController.a()
+		mMechController.leftBumper()
 				.whileTrue(Rotate.rotate(mTurret, FieldConstans.kHubMiddle,
 						() -> (LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName) == null
 								? new Translation2d()
@@ -202,7 +202,7 @@ public class RobotContainer {
 										.getTranslation()),
 						() -> 0));
 
-		mMechController.b()
+		mMechController.rightBumper()
 				.onTrue(Rotate.rotate(() -> Math
 						.abs(mMechController.getLeftX()) > TurretConstants.SlotConfigsConstants.Slot0configsConstants.kS
 								? mMechController.getLeftX()
