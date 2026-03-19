@@ -125,7 +125,7 @@ public class RobotContainer {
 	}
 
 	public Command feedShooter() {
-		return Commands.parallel(new TransportStorage(mStorageTransporter), new TransportToNeckEnd(mNeckTransport),
+		return Commands.parallel(new TransportStorage(mStorageTransporter),
 				new NeckEndToShooter(mNeckTransport, 0).unless(() -> SmartDashboard
 						.getBoolean(DashboardConstants.TurretConstants.kIsAtTargetAngleKey, false) == false
 						|| SmartDashboard.getBoolean(DashboardConstants.ShooterConstants.kIsAtTargetAngleKey,
