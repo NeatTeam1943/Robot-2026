@@ -19,15 +19,17 @@ import frc.robot.Constants.ShooterConstants;
 import frc.robot.RobotMap.ShooterMap;
 
 public class Shooter extends SubsystemBase implements Closeable {
-  
+
   private TalonFX mShooterMaster;
   private TalonFX mShooterFollower;
   private DigitalInput mBallDetectorSwitch;
+
   public Shooter() {
     mShooterMaster = new TalonFX(ShooterMap.kMasterMotorPort);
     mShooterFollower = new TalonFX(ShooterMap.kFollowerMotorPort);
 
     mShooterMaster.getConfigurator().apply(ShooterConstants.SlotConfigs.slot0Configs);
+    mShooterMaster.getConfigurator().apply(ShooterConstants.SlotConfigs.motorOutputConfigs);
 
     mShooterFollower.setControl(new Follower(mShooterMaster.getDeviceID(), MotorAlignmentValue.Opposed));
 
@@ -50,13 +52,19 @@ public class Shooter extends SubsystemBase implements Closeable {
     return mShooterMaster.getVelocity().getValueAsDouble();
   }
 
-  @Override
-  public void periodic() {
-    SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShooterRps, getCurrentRps());
+  public double getCurrentRpm() {
+    return mShooterMaster.getVelocity().getValueAsDouble() * ShooterConstants.RpsClass.secPerMin;
   }
 
   @Override
-  public void  close(){
+  public void periodic() {
+    SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShooterRpsKey, getCurrentRps());
+    SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShootersRpmKey, getCurrentRpm());
+
+  }
+
+  @Override
+  public void close() {
     mShooterMaster.close();
     mShooterFollower.close();
     mBallDetectorSwitch.close();

@@ -1,6 +1,7 @@
 package frc.robot.Constants;
 
 import edu.wpi.first.math.geometry.Translation2d;
+import frc.robot.Utils.Math.Field.FieldUtils;
 
 public class FieldConstans {
 
@@ -26,6 +27,9 @@ public class FieldConstans {
 
 	public static final Translation2d kDepotBumpMiddle = new Translation2d(4.62, 5.56);
 	public static final Translation2d kOutpostBumpMiddle = new Translation2d(4.62, 2.51);
+
+	public static final double kMaxHubYValue = FieldUtils.getHubMiddle().getY() + kHubSide / 2;
+	public static final double kMinHubYValue = FieldUtils.getHubMiddle().getY() - kHubSide / 2;
 
 	public static final double kAllianceStartLineXValue = 4.025;
 }

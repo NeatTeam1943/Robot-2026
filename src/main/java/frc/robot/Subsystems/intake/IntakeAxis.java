@@ -6,13 +6,12 @@ package frc.robot.Subsystems.intake;
 
 import java.io.Closeable;
 
-import com.ctre.phoenix6.controls.MotionMagicExpoTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 import frc.robot.Constants.IntakeConstants;
-
 
 public class IntakeAxis extends SubsystemBase implements Closeable {
 
@@ -20,12 +19,14 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
 
   private DigitalInput mIntakeFoldedMagnetSwitch;
 
+  boolean wasFolded = false;
+
   public IntakeAxis() {
 
     mAxisMotor = new TalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort);
 
     mAxisMotor.getConfigurator()
-        .apply(IntakeConstants.IntakeAxisConstnats.AxisMotorSlotConfigs.SlotConfigs.slot0Configs);
+        .apply(IntakeConstants.IntakeAxisConstants.AxisMotorSlotConfigs.SlotConfigs.slot0Configs);
 
     mAxisMotor.getConfigurator()
         .apply(RobotMap.IntakeMap.intakeAxis.kIntakeAxisMotorFeedbackConfigs);
@@ -33,12 +34,20 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
     mIntakeFoldedMagnetSwitch = new DigitalInput(RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort);
   }
 
-  public void foldIntake(double speed) {
+  public void moveIntake(double speed) {
     mAxisMotor.set(speed);
   }
 
   public void setTargetPosition(double position) {
-    mAxisMotor.setControl(new MotionMagicExpoTorqueCurrentFOC(position));
+    mAxisMotor.setControl(new MotionMagicExpoDutyCycle(position));
+  }
+
+  public void stopAxis() {
+    mAxisMotor.set(0);
+  }
+
+  public boolean isExtended() {
+    return getIntakeAxisPosition() >= IntakeConstants.IntakeAxisConstants.kExtendedAngle;
   }
 
   private void setAxisEncoderValue(double position) {
@@ -59,8 +68,11 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
 
   @Override
   public void periodic() {
-    if (isFolded()) {
+    if (isFolded() && !wasFolded) {
       resetAxisEncoder();
+      wasFolded = true;
+    } else if (!isFolded()) {
+      wasFolded = false;
     }
   }
 

@@ -1,9 +1,8 @@
 package frc.robot.Constants;
 
-
 public class DashboardConstants {
 
-    public static final String kAutoKey = "Auto";
+    public static final String kAutoChooserKey = "Auto";
 
     public static final class SwerveKeyConstants {
         public static final String kCurrentPoseKey = "CurrentPose";
@@ -15,15 +14,29 @@ public class DashboardConstants {
         public static final String kVelocityKey = " Velocity";
     }
 
+    public static final class ClimberConstans {
+        public static final String kClimberPositionKey = "Climber Position";
+    }
+
     public static final class ShooterConstants {
-        public static final String kSetShooterRps = "SetRps";
-        public static final String kShooterRps = "ShooterRps";
+        public static final String kSetShooterRpsKey = "SetRps";
+        public static final String kShooterRpsKey = "Shooter's RPS";
+        public static final String kShootersRpmKey = "Shooter's RPM";
+        public static final String kDistanceFromHubKey = "Distance from Hub";
+        public static final String kWantedRpsKey = "Wanted RPS";
     }
 
     public static final class TurretConstants {
-        public static final String kMotorSpeedValueKey = "CurrentMotorSpeedKey";
-        public static final String kEncoderValueKey = "EncoderValueKey";
-          
+        public static final String kMotorSpeedValueKey = "CurrentMotorSpeed";
+        public static final String kEncoderValueKey = "EncoderValue";
+        public static final String kSetTurretAngleKey = "SetTurretAngle";
     }
 
+    public static final class VisionConstants {
+        public static final String kVisionKey = "Vision/";
+        public static final String kPoseKey = "/Pose";
+        public static final String kAmbiguityKey = "/Ambiguity";
+        public static final String kTagCountKey = "/TagCount";
+
+    }
 }

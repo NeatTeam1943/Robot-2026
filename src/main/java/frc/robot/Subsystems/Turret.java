@@ -48,14 +48,14 @@ public class Turret extends SubsystemBase implements Closeable {
 
     static double convertToValidAngle(double angle) {
         return MathUtil.clamp(angle, RobotMap.TurretMap.kMinTurretRotationDegrees,
-            RobotMap.TurretMap.kMaxTurretRotationDegrees);
+                RobotMap.TurretMap.kMaxTurretRotationDegrees);
     }
 
     public void setEncoderValue(double angle) {
         mMotor.setPosition(angle);
     }
 
-    void resetEncoder() {
+    public void resetEncoder() {
         setEncoderValue(0);
     }
 
