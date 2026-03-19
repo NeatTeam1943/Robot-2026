@@ -18,6 +18,8 @@ import frc.robot.RobotMap.IntakeMap.intake;
 import frc.robot.RobotMap.ClimbMap;
 import frc.robot.Commands.ClimbCommands.Climb;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
+import frc.robot.Commands.ClimbCommands.SequenceClimb;
+import frc.robot.Commands.IntakeCommands.IntakeCommandByConstant;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.DriveToPose;
@@ -169,6 +171,7 @@ public class RobotContainer {
 
 		mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
 		mDriverController.b().onTrue(DriveToPose.create(mSwerve, FieldConstans.kBehindGatePose));
+		mDriverController.x().onTrue(DriveToPose.create(mSwerve, FieldConstans.kTowerPose));
 		mDriverController.y().onTrue(DriveToPose.create(mSwerve, FieldConstans.kOutpostGatePose));
 
 		/* Mechanic Controller Buttons */
