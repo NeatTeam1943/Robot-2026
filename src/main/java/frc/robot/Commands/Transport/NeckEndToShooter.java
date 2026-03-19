@@ -14,6 +14,7 @@ public class NeckEndToShooter extends Command {
   private NeckTransporter mNeckTransporter;
   private int mWantedBalls;
 
+  /** wanted balls < 0  = infinte balls. */
   public NeckEndToShooter(NeckTransporter neckTransporter , int wantedBalls) {
     // Use addRequirements() here to declare subsystem dependencies.
     mWantedBalls = wantedBalls;
@@ -53,6 +54,6 @@ public class NeckEndToShooter extends Command {
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    return ballCount >= mWantedBalls;
+    return ballCount >= mWantedBalls && mWantedBalls > 0;
   }
 }

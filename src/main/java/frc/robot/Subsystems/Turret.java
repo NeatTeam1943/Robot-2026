@@ -36,6 +36,9 @@ public class Turret extends SubsystemBase implements Closeable {
     public void setTargetAngle(double targetAngle) {
         targetAngle = convertToValidAngle(targetAngle) * TurretConstants.kMagicNumber;
         mMotor.setControl(new MotionMagicExpoDutyCycle(0).withPosition(targetAngle));
+        SmartDashboard.putBoolean(DashboardConstants.TurretConstants.kIsAtTargetAngleKey,
+                Math.abs(targetAngle - mMotor.getRotorPosition()
+                        .getValueAsDouble()) < TurretConstants.SlotConfigsConstants.Slot0configsConstants.kAtPositionCheckThreshold);
     }
 
     public double getPositionInDegrees() {
@@ -67,7 +70,6 @@ public class Turret extends SubsystemBase implements Closeable {
         }
         mLastAtBase = isAtBase();
 
-         
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValueKey, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValueKey, mMotor.get());
     }

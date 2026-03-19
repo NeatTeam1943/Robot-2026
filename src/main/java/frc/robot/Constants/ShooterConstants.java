@@ -22,6 +22,7 @@ public class ShooterConstants {
         public static final Slot0Configs slot0Configs = new Slot0Configs().withKP(kP).withKI(kI).withKD(kD);
         public static final MotorOutputConfigs motorOutputConfigs = new MotorOutputConfigs()
                 .withInverted(InvertedValue.Clockwise_Positive);
+        public static final double kAtPositionCheckThreshold = 2; //TODO : sort of a threshold for a AtTargetCheck.
     }
 
     public static class VelocityConfigs {

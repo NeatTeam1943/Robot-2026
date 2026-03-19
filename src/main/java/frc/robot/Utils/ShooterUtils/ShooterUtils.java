@@ -1,6 +1,10 @@
 package frc.robot.Utils.ShooterUtils;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.DriverStation;
+import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.ShooterConstants;
+import frc.robot.Utils.Math.Field.FieldMath;
 
 public class ShooterUtils {
 
@@ -155,4 +159,13 @@ public class ShooterUtils {
         // exactly equals the rise needed to overcome the height difference
         return ShooterConstants.RpsClass.heightDiff / Math.tan(ShooterConstants.RpsClass.shooterAngle);
     }
+
+    public static Boolean isInValidShootingArea(DriverStation.Alliance alliance , Pose2d botPose){
+        if(alliance == DriverStation.Alliance.Red){
+            return botPose.getX() > FieldMath.mirrorX(FieldConstants.kAllianceStartLineXValue);
+        }
+        else{
+            return botPose.getX() < FieldConstants.kAllianceStartLineXValue;
+        }
+        }
 }

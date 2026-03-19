@@ -41,6 +41,9 @@ public class Shooter extends SubsystemBase implements Closeable {
   }
 
   public void shoot(VelocityVoltage velocityVoltage) {
+    SmartDashboard.putBoolean(DashboardConstants.ShooterConstants.kIsAtTargetAngleKey,
+        Math.abs(velocityVoltage.getVelocityMeasure().baseUnitMagnitude()
+            - getCurrentRps()) < ShooterConstants.SlotConfigs.kAtPositionCheckThreshold);
     mShooterMaster.setControl(velocityVoltage);
   }
 

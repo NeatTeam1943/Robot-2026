@@ -3,6 +3,7 @@ package frc.robot;
 import com.pathplanner.lib.commands.PathPlannerAuto;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -49,6 +50,8 @@ import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.StorageTransporter;
 import frc.robot.Subsystems.NeckTransporter;
 import frc.robot.Utils.LimelightHelpers;
+import frc.robot.Utils.Math.Field.FieldMath;
+import frc.robot.Utils.ShooterUtils.ShooterUtils;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
 import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
@@ -85,14 +88,15 @@ public class RobotContainer {
 						() -> -mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kRotationAxis),
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
-		mShooter.setDefaultCommand(Commands.either(
-				SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
-						() -> mMechController.getLeftY() > ControllerConstants.kMinSubsystemSpeed
-								? mMechController.getLeftY()
-								: ControllerConstants.kDeadbandReset),
-				SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
-						new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
-				() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
+		mShooter.setDefaultCommand(SpinShooter
+				.designatedVelocityToHubCommand(mShooter, new SpeedByTagSupplier(mSwerve::getPose))
+				.unless(() -> !ShooterUtils.isInValidShootingArea(DriverStation.getAlliance().get(), mSwerve.getPose())
+						|| mSwerve.getRobotRelativeSpeeds().vxMetersPerSecond != 0
+						|| mSwerve.getRobotRelativeSpeeds().vyMetersPerSecond != 0));
+		mTurret.setDefaultCommand(Rotate.rotate(mTurret,
+				DriverStation.getAlliance().get() == DriverStation.Alliance.Blue ? FieldConstans.kHubMiddle
+						: FieldMath.mirror(FieldConstans.kHubMiddle, true, false),
+				() -> mSwerve.getPose().getTranslation(), () -> mSwerve.getGyroYaw().getDegrees()));
 
 	}
 
@@ -118,6 +122,18 @@ public class RobotContainer {
 				Commands.runOnce(() -> mClimber.resetClimberPosition(), mClimber),
 				Commands.runOnce(() -> mStorageTransporter.transportStorage(0), mStorageTransporter),
 				Commands.runOnce(() -> mNeckTransport.transport(0), mNeckTransport));
+	}
+
+	public Command feedShooter() {
+		return Commands.parallel(new TransportStorage(mStorageTransporter), new TransportToNeckEnd(mNeckTransport),
+				new NeckEndToShooter(mNeckTransport, 0).unless(() -> SmartDashboard
+						.getBoolean(DashboardConstants.TurretConstants.kIsAtTargetAngleKey, false) == false
+						|| SmartDashboard.getBoolean(DashboardConstants.ShooterConstants.kIsAtTargetAngleKey,
+								false) == false));
+	}
+
+	public Command openIntake() {
+		return IntakeRotation.rotateIntakeToPosition(mIntakeAxis, IntakeConstants.IntakeAxisConstants.kExtendedAngle);
 	}
 
 	public RobotContainer() {

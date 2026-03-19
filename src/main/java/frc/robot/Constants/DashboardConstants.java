@@ -24,12 +24,15 @@ public class DashboardConstants {
         public static final String kShootersRpmKey = "Shooter's RPM";
         public static final String kDistanceFromHubKey = "Distance from Hub";
         public static final String kWantedRpsKey = "Wanted RPS";
+        public static final String kIsAtTargetAngleKey = "IsShooterAtTarget";
+
     }
 
     public static final class TurretConstants {
         public static final String kMotorSpeedValueKey = "CurrentMotorSpeed";
         public static final String kEncoderValueKey = "EncoderValue";
         public static final String kSetTurretAngleKey = "SetTurretAngle";
+        public static final String kIsAtTargetAngleKey = "IsTurretAtTarget";
     }
 
     public static final class VisionConstants {

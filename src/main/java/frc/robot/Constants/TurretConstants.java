@@ -19,6 +19,7 @@ public class TurretConstants {
             public static final double kA = 0.001;
             public static final Slot0Configs kSlot0Configs = new Slot0Configs().withKP(kP).withKI(kI).withKD(kD)
                     .withKV(kV).withKA(kA);
+            public static final double kAtPositionCheckThreshold = 1;
         }
     }
 
