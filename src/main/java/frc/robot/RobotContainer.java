@@ -20,6 +20,7 @@ import frc.robot.Commands.ClimbCommands.Climb;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
+import frc.robot.Commands.SwerveCommands.DriveToPose;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToShooter;
 import frc.robot.Commands.Transport.TransportStorage;
@@ -48,6 +49,7 @@ import frc.robot.Subsystems.Turret;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.StorageTransporter;
 import frc.robot.Subsystems.NeckTransporter;
+import frc.robot.Subsystems.intake.IntakeAxis;
 import frc.robot.Utils.LimelightHelpers;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
@@ -166,6 +168,8 @@ public class RobotContainer {
 		/* Driver Controller Buttons */
 
 		mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
+		mDriverController.b().onTrue(DriveToPose.create(mSwerve, FieldConstans.kBehindGatePose));
+		mDriverController.y().onTrue(DriveToPose.create(mSwerve, FieldConstans.kOutpostGatePose));
 
 		/* Mechanic Controller Buttons */
 
@@ -174,9 +178,13 @@ public class RobotContainer {
 						.alongWith(new TransportStorage(mStorageTransporter)));
 
 		mMechController.x().whileTrue(
-				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
+				new IntakeCommandByConstant(
+						IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed,
+						mIntake)
+						.alongWith(new TransportStorage(mStorageTransporter)));
 
 		mMechController.b().whileTrue(new TransportToNeckEnd(mNeckTransport));
+		mMechController.start().onTrue(new SequenceClimb(mClimber));
 
 		mMechController.povUp()
 				.whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () -> mClimber.climb(0), mClimber));
@@ -192,7 +200,7 @@ public class RobotContainer {
 
 		mMechController.y().whileTrue(
 				SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
-		mMechController.x().whileTrue(new RunCommand(() -> mTurret.setEncoderValue(0), mTurret));
+		mMechController.back().onTrue(Commands.runOnce(() -> mTurret.setEncoderValue(0), mTurret));
 
 		mMechController.leftBumper()
 				.whileTrue(Rotate.rotate(mTurret, FieldConstans.kHubMiddle,

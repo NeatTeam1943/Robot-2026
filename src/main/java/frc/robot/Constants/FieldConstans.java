@@ -1,5 +1,6 @@
 package frc.robot.Constants;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import frc.robot.Utils.Math.Field.FieldUtils;
 
@@ -27,6 +28,10 @@ public class FieldConstans {
 
 	public static final Translation2d kDepotBumpMiddle = new Translation2d(4.62, 5.56);
 	public static final Translation2d kOutpostBumpMiddle = new Translation2d(4.62, 2.51);
+
+	public static final Pose2d kBehindGatePose = new Pose2d(kDepotBumpMiddle, MathConstants.kHalfCircle);
+	public static final Pose2d kTowerPose = new Pose2d(kTowerMiddle, MathConstants.kHalfCircle);
+	public static final Pose2d kOutpostGatePose = new Pose2d(kOutpostBumpMiddle, MathConstants.kHalfCircle);
 
 	public static final double kMaxHubYValue = FieldUtils.getHubMiddle().getY() + kHubSide / 2;
 	public static final double kMinHubYValue = FieldUtils.getHubMiddle().getY() - kHubSide / 2;
