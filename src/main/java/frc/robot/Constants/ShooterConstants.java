@@ -33,7 +33,7 @@ public class ShooterConstants {
         public static final double gravity = 9.81; // m/s^2
         public static final double heightDiff = 1.41; // Target height - Shooter height in meters
         public static final double shooterAngle = Math.toRadians(70); // Fixed shooter angle in radians
-        public static final double flywheelRadius = 0.0381; // 2-inch radius in meters
+        public static final double flywheelRadius = 0.0508; // 2-inch radius in meters
         public static final double slipFactor = 1; // 0.5 for single wheel + hood, ~0.95 for dual wheel
         public static final double kOverM = 0.02; // Air resistance constant - tune via testing
         public static final double secPerMin = 60.0; // Seconds per minute for RPS to RPM conversion

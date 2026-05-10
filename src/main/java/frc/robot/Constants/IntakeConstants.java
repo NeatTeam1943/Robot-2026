@@ -18,7 +18,7 @@ public final class IntakeConstants {
 
     public static final class IntakeAxisConstants {
 
-        public static final double kExtendedAngle = 70; // TODO: Tune this value for the extended position of the intake
+        public static final double kExtendedAngle = 511.2; // TODO: Tune this value for the extended position of the intake
 
         public static final class IntakeAxisSpeeds {
 
@@ -32,7 +32,7 @@ public final class IntakeConstants {
                 // TODO : Tune these values for the axis motor
                 public static final double kP = 0.1;
                 public static final double kI = 0.0;
-                public static final double kD = 0.11;
+                public static final double kD = 0.0; // previous: 0.11
                 public static final double kV = 0; // max velocity of the motor
                 public static final double kS = 0; // static gain of the motor
                 public static final Slot0Configs slot0Configs = new Slot0Configs().withKP(kP).withKI(kI).withKD(kD)

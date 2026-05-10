@@ -1,5 +1,7 @@
 package frc.robot.Constants;
 
+import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
+
 public class DashboardConstants {
 
     public static final String kAutoChooserKey = "Auto";
@@ -38,5 +40,9 @@ public class DashboardConstants {
         public static final String kAmbiguityKey = "/Ambiguity";
         public static final String kTagCountKey = "/TagCount";
 
+    }
+    public static final class IntakeConstants {
+        public static final String kintakeencoder = "/intakeencoder";
+        
     }
 }
