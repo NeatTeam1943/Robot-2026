@@ -18,7 +18,7 @@ public final class IntakeConstants {
 
     public static final class IntakeAxisConstants {
 
-        public static final double kExtendedAngle = 511.2; // TODO: Tune this value for the extended position of the intake
+        public static final double kExtendedAngle = 510.1; // TODO: Tune this value for the extended position of the intake
 
         public static final class IntakeAxisSpeeds {
 

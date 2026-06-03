@@ -5,6 +5,8 @@
 package frc.robot.Subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -17,6 +19,7 @@ public class Climber extends SubsystemBase {
   /** Creates a new Climb. */
   public Climber() {
     mMotor = new TalonFX(RobotMap.ClimbMap.kMotorPort);
+    // mMotor.getConfigurator().apply(InvertedValue.Clockwise_Positive);
   }
 
   public void climb(double speed) {

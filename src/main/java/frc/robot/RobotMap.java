@@ -140,7 +140,7 @@ public final class RobotMap {
                         public static final double kMotorToGearBoxRatio = 1.0 / 12.0; // this is the gear ratio from the
                                                                                       // motor to the intake axis
 
-                        public static final double kPullyToSprocketRatio = 24.0 / 44.0; // this is the gear ratio from
+                        public static final double kPullyToSprocketRatio = 12.0 / 22.0; // this is the gear ratio from
                                                                                         // the
                                                                                         // pully to the sprocket
                         public static final double kSprocketToIntakeRatio = 22.0 / 30.0; // this is the gear ratio from

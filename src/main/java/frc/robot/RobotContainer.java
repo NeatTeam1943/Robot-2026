@@ -17,6 +17,8 @@ import frc.robot.RobotMap.ControllerMap;
 import frc.robot.RobotMap.IntakeMap.intake;
 import frc.robot.RobotMap.ClimbMap;
 import frc.robot.Commands.ClimbCommands.Climb;
+import frc.robot.Commands.IntakeCommands.ExtendIntakeAxisCommand;
+import frc.robot.Commands.IntakeCommands.FoldIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
@@ -85,14 +87,14 @@ public class RobotContainer {
 						() -> -mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kRotationAxis),
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
-		mShooter.setDefaultCommand(Commands.either(
-				SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
-						() -> mMechController.getLeftY() > ControllerConstants.kMinSubsystemSpeed
-								? mMechController.getLeftY()
-								: ControllerConstants.kDeadbandReset),
-				SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
-						new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
-				() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
+	// 	mShooter.setDefaultCommand(Commands.either(
+	// 			SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
+	// 					() -> mMechController.getLeftY() > ControllerConstants.kMinSubsystemSpeed
+	// 							? mMechController.getLeftY()
+	// 							: ControllerConstants.kDeadbandReset),
+	// 			SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
+	// 					new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
+	// 			() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
 
 	}
 
@@ -169,10 +171,10 @@ public class RobotContainer {
 
 		/* Mechanic Controller Buttons */
 
-		mMechController.a().onTrue(
-				new NeckEndToShooter(mNeckTransport, NeckTransportConstants.kNumberOfBallsToShoot)
-						.alongWith(new TransportStorage(mStorageTransporter)));
-
+		mMechController.a().whileTrue(
+				new TransportStorage(mStorageTransporter) 
+						.alongWith(new NeckEndToShooter(mNeckTransport, NeckTransportConstants.kNumberOfBallsToShoot)));
+	
 		mMechController.x().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
 
@@ -184,15 +186,17 @@ public class RobotContainer {
 				.whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () -> mClimber.climb(0), mClimber));
 
 		mMechController.povRight()
-				.whileTrue(IntakeRotation.rotateIntakeToPosition(mIntakeAxis, IntakeAxisConstants.kExtendedAngle));
+				.onTrue(new ExtendIntakeAxisCommand(mIntakeAxis, -0.1));
+		mMechController.povLeft()
+				.onTrue(new FoldIntakeAxisCommand(mIntakeAxis, 0.1));
 
 		// Mechanism bindings:
 		// Left bumper: run the designated (tag-based) velocity-to-hub command while
 		// held
 
 		mMechController.y().whileTrue(
-				SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
-		mMechController.x().whileTrue(new RunCommand(() -> mTurret.setEncoderValue(0), mTurret));
+				SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, () -> -1));
+		// mMechController.y().whileTrue(new RunCommand(() -> mTurret.setEncoderValue(0), mTurret));
 
 		mMechController.leftBumper()
 				.whileTrue(Rotate.rotate(mTurret, FieldConstans.kHubMiddle,

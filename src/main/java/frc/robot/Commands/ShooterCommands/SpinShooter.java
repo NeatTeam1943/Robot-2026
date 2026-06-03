@@ -18,7 +18,7 @@ public class SpinShooter {
     public static Command dutyCycleOutSpeedSupplierRotation(Shooter shooter, SpeedSupplier speedSupplier) {
         return Commands.runEnd(() -> {
             shooter.shoot(speedSupplier.getAsDouble());
-        }, () -> shooter.shoot(new VelocityVoltage(ShooterConstants.VelocityConfigs.kStartingVelocity)),
+        }, () -> shooter.shoot(0.0),
                 shooter);
     }
 
