@@ -10,7 +10,7 @@ public final class RobotMap {
 
         public static class NeckTransportMap {
                 public static final int kMotorPort = 9;
-                public static final int kEntryPhotoSwitchPort = 4;
+                public static final int kEntryPhotoSwitchPort = 3;
         }
 
         public final static class ClimbMap {
@@ -40,7 +40,7 @@ public final class RobotMap {
                 public static final double kMinTurretRotationDegrees = 0;
                 public static final double kMaxTurretRotationDegrees = 90;
 
-                public static final int kResetSwitchPort = 7; // TODO : Need to be set
+                public static final int kResetSwitchPort = 1; 
         }
 
         public static class StorageTransportConstants {
@@ -136,7 +136,7 @@ public final class RobotMap {
 
                 public static final class intakeAxis {
                         public static final int kAxisPort = 54;
-                        public static final int kMagnetSwitchPort = 1;
+                        public static final int kMagnetSwitchPort = 0;
                         public static final double kMotorToGearBoxRatio = 1.0 / 12.0; // this is the gear ratio from the
                                                                                       // motor to the intake axis
 
