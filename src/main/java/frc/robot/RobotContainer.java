@@ -183,10 +183,20 @@ public class RobotContainer {
 
 		mMechController.b().whileTrue(new TransportToNeckEnd(mNeckTransport));
 
+		/* Climb Manual Control */
+
 		mMechController.povUp()
 				.whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () -> mClimber.climb(0), mClimber));
 		mMechController.povDown()
 				.whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () -> mClimber.climb(0), mClimber));
+
+		/* Climb Automatic Control */
+		
+		// mMechController.povUp()
+		// 		.whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
+		// mMechController.povDown()
+		// 		.whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
+		
 
 		mMechController.povRight()
 				.onTrue(new ExtendIntakeAxisCommand(mIntakeAxis, -0.1));
