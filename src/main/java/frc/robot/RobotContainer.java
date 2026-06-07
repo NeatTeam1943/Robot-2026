@@ -42,10 +42,13 @@ import frc.robot.Subsystems.intake.IntakeAxis;
 
 @SuppressWarnings("unused")
 
+/**
+ * Cleaned RobotContainer: initializes controllers, subsystems, default commands, button bindings and auto chooser.
+ */
 public class RobotContainer {
 
-	private CommandXboxController mDriverController;
-	private CommandXboxController mMechController;
+	private final CommandXboxController mDriverController;
+	private final CommandXboxController mMechController;
 
 	/* Subsystems */
 	private final Swerve mSwerve;
@@ -113,7 +116,6 @@ public class RobotContainer {
 	}
 
 	public RobotContainer() {
-
 		mDriverController = new CommandXboxController(RobotMap.ControllerMap.DriveController.kDriverControllerPort);
 		mMechController = new CommandXboxController(
 				RobotMap.ControllerMap.MechanismController.kMechanisemControllerPort);
@@ -132,9 +134,9 @@ public class RobotContainer {
 		mStorageTransporter = new StorageTransporter();
 		mNeckTransport = new NeckTransporter();
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
-		setNamedCommands();
 		configureAutoChooser();
 		configureDefaultCommands();
+		configureAutoChooser();
 		configureButtonBindings();
 	}
 
@@ -146,9 +148,6 @@ public class RobotContainer {
 		/* Game Autos */
 		mAutoChooser.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey,
 				new PathPlannerAuto(AutoConstants.AutoNameConstants.kMoveForwardName));
-	}
-
-	private void setNamedCommands() {
 	}
 
 	public void configureButtonBindings() {
