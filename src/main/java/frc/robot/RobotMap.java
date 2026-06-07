@@ -13,6 +13,13 @@ public final class RobotMap {
                 public static final int kEntryPhotoSwitchPort = 3;
         }
 
+        public static class ShooterMap {
+                public static final int kMasterMotorPort = 6;
+                public static final int kFollowerMotorPort = 7;
+                public static final int kBallDetectorSwitchPort = 2; 
+
+        }
+        
         public final static class ClimbMap {
                 public static final double threshold = 1; // to be added
                 public static final int kMotorPort = 55;
@@ -151,12 +158,5 @@ public final class RobotMap {
                         public static final FeedbackConfigs kIntakeAxisMotorFeedbackConfigs = new FeedbackConfigs()
                                         .withSensorToMechanismRatio(kSensorToMechanisemRatio);
                 }
-        }
-
-        public static class ShooterMap {
-                public static final int kMasterMotorPort = 6;
-                public static final int kFollowerMotorPort = 7;
-                public static final int kBallDetectorSwitchPort = 2; // TODO : Need to be set on the robot
-
         }
 }

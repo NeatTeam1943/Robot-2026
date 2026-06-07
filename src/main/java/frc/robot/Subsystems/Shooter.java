@@ -60,7 +60,7 @@ public class Shooter extends SubsystemBase implements Closeable {
   public void periodic() {
     SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShooterRpsKey, getCurrentRps());
     SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShootersRpmKey, getCurrentRpm());
-
+    
   }
 
   @Override

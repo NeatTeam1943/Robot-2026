@@ -20,10 +20,12 @@ import frc.robot.Commands.ClimbCommands.Climb;
 import frc.robot.Commands.IntakeCommands.ExtendIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.FoldIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
+import frc.robot.Commands.IntakeCommands.IntakeCommandByConstant;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
-import frc.robot.Commands.Transport.NeckEndToShooter;
+import frc.robot.Commands.Transport.NeckEndToEndShooter;
+import frc.robot.Commands.Transport.NeckEndToStartShooter;
 import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Commands.TurretCommands.Rotate;
@@ -173,7 +175,8 @@ public class RobotContainer {
 
 		mMechController.a().whileTrue(
 				new TransportStorage(mStorageTransporter) 
-						.alongWith(new NeckEndToShooter(mNeckTransport, NeckTransportConstants.kNumberOfBallsToShoot)));
+						.alongWith(new NeckEndToStartShooter(mNeckTransport))
+							.alongWith(new IntakeCommandByConstant(IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed, mIntake)));
 	
 		mMechController.x().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
@@ -195,7 +198,8 @@ public class RobotContainer {
 		// held
 
 		mMechController.y().whileTrue(
-				SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, () -> -1));
+				SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, () -> -1)
+				.alongWith(new NeckEndToEndShooter(mNeckTransport)));
 		// mMechController.y().whileTrue(new RunCommand(() -> mTurret.setEncoderValue(0), mTurret));
 
 		mMechController.leftBumper()
