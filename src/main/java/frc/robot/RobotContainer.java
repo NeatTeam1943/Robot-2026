@@ -180,13 +180,13 @@ public class RobotContainer {
 
 		mMechController.a().whileTrue(
 				new TransportStorage(mStorageTransporter)
-						.alongWith(new TransportToNeckEnd(mNeckTransport))
+						.alongWith(new NeckEndToEndShooter(mNeckTransport))
 						.alongWith(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
 								() -> mMechController.getLeftY())));
 
 		mMechController.x().whileTrue(
 				new TransportStorage(mStorageTransporter)
-						.alongWith(new TransportToNeckEnd(mNeckTransport)));
+						.alongWith(new NeckEndToEndShooter(mNeckTransport)));
 
 		/* Climb Manual Control */
 
