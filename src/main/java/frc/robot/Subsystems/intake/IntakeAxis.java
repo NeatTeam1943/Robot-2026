@@ -65,7 +65,7 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
   }
 
   public boolean isFolded() {
-    return mIntakeFoldedMagnetSwitch.get();
+    return !mIntakeFoldedMagnetSwitch.get();
   }
 
   @Override

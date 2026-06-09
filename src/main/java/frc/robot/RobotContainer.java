@@ -89,14 +89,17 @@ public class RobotContainer {
 						() -> -mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kRotationAxis),
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
-	// 	mShooter.setDefaultCommand(Commands.either(
-	// 			SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
-	// 					() -> mMechController.getLeftY() > ControllerConstants.kMinSubsystemSpeed
-	// 							? mMechController.getLeftY()
-	// 							: ControllerConstants.kDeadbandReset),
-	// 			SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
-	// 					new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
-	// 			() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
+		// mShooter.setDefaultCommand(Commands.either(
+		// SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
+		// () -> mMechController.getLeftY() > ControllerConstants.kMinSubsystemSpeed
+		// ? mMechController.getLeftY()
+		// : ControllerConstants.kDeadbandReset),
+		// SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
+		// new
+		// SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
+		// () -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
+
+		mTurret.setDefaultCommand(Rotate.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
 
 	}
 
@@ -174,14 +177,14 @@ public class RobotContainer {
 		/* Mechanic Controller Buttons */
 
 		mMechController.a().whileTrue(
-				new TransportStorage(mStorageTransporter) 
+				new TransportStorage(mStorageTransporter)
 						.alongWith(new NeckEndToStartShooter(mNeckTransport))
-							.alongWith(new IntakeCommandByConstant(IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed, mIntake)));
-	
-		mMechController.x().whileTrue(
-				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
+						.alongWith(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
+								() -> mMechController.getLeftY())));
 
-		mMechController.b().whileTrue(new TransportToNeckEnd(mNeckTransport));
+		mMechController.x().whileTrue(
+				new TransportStorage(mStorageTransporter)
+						.alongWith(new TransportToNeckEnd(mNeckTransport)));
 
 		/* Climb Manual Control */
 
@@ -191,41 +194,25 @@ public class RobotContainer {
 				.whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () -> mClimber.climb(0), mClimber));
 
 		/* Climb Automatic Control */
-		
+
 		// mMechController.povUp()
-		// 		.whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
+		// .whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
 		// mMechController.povDown()
-		// 		.whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
-		
+		// .whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 
 		mMechController.povRight()
-				.onTrue(new ExtendIntakeAxisCommand(mIntakeAxis, -0.1));
+				.whileTrue(new ExtendIntakeAxisCommand(mIntakeAxis, -0.2)); // TODO: Katani fix
+		mMechController.povRight()
+				.whileFalse(new ExtendIntakeAxisCommand(mIntakeAxis, 0)); // TODO: Katani fix
 		mMechController.povLeft()
-				.onTrue(new FoldIntakeAxisCommand(mIntakeAxis, 0.1));
+				.whileTrue(new FoldIntakeAxisCommand(mIntakeAxis, 0.2)); // TODO: Katani fix
+		
 
-		// Mechanism bindings:
-		// Left bumper: run the designated (tag-based) velocity-to-hub command while
-		// held
+		mMechController.rightBumper().whileTrue(
+				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
+						.alongWith(new TransportStorage(mStorageTransporter)));
 
-		mMechController.y().whileTrue(
-				SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, () -> -1)
-				.alongWith(new NeckEndToEndShooter(mNeckTransport)));
-		// mMechController.y().whileTrue(new RunCommand(() -> mTurret.setEncoderValue(0), mTurret));
-
-		mMechController.leftBumper()
-				.whileTrue(Rotate.rotate(mTurret, FieldConstans.kHubMiddle,
-						() -> (LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName) == null
-								? new Translation2d()
-								: LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName).pose
-										.getTranslation()),
-						() -> 0));
-
-		mMechController.rightBumper()
-				.onTrue(Rotate.rotate(() -> Math
-						.abs(mMechController.getLeftX()) > TurretConstants.SlotConfigsConstants.Slot0configsConstants.kS
-								? mMechController.getLeftX()
-								: 0,
-						mTurret));
-
+		mMechController.leftBumper().whileTrue(
+				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
 	}
 }
