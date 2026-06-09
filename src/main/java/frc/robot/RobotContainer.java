@@ -19,9 +19,11 @@ import frc.robot.RobotMap.ClimbMap;
 import frc.robot.Commands.ClimbCommands.Climb;
 import frc.robot.Commands.IntakeCommands.ExtendIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.FoldIntakeAxisCommand;
+import frc.robot.Commands.IntakeCommands.FoldIntakeToPositionWithOutTake;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.IntakeCommands.IntakeCommandByConstant;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
+import frc.robot.Commands.IntakeCommands.RotateIntakeToPositionWithOutTake;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToEndShooter;
@@ -190,6 +192,7 @@ public class RobotContainer {
 
 		mMechController.povUp()
 				.whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () -> mClimber.climb(0), mClimber));
+		SmartDashboard.putNumber("Climber Position", mClimber.getClimberPosition());
 		mMechController.povDown()
 				.whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () -> mClimber.climb(0), mClimber));
 
@@ -200,13 +203,9 @@ public class RobotContainer {
 		// mMechController.povDown()
 		// .whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 
-		mMechController.povRight()
-				.whileTrue(new ExtendIntakeAxisCommand(mIntakeAxis, -0.2)); // TODO: Katani fix
-		mMechController.povRight()
-				.whileFalse(new ExtendIntakeAxisCommand(mIntakeAxis, 0)); // TODO: Katani fix
-		mMechController.povLeft()
-				.whileTrue(new FoldIntakeAxisCommand(mIntakeAxis, 0.2)); // TODO: Katani fix
-		
+		mMechController.povRight().onTrue(new RotateIntakeToPositionWithOutTake(mIntakeAxis, mIntake, IntakeConstants.IntakeAxisConstants.kExtendedAngle));
+		SmartDashboard.putNumber("IntakeAxis Position", mIntakeAxis.getIntakeAxisPosition());
+		mMechController.povLeft().onTrue(new FoldIntakeToPositionWithOutTake(mIntakeAxis, mIntake));
 
 		mMechController.rightBumper().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)

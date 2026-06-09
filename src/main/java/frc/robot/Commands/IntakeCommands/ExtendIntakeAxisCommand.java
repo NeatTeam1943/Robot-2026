@@ -1,13 +1,11 @@
 
 package frc.robot.Commands.IntakeCommands;
-import java.util.function.DoubleSupplier;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.Subsystems.intake.Intake;
 import frc.robot.Subsystems.intake.IntakeAxis;
 
 public class ExtendIntakeAxisCommand extends Command {
-  
+
   private double mSpeed;
   private IntakeAxis mIntake;
 
