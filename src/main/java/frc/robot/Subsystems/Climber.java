@@ -36,6 +36,6 @@ public class Climber extends SubsystemBase {
 
   @Override
   public void periodic() {
-    SmartDashboard.putNumber(DashboardConstants.ClimberConstans.kClimberPositionKey ,getClimberPosition());
+    SmartDashboard.putNumber(DashboardConstants.ClimberConstans.kClimberPositionKey, getClimberPosition());
   }
 }

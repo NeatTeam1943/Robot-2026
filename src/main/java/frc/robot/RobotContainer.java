@@ -100,7 +100,6 @@ public class RobotContainer {
 		// new
 		// SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
 		// () -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
-
 		mTurret.setDefaultCommand(Rotate.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
 
 	}
@@ -190,21 +189,19 @@ public class RobotContainer {
 
 		/* Climb Manual Control */
 
-		mMechController.povUp()
-				.whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () -> mClimber.climb(0), mClimber));
-		SmartDashboard.putNumber("Climber Position", mClimber.getClimberPosition());
-		mMechController.povDown()
-				.whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () -> mClimber.climb(0), mClimber));
+		// mMechController.povUp()
+		// 		.whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () -> mClimber.climb(0), mClimber));
+		// mMechController.povDown()
+		// 		.whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () -> mClimber.climb(0), mClimber));
 
 		/* Climb Automatic Control */
 
-		// mMechController.povUp()
-		// .whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
-		// mMechController.povDown()
-		// .whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
+		mMechController.povUp()
+		.whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
+		mMechController.povDown()
+		.whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 
 		mMechController.povRight().onTrue(new RotateIntakeToPositionWithOutTake(mIntakeAxis, mIntake, IntakeConstants.IntakeAxisConstants.kExtendedAngle));
-		SmartDashboard.putNumber("IntakeAxis Position", mIntakeAxis.getIntakeAxisPosition());
 		mMechController.povLeft().onTrue(new FoldIntakeToPositionWithOutTake(mIntakeAxis, mIntake));
 
 		mMechController.rightBumper().whileTrue(
