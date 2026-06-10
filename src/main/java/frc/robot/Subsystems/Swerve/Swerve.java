@@ -142,7 +142,7 @@ public class Swerve extends SubsystemBase {
         }
 
         public Pose2d getPoseOld() {
-                return swerveOdometry.getPoseMeters();
+                return swerveOdometry.getPoseMeters(); // TODO: Need to test with both versions
         }
 
         public void setPose(Pose2d pose) {
@@ -150,7 +150,7 @@ public class Swerve extends SubsystemBase {
         }
 
         public void setPoseOld(Pose2d pose) {
-                swerveOdometry.resetPosition(getGyroYaw(), getModulePositions(), pose);
+                swerveOdometry.resetPosition(getGyroYaw(), getModulePositions(), pose); // TODO: Need to test with both versions
         }
 
         public Rotation2d getHeading() {
@@ -174,14 +174,9 @@ public class Swerve extends SubsystemBase {
 
         public void runPureVelocity(ChassisSpeeds speeds) {
                 var moduleStates = kinematics.toSwerveModuleStates(speeds);
+                SwerveDriveKinematics.desaturateWheelSpeeds(moduleStates, SwerveConstants.kMaxSpeed);
                 setModuleStates(moduleStates);
         }
-
-        public void runPureVelocityOld(ChassisSpeeds speeds) {
-        var moduleStates = kinematics.toSwerveModuleStates(speeds);
-        SwerveDriveKinematics.desaturateWheelSpeeds(moduleStates, SwerveConstants.kMaxSpeed);
-        setModuleStates(moduleStates);
-    }
 
         public void setHeading(Rotation2d heading) {
                 swervePoseEstimator.resetPosition(getGyroYaw(), getModulePositions(),

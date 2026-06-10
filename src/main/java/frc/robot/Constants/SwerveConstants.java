@@ -91,31 +91,6 @@ public class SwerveConstants {
         }
 
         // PathPlanner configuration
-        public static final double kRobotMassKgOld = 45;
-        public static final double kRobotMOIOld = 1 / 12.0 * kRobotMassKg * (2 * 0.69 * 0.69);
-        public static final double kWheelCOFOld = 1.2;
-        public static final double kDriveMotorReductionOld = 5.96;
-        public static final int kDriveMotorCurrentLimitOld = 24;
-        public static final double kWheelRadiusMetersOld = Units.inchesToMeters(0.787402);
-
-        public static final Translation2d[] kModuleTranslationsOld = new Translation2d[] {
-                        new Translation2d(kTrackWidth / 2.0, kWheelBase / 2.0),
-                        new Translation2d(kTrackWidth / 2.0, -kWheelBase / 2.0),
-                        new Translation2d(-kTrackWidth / 2.0, kWheelBase / 2.0),
-                        new Translation2d(-kTrackWidth / 2.0, -kWheelBase / 2.0)
-        };
-
-        public static final RobotConfig kPPConfigOld = new RobotConfig(
-                        kRobotMassKgOld,
-                        kRobotMOIOld,
-                        new ModuleConfig(
-                                        kWheelRadiusMetersOld,
-                                        4.5,
-                                        kWheelCOFOld,
-                                        kDriveGearbox.withReduction(kDriveMotorReductionOld),
-                                        kDriveMotorCurrentLimitOld,
-                                        1),
-                        kModuleTranslationsOld);
 
         public static final double kMaxAutoVelocity = 4.5;
 
