@@ -13,21 +13,21 @@ public class AutoBuilderWrapper {
     public static void ConfigureAutoBuilder(Swerve swerve) {
         try {
             AutoBuilder.configure(
-                    swerve::getPose, // Robot pose supplier
-                    swerve::setPose, // Method to reset odometry (will be called if your auto has a starting pose)
+                    swerve::getPoseOld, // Robot pose supplier
+                    swerve::setPoseOld, // Method to reset odometry (will be called if your auto has a starting pose)
                     swerve::getRobotRelativeSpeeds, // ChassisSpeeds supplier. MUST BE ROBOT RELATIVE
-                    swerve::runPureVelocity, // Method that will drive the robot given ROBOT RELATIVE ChassisSpeeds
+                    swerve::runPureVelocityOld, // Method that will drive the robot given ROBOT RELATIVE ChassisSpeeds
                     new PPHolonomicDriveController( // PPHolonomicController is the built in path following controller
                                                     // for holonomic drive trains
-                            new PIDConstants(SwerveConstants.PathPlannerTranslationPIDConstants.kP, // Translation PID
+                            new PIDConstants(5, // Translation PID
                                                                                                     // configuration
-                                    SwerveConstants.PathPlannerTranslationPIDConstants.kI,
-                                    SwerveConstants.PathPlannerTranslationPIDConstants.kD),
-                            new PIDConstants(SwerveConstants.PathPlannerRotationPIDConstants.kP, // Rotation PID
-                                                                                                 // configuration
-                                    SwerveConstants.PathPlannerRotationPIDConstants.kI,
-                                    SwerveConstants.PathPlannerRotationPIDConstants.kD)),
-                    SwerveConstants.kPPConfig, // The robot configuration
+                                    0,
+                                    0),
+                            new PIDConstants(17, // Rotation PID
+                                                                                                // configuration
+                                    0,
+                                    0)),
+                    SwerveConstants.kPPConfigOld, // The robot configuration
                     () -> {
                         // Boolean supplier that controls when the path will be mirrored for the red
                         // alliance

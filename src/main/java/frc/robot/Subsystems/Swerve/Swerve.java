@@ -6,6 +6,7 @@ import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SwerveConstants;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
+import edu.wpi.first.math.kinematics.SwerveDriveOdometry;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
@@ -26,6 +27,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 public class Swerve extends SubsystemBase {
 
         private SwerveDrivePoseEstimator swervePoseEstimator;
+        public SwerveDriveOdometry swerveOdometry;
         private final Field2d field2d = new Field2d();
         protected SwerveModule[] mSwerveMods;
         private Pigeon2 gyro;
@@ -52,6 +54,8 @@ public class Swerve extends SubsystemBase {
 
                 swervePoseEstimator = new SwerveDrivePoseEstimator(SwerveConstants.kSwerveKinematics, getGyroYaw(),
                                 getModulePositions(), new Pose2d());
+                swerveOdometry = new SwerveDriveOdometry(SwerveConstants.kSwerveKinematics, getGyroYaw(),
+                                getModulePositions());
 
         }
 
@@ -137,8 +141,16 @@ public class Swerve extends SubsystemBase {
                 return swervePoseEstimator.getEstimatedPosition();
         }
 
+        public Pose2d getPoseOld() {
+                return swerveOdometry.getPoseMeters();
+        }
+
         public void setPose(Pose2d pose) {
                 swervePoseEstimator.resetPosition(getGyroYaw(), getModulePositions(), pose);
+        }
+
+        public void setPoseOld(Pose2d pose) {
+                swerveOdometry.resetPosition(getGyroYaw(), getModulePositions(), pose);
         }
 
         public Rotation2d getHeading() {
@@ -164,6 +176,12 @@ public class Swerve extends SubsystemBase {
                 var moduleStates = kinematics.toSwerveModuleStates(speeds);
                 setModuleStates(moduleStates);
         }
+
+        public void runPureVelocityOld(ChassisSpeeds speeds) {
+        var moduleStates = kinematics.toSwerveModuleStates(speeds);
+        SwerveDriveKinematics.desaturateWheelSpeeds(moduleStates, SwerveConstants.kMaxSpeed);
+        setModuleStates(moduleStates);
+    }
 
         public void setHeading(Rotation2d heading) {
                 swervePoseEstimator.resetPosition(getGyroYaw(), getModulePositions(),

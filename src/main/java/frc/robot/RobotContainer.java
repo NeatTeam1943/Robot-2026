@@ -100,12 +100,13 @@ public class RobotContainer {
 		// new
 		// SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
 		// () -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
-		mTurret.setDefaultCommand(Rotate.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
+		mTurret.setDefaultCommand(Rotate
+				.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
 
 	}
 
 	public Command getAutonomousCommand() {
-		return mAutoChooser.getSelected();
+		return new PathPlannerAuto(AutoConstants.AutoNameConstants.kMoveForwardName);
 	}
 
 	/**
@@ -190,18 +191,21 @@ public class RobotContainer {
 		/* Climb Manual Control */
 
 		// mMechController.povUp()
-		// 		.whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () -> mClimber.climb(0), mClimber));
+		// .whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () ->
+		// mClimber.climb(0), mClimber));
 		// mMechController.povDown()
-		// 		.whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () -> mClimber.climb(0), mClimber));
+		// .whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () ->
+		// mClimber.climb(0), mClimber));
 
 		/* Climb Automatic Control */
 
 		mMechController.povUp()
-		.whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
+				.whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
 		mMechController.povDown()
-		.whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
+				.whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 
-		mMechController.povRight().onTrue(new RotateIntakeToPositionWithOutTake(mIntakeAxis, mIntake, IntakeConstants.IntakeAxisConstants.kExtendedAngle));
+		mMechController.povRight().onTrue(new RotateIntakeToPositionWithOutTake(mIntakeAxis, mIntake,
+				IntakeConstants.IntakeAxisConstants.kExtendedAngle));
 		mMechController.povLeft().onTrue(new FoldIntakeToPositionWithOutTake(mIntakeAxis, mIntake));
 
 		mMechController.rightBumper().whileTrue(
