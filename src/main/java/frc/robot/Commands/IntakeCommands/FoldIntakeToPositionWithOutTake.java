@@ -24,7 +24,7 @@ public class FoldIntakeToPositionWithOutTake extends Command {
 
   @Override
   public void execute() {
-    mIntakeAxis.moveIntake(-IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeFoldSpeed);;
+    mIntakeAxis.moveIntake(IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeFoldSpeed);;
     mIntake.intake(IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kOuttakeForAxisSpeed);
   }
 

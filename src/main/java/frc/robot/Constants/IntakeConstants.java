@@ -24,7 +24,7 @@ public final class IntakeConstants {
 
         public static final class IntakeAxisSpeeds {
 
-            public static final double kIntakeExtensionSpeed = 0.5;
+            public static final double kIntakeExtensionSpeed = -0.1;
             public static final double kIntakeFoldSpeed = -kIntakeExtensionSpeed;
         }
 
