@@ -29,12 +29,23 @@ public class Turret extends SubsystemBase implements Closeable {
         mLastAtBase = isAtBase();
     }
 
+    public double manualPID(double speed) {
+        double target = 0;
+        if (speed > 0) {
+            target = 90;
+        } else {
+            target = 0;
+        }
+        speed = speed * (Math.abs(target - getPositionInDegrees()) / 90) / 2;
+        return speed;
+    }
+
     public void rotateTurret(double speed) {
         SmartDashboard.putNumber("Turret Speed:", speed);
         SmartDashboard.putBoolean("IsAtBase:", isAtBase());
         SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        if ((speed < 0 && (!isAtBase() && getPositionInDegrees() > 0)) || (speed > 0 && (getPositionInDegrees() < 90.0))) {
-            mMotor.set(speed);
+        if ((speed < 0 && (!isAtBase() && getPositionInDegrees() > 0)) || (speed > 0 && (getPositionInDegrees() < 90.0))) {            
+            mMotor.set(manualPID(speed));
         } else {
             mMotor.set(0);
         }
