@@ -70,22 +70,22 @@ public class SwerveConstants {
         public static final double kRobotMassKg = 45;
         public static final double kRobotLength = 0.69;
         public static final double kRobotWidth = 0.69;
-        public static final double kMOIEstimationConstant = 1 / 12;
+        public static final double kMOIEstimationConstant = 1 / 12.0;
         public static final double kRobotMOI = kMOIEstimationConstant * kRobotMassKg
-                        * (Math.pow(kRobotLength, 2) + Math.pow(kRobotWidth, 2));
+                        * (kRobotLength * kRobotWidth * 2);
         public static final double kWheelCOF = 1.2;
         public static final double kDriveMotorReduction = 5.96;
         public static final int kDriveMotorCurrentLimit = 24;
         public static final double kWheelRadiusMeters = Units.inchesToMeters(0.787402);
 
         public static final class PathPlannerTranslationPIDConstants {
-                public static final double kP = 0.01;
+                public static final double kP = 0.5;
                 public static final double kI = 0.0;
                 public static final double kD = 0.0;
         }
 
         public static final class PathPlannerRotationPIDConstants {
-                public static final double kP = 0.01;
+                public static final double kP = 0.5;
                 public static final double kI = 0.0;
                 public static final double kD = 0.0;
         }
