@@ -20,6 +20,7 @@ import frc.robot.Commands.ClimbCommands.Climb;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
+import frc.robot.Commands.SwerveCommands.LimelightSwerve;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToShooter;
 import frc.robot.Commands.Transport.TransportStorage;
@@ -167,6 +168,8 @@ public class RobotContainer {
 
 		mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
 
+		mDriverController.b().whileTrue(LimelightSwerve.AlignInFrontOfTag(mSwerve));
+
 		/* Mechanic Controller Buttons */
 
 		mMechController.a().onTrue(
@@ -208,6 +211,8 @@ public class RobotContainer {
 								? mMechController.getLeftX()
 								: 0,
 						mTurret));
+
+						
 
 	}
 }
