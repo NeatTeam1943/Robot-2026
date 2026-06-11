@@ -25,6 +25,7 @@ import frc.robot.Commands.IntakeCommands.IntakeCommandByConstant;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.IntakeCommands.RotateIntakeToPositionWithOutTake;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
+import frc.robot.Commands.SwerveCommands.LimelightSwerve;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToEndShooter;
 import frc.robot.Commands.Transport.NeckEndToStartShooter;
@@ -174,6 +175,8 @@ public class RobotContainer {
 		/* Driver Controller Buttons */
 
 		mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
+
+		mDriverController.b().whileTrue(LimelightSwerve.AlignInFrontOfTag(mSwerve));
 
 		/* Mechanic Controller Buttons */
 
