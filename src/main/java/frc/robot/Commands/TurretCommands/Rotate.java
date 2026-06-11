@@ -31,12 +31,13 @@ public class Rotate {
     }
 
     public static Command rotate(SpeedSupplier speedSupplier, Turret turret) {
-        return Commands.run(() -> turret.rotateTurret(speedSupplier.getAsDouble()), turret);
+        return Commands.run(() -> turret.rotateTurretWithLimit(speedSupplier.getAsDouble()), turret);
     }
 
     public static Command zeroTurret(Turret turret) {
         return Commands
-                .run(() -> turret.rotateTurret(TurretConstants.RotationLimitsConstants.kMinTurretRotationSpeed),
+                .run(() -> turret
+                        .rotateTurret(-0.2),
                         turret)
                 .until(turret::isAtBase)
                 .handleInterrupt(() -> System.out.println("Turret is at base"));

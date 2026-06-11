@@ -108,6 +108,10 @@ public class RobotContainer {
 		return mAutoChooser.getSelected();
 	}
 
+	public Turret getTurret() {
+		return mTurret;
+	}
+
 	/**
 	 * Creates a command that resets all subsystems in parallel.
 	 */
@@ -122,7 +126,7 @@ public class RobotContainer {
 				Commands.runOnce(() -> mShooter.shoot(0), mShooter),
 				Commands.runOnce(() -> mIntake.intake(0), mIntake),
 				Commands.runOnce(() -> mIntakeAxis.stopAxis(), mIntakeAxis),
-				Commands.runOnce(() -> mTurret.rotateTurret(0), mTurret),
+				Rotate.zeroTurret(mTurret),
 				Commands.runOnce(() -> mClimber.resetClimberPosition(), mClimber),
 				Commands.runOnce(() -> mStorageTransporter.transportStorage(0), mStorageTransporter),
 				Commands.runOnce(() -> mNeckTransport.transport(0), mNeckTransport));
@@ -182,6 +186,7 @@ public class RobotContainer {
 						.alongWith(new NeckEndToEndShooter(mNeckTransport))
 						.alongWith(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
 								() -> mMechController.getLeftY())));
+		mMechController.y().onTrue(Rotate.zeroTurret(mTurret));
 
 		mMechController.x().whileTrue(
 				new TransportStorage(mStorageTransporter)
