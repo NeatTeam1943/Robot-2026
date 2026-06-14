@@ -156,15 +156,24 @@ public class RobotContainer {
 		configureButtonBindings();
 	}
 
+	public Swerve getSwerve() {
+		return mSwerve;
+	}
+
 	/* Chooses an auto for Path Planner */
 	private void configureAutoChooser() {
-		mAutoChooser = AutoBuilderWrapper.getAutoChooser();
+		mAutoChooser = new SendableChooser<>();
 
 		SmartDashboard.putData(DashboardConstants.kAutoChooserKey, mAutoChooser);
 		/* Game Autos */
 
+		mAutoChooser.addOption("None",null);
+
 		mAutoChooser.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey,
 				new PathPlannerAuto(AutoConstants.AutoNameConstants.kMoveForwardName));
+
+		mAutoChooser.addOption("Forword with rot",
+				new PathPlannerAuto("Forword with rot"));
 	}
 
 	private void setNamedCommands() {

@@ -44,8 +44,4 @@ public class AutoBuilderWrapper {
             e.printStackTrace();
         }
     }
-
-    public static SendableChooser<Command> getAutoChooser() {
-        return AutoBuilder.buildAutoChooser();
-    }
 }
