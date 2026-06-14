@@ -206,7 +206,7 @@ public class RobotContainer {
 		mMechController.povDown()
 		.whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 
-		mMechController.povRight().onTrue(new RotateIntakeToPositionWithOutTake(mIntakeAxis, mIntake, IntakeConstants.IntakeAxisConstants.kExtendedAngle));
+		mMechController.povRight().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis, IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
 		mMechController.povLeft().onTrue(new FoldIntakeToPositionWithOutTake(mIntakeAxis, mIntake));
 
 		mMechController.rightBumper().whileTrue(

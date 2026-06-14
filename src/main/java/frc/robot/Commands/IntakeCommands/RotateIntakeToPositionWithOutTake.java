@@ -49,6 +49,6 @@ public class RotateIntakeToPositionWithOutTake extends Command {
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    return mIntakeAxis.getIntakeAxisPosition() == mPosition;
+    return mIntakeAxis.isExtended();
   }
 }
