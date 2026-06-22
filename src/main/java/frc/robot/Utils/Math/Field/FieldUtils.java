@@ -10,43 +10,44 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
-import frc.robot.Constants.FieldConstans;
-import frc.robot.Constants.FieldConstans.AllianceSide;
+import frc.robot.Constants.AllianceSide;
+import frc.robot.Constants.FieldConstants;
+import frc.robot.Constants.FieldConstants;
 import frc.robot.Utils.DriverStationUtil;
 import frc.robot.Utils.Math.Field.FieldMath.AngleTransform;
 
 /** Add your docs here. */
 public class FieldUtils {
 	public static Translation2d getHubMiddle() {
-		return getAllianceRelative(FieldConstans.kHubMiddle);
+		return getAllianceRelative(FieldConstants.HUB_MIDDLE);
 	}
 
 	public static Translation2d getDepotMiddle() {
-		return getAllianceRelative(FieldConstans.kDepotMiddle);
+		return getAllianceRelative(FieldConstants.DEPOT_MIDDLE);
 	}
 
 	public static Translation2d getOutpostMiddle() {
-		return getAllianceRelative(FieldConstans.kOutpostMiddle);
+		return getAllianceRelative(FieldConstants.OUTPOST_MIDDLE);
 	}
 
 	public static Translation2d getTowerMiddle() {
-		return getAllianceRelative(FieldConstans.kTowerMiddle);
+		return getAllianceRelative(FieldConstants.TOWER_MIDDLE);
 	}
 
 	public static Translation2d getTrenchMiddle(AllianceSide side) {
 		return getAllianceRelative(switch (side) {
-			case DEPOT -> FieldConstans.kDepotTrenchMiddle;
-			case OUTPOST -> FieldConstans.kOutpostTrenchMiddle;
+			case DEPOT -> FieldConstants.DEPOT_TRENCH_MIDDLE;
+			case OUTPOST -> FieldConstants.OUTPOST_TRENCH_MIDDLE;
 		});
 	}
 
 	public static Translation2d getBumpMiddle(AllianceSide side) {
 		return getAllianceRelative(switch (side) {
-			case DEPOT -> FieldConstans.kDepotBumpMiddle;
-			case OUTPOST -> FieldConstans.kOutpostBumpMiddle;
+			case DEPOT -> FieldConstants.DEPOT_BUMP_MIDDLE;
+			case OUTPOST -> FieldConstants.OUTPOST_BUMP_MIDDLE;
 		});
 	}
-
+	
 	public static Pose2d getAllianceRelative(Pose2d pose2d) {
 		return new Pose2d(getAllianceRelative(pose2d.getTranslation()), getAllianceRelative(pose2d.getRotation()));
 	}

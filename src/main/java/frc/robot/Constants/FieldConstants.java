@@ -1,31 +1,108 @@
 package frc.robot.Constants;
 
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DriverStation;
+import frc.robot.Utils.DriverStationUtil;
+import frc.robot.Utils.Math.Field.FieldMath;
+import frc.robot.Utils.Math.Field.FieldMath.AngleTransform;
 
 public class FieldConstants {
 
-	public enum AllianceSide {
-	DEPOT,
-	OUTPOST;
+	public static final DriverStation.Alliance RELATIVE_FIELD_CONVENTION_ALLIANCE = DriverStation.Alliance.Blue;
+
+	public static boolean isFieldConventionAlliance() {
+		return DriverStationUtil.getAlliance() == RELATIVE_FIELD_CONVENTION_ALLIANCE;
 	}
-	
-	public static final double kFieldLength = 16.54048; 
-	public static final double kFieldWidth = 8.06958;
 
-	public static final Translation2d kHubMiddle = new Translation2d(4.62, 4.03); 
-	public static final double kHubSide = 1.19;
+	public static final double LENGTH_METERS = 16.54048;
+	public static final double WIDTH_METERS = 8.06958;
 
-	public static final Translation2d kDepotMiddle = new Translation2d(0.31, 5.97);
-	public static final double kDepotYAxis = 1.0668;
-	public static final double kDepotXAxis = 0.6858;
+	public static final Translation2d HUB_MIDDLE = new Translation2d(4.62, 4.03);
+	public static final double HUB_SIDE_LENGTH_METERS = 1.19;
 
-	public static final Translation2d kOutpostMiddle = new Translation2d(0, 0.67);
-	public static final Translation2d kTowerMiddle = new Translation2d(1.06, 3.75);
-	public static final Translation2d kDepotTrenchMiddle = new Translation2d(4.62, 7.43);
-	public static final Translation2d kOutpostTrenchMiddle = new Translation2d(4.62, 0.64);
+	public static final Translation2d FAR_LEFT_HUB_CORNER = HUB_MIDDLE.plus(new Translation2d(0.6, 0.6));
 
-	public static final Translation2d kDepotBumpMiddle = new Translation2d(4.62, 5.56);
-	public static final Translation2d kOutpostBumpMiddle = new Translation2d(4.62, 2.51);
+	public static final Translation2d DEPOT_MIDDLE = new Translation2d(0.31, 5.97);
+	public static final double DEPOT_Y_AXIS_LENGTH_METERS = 1.0668;
+	public static final double DEPOT_X_AXIS_LENGTH_METERS = 0.6858;
+	public static final double TOWER_Y_AXIS_LENGTH_METERS = 0.82;
 
-	public static final double kAllianceStartLineXValue = 4.025;
+	public static final Translation2d OUTPOST_MIDDLE = new Translation2d(0, 0.67);
+	public static final Translation2d TOWER_MIDDLE = new Translation2d(0.53, 3.75);
+	public static final Translation2d DEPOT_TRENCH_MIDDLE = new Translation2d(4.62, 7.43);
+	public static final Translation2d OUTPOST_TRENCH_MIDDLE = new Translation2d(4.62, 0.64);
+
+	public static final Translation2d DEPOT_BUMP_MIDDLE = new Translation2d(4.62, 5.56);
+	public static final Translation2d OUTPOST_BUMP_MIDDLE = new Translation2d(4.62, 2.51);
+
+	public static final double MAX_HUB_Y_VALUE = getHubMiddle().getY() + HUB_SIDE_LENGTH_METERS / 2;
+	public static final double MIN_HUB_Y_VALUE = getHubMiddle().getY() - HUB_SIDE_LENGTH_METERS / 2;
+
+	public static final double ALLIANCE_START_LINE_X_VALUE = 4.025;
+
+	public static Translation2d getHubMiddle() {
+		return getAllianceRelative(HUB_MIDDLE);
+	}
+
+	public static Translation2d getFarLeftHubCorner() {
+		return getAllianceRelative(FAR_LEFT_HUB_CORNER);
+	}
+
+	public static Translation2d getDepotMiddle() {
+		return getAllianceRelative(DEPOT_MIDDLE);
+	}
+
+	public static Translation2d getOutpostMiddle() {
+		return getAllianceRelative(OUTPOST_MIDDLE);
+	}
+
+	public static Translation2d getTowerMiddle() {
+		return getAllianceRelative(TOWER_MIDDLE);
+	}
+
+	public static Translation2d getTrenchMiddle(AllianceSide side) {
+		return getAllianceRelative(switch (side) {
+			case DEPOT -> DEPOT_TRENCH_MIDDLE;
+			case OUTPOST -> OUTPOST_TRENCH_MIDDLE;
+		});
+	}
+
+	public static Translation2d getBumpMiddle(AllianceSide side) {
+		return getAllianceRelative(switch (side) {
+			case DEPOT -> DEPOT_BUMP_MIDDLE;
+			case OUTPOST -> OUTPOST_BUMP_MIDDLE;
+		});
+	}
+
+	public static Pose2d getAllianceRelative(Pose2d pose2d) {
+		return new Pose2d(getAllianceRelative(pose2d.getTranslation()), getAllianceRelative(pose2d.getRotation()));
+	}
+
+	public static Translation2d getAllianceRelative(Translation2d translation) {
+		return isFieldConventionAlliance() ? translation : FieldMath.mirror(translation, true, true);
+	}
+
+	public static Rotation2d getAllianceRelative(Rotation2d rotation) {
+		return isFieldConventionAlliance() ? rotation : FieldMath.transformAngle(rotation, AngleTransform.INVERT);
+	}
+
+	public static Pose3d getAllianceRelative(Pose3d pose) {
+		return new Pose3d(getAllianceRelative(pose.getTranslation()), getAllianceRelative(pose.getRotation()));
+	}
+
+	public static Translation3d getAllianceRelative(Translation3d translation) {
+		return isFieldConventionAlliance() ? translation : FieldMath.mirror(translation, true, true);
+	}
+
+	public static Rotation3d getAllianceRelative(Rotation3d rotation) {
+		return isFieldConventionAlliance()
+				? rotation
+				: FieldMath.transformAngle(rotation, AngleTransform.KEEP, AngleTransform.KEEP, AngleTransform.INVERT);
+	}
+
 }

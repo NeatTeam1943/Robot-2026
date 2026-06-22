@@ -1,4 +1,5 @@
 package frc.robot.Subsystems;
+
 import edu.wpi.first.wpilibj.simulation.DIOSim;
 import frc.robot.RobotMap.IntakeMap.intakeAxis;
 import frc.robot.Subsystems.intake.IntakeAxis;
@@ -13,19 +14,19 @@ public class IntakeAxisTests {
     DIOSim mIntakeFoldedMagnetSim;
 
     @BeforeEach
-    void setup(){
+    void setup() {
         mIntakeAxis = new IntakeAxis();
         mIntakeFoldedMagnetSim = new DIOSim(intakeAxis.kMagnetSwitchPort);
     }
-    
+
     @AfterEach
-    void shutdown(){
+    void shutdown() {
         mIntakeAxis.close();
     }
 
     @Test
-    void IsIntakeInPlace(){
-        mIntakeFoldedMagnetSim.setValue(true);
+    void IsIntakeInPlace() {
+        mIntakeFoldedMagnetSim.setValue(false);
 
         boolean isFolded = mIntakeAxis.isFolded();
         double AxisPosition = mIntakeAxis.getIntakeAxisPosition();
@@ -34,12 +35,12 @@ public class IntakeAxisTests {
     }
 
     @Test
-    void IsIntakeNotInPlace(){
-        mIntakeFoldedMagnetSim.setValue(false);
+    void IsIntakeNotInPlace() {
+        mIntakeFoldedMagnetSim.setValue(true);
 
         boolean isFolded = mIntakeAxis.isFolded();
         assert !isFolded;
-        
+
     }
 
 }

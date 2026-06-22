@@ -3,8 +3,8 @@ package frc.robot.Constants;
 public final class VisionConstants {
         public static final String[] kCameraNames = {
                         "limelight-front",
-                        "limelight-back",
-                        "limelight-side"
+                        "limelight-right",
+                        "limelight-back"
         };
 
         public static final double[] kAmbiguityThresholds = {

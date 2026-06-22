@@ -4,6 +4,7 @@ import frc.robot.RobotMap;
 // import frc.robot.Utils.SwerveUtils;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SwerveConstants;
+import frc.robot.Utils.SwerveUtils;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -137,6 +138,10 @@ public class Swerve extends SubsystemBase {
                 return swervePoseEstimator.getEstimatedPosition();
         }
 
+        public Translation2d getTranslation(){
+                return getPose().getTranslation();
+        }
+
         public void setPose(Pose2d pose) {
                 swervePoseEstimator.resetPosition(getGyroYaw(), getModulePositions(), pose);
         }
@@ -213,7 +218,7 @@ public class Swerve extends SubsystemBase {
 
         @Override
         public void periodic() {
-                // SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, gyro);
+                SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, gyro);
                 swervePoseEstimator.update(getGyroYaw(), getModulePositions());
                 displayDashboard();
         }
