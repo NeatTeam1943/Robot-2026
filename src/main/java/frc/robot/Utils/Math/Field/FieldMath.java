@@ -5,7 +5,7 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
-import frc.robot.Constants.FieldConstans;
+import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.MathConstants;
 
 public class FieldMath {
@@ -57,11 +57,11 @@ public class FieldMath {
 	}
 
 	public static double mirrorX(double x) {
-		return FieldConstans.kFieldLength - x;
+		return FieldConstants.LENGTH_METERS - x;
 	}
 
 	public static double mirrorY(double y) {
-		return FieldConstans.kFieldWidth - y;
+		return FieldConstants.WIDTH_METERS - y;
 	}
 
 	public static Pose2d mirror(Pose2d pose2d, boolean mirrorX, boolean mirrorY, AngleTransform angleTransform) {

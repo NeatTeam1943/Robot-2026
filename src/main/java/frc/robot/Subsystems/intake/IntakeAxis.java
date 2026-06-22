@@ -77,6 +77,8 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
       wasFolded = false;
     }
     SmartDashboard.putNumber(DashboardConstants.IntakeConstants.kintakeencoder, getIntakeAxisPosition());
+    SmartDashboard.putBoolean("Port " + RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort + "/IntakeAxis",
+        mIntakeFoldedMagnetSwitch.get());
   }
 
   public void close() {

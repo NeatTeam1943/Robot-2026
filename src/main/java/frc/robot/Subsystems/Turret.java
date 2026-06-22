@@ -2,11 +2,13 @@ package frc.robot.Subsystems;
 
 import java.io.Closeable;
 
+import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.DutyCycle;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
@@ -33,32 +35,11 @@ public class Turret extends SubsystemBase implements Closeable {
         SmartDashboard.putNumber("Turret Speed:", speed);
         SmartDashboard.putBoolean("IsAtBase:", isAtBase());
         SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        if ((speed < 0 && (!isAtBase() && getPositionInDegrees() > 0)) || (speed > 0 && (getPositionInDegrees() < 90.0))) {
-            mMotor.set(speed);
-        } else {
-            mMotor.set(0);
-        }
-        // if (speed < 0) {
-        //     if (!isAtBase() && getPositionInDegrees() > 0) {
-        //         SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        //         SmartDashboard.putString("If state:", "if");
-        //         mMotor.set(speed > 0 ? 0 : speed);
-        //     }
-        // } else if (speed > 0) {
-        //     if (getPositionInDegrees() < 90.0) {
-        //         SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        //         SmartDashboard.putString("If state:", "ifelse");
-        //         mMotor.set(speed < 0 ? 0 : speed);
-        //     }
-        // } else {
-        //     SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        //     SmartDashboard.putString("If state:", "else");
-        //     mMotor.set(0);
-        // }
+        mMotor.setControl(new DutyCycleOut(speed));
     }
 
     public void setTargetAngle(double targetAngle) {
-        targetAngle = convertToValidAngle(targetAngle) * TurretConstants.kMagicNumber;
+        targetAngle = convertToValidAngle(targetAngle);
         mMotor.setControl(new MotionMagicExpoDutyCycle(0).withPosition(targetAngle));
     }
 
@@ -92,6 +73,7 @@ public class Turret extends SubsystemBase implements Closeable {
 
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValueKey, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValueKey, mMotor.get());
+        SmartDashboard.putBoolean("Port " + RobotMap.TurretMap.kResetSwitchPort +  "/Turret", mResetSwitch.get());
     }
 
     @Override
