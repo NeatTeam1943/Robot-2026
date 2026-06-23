@@ -14,6 +14,7 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.RobotMap;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.MathConstants;
 import frc.robot.Constants.ShooterConstants;
@@ -62,7 +63,8 @@ public class Shooter extends SubsystemBase implements Closeable {
   public void periodic() {
     SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShooterRpsKey, getCurrentRps());
     SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShootersRpmKey, getCurrentRpm());
-    
+    SmartDashboard.putBoolean("Port " + RobotMap.ShooterMap.kBallDetectorSwitchPort + "/Shooter", mBallDetectorSwitch.get());
+
   }
 
   @Override

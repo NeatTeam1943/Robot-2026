@@ -3,6 +3,7 @@ package frc.robot;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
 
+import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -16,6 +17,7 @@ import frc.robot.Commands.IntakeCommands.FoldIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
+import frc.robot.Commands.SwerveCommands.LimelightSwerve;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToEndShooter;
 import frc.robot.Commands.Transport.TransportStorage;
@@ -28,6 +30,8 @@ import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
+import frc.robot.Constants.FieldConstants;
+import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.ShooterConstants;
 import frc.robot.Subsystems.Climber;
@@ -98,6 +102,8 @@ public class RobotContainer {
 	/**
 	 * Creates a command that resets all subsystems in parallel.
 	 */
+
+	 
 	public Command resetAll() {
 		return Commands.parallel(
 				Commands.runOnce(() -> {
@@ -156,12 +162,14 @@ public class RobotContainer {
 
 		mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
 
+		mDriverController.b().whileTrue(LimelightSwerve.AlignInFrontOfTag(mSwerve));
+
 		/* Mechanic Controller Buttons */
 
 		mMechController.a().whileTrue(
 				new TransportStorage(mStorageTransporter)
 						.alongWith(new NeckEndToEndShooter(mNeckTransport))
-						.alongWith(SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter,
+						.alongWith(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
 								() -> mMechController.getLeftY())));
 		mMechController.y().onTrue(Rotate.zeroTurret(mTurret));
 
@@ -172,9 +180,11 @@ public class RobotContainer {
 		/* Climb Manual Control */
 
 		// mMechController.povUp()
-		// 		.whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () -> mClimber.climb(0), mClimber));
+		// .whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () ->
+		// mClimber.climb(0), mClimber));
 		// mMechController.povDown()
-		// 		.whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () -> mClimber.climb(0), mClimber));
+		// .whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () ->
+		// mClimber.climb(0), mClimber));
 
 		/* Climb Automatic Control */
 
@@ -192,50 +202,5 @@ public class RobotContainer {
 
 		mMechController.leftBumper().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
-
-		mMechController.rightBumper().whileTrue(
-				Commands.either(SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter, () -> 5),
-						SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter, mMechController::getRightY),
-						() -> {
-							System.out.println("Using Velocity Voltage Control");
-							return mMechController.getRightY() < ShooterConstants.Tolerance.kFeedForward;
-						}));
-
-		mMechController.x().whileTrue(new IntakeCommand(mIntake, ()-> 0.4));
-
-		 mMechController.y().whileTrue(new RunCommand(() -> mStorageTransporter.transportStorage(1), mStorageTransporter));
-
-		 mMechController.b().whileTrue(new TransportToNeckEnd(mNeckTransport));
-
-		 mMechController.rightTrigger().whileTrue(new TransportStorage(mStorageTransporter));
-
-		 mMechController.leftTrigger().whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations)); //to constant
-		 mMechController.povDown().whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
-	
-		 mMechController.start().whileTrue(Rotate.zeroTurret(mTurret));
-
-		mMechController.b().whileTrue(IntakeRotation.foldIntakeAxis(mIntakeAxis));
-
-		// mMechController.povUp().whileTrue(
-			//	IntakeRotation.rotateIntakeToPosition(mIntakeAxis, IntakeConstants.IntakeAxisConstants.kExtendedAngle));
-			// mMechController.povDown().whileTrue(
-			// 	IntakeRotation.rotateIntakeToPosition(mIntakeAxis, 0)); // no constans
-
-		mMechController.povLeft().whileTrue(new RunCommand(() -> {
-			mIntakeAxis.foldIntake(-0.05);
-		}, mIntakeAxis));
-		
-		mMechController.povRight().whileTrue(new RunCommand(() -> {
-			mIntakeAxis.foldIntake(0.05);
-		}, mIntakeAxis));
-
-		// mMechController.start().whileTrue(SpinShooter.VelocityVoltageSpeedSupplierCommand(mShooter,
-		// 		new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRps ))); //difrent binding
-
-		// Mechanism bindings:
-		// Left bumper: run the designated (tag-based) velocity-to-hub command while held
-		
-		mMechController.leftBumper().whileTrue(
-			SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
 	}
 }
