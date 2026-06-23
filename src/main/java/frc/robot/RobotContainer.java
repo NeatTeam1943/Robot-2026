@@ -30,6 +30,8 @@ import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToEndShooter;
 import frc.robot.Commands.Transport.NeckEndToStartShooter;
+import frc.robot.Commands.Transport.ReverseNeckTransport;
+import frc.robot.Commands.Transport.ReverseTransportStorage;
 import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Commands.TurretCommands.Rotate;
@@ -104,7 +106,6 @@ public class RobotContainer {
 		// () -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
 		mTurret.setDefaultCommand(Rotate
 				.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
-
 	}
 
 	public Command getAutonomousCommand() {
@@ -189,41 +190,39 @@ public class RobotContainer {
 						.alongWith(new NeckEndToEndShooter(mNeckTransport))
 						.alongWith(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
 								() -> mMechController.getLeftY())));
-		mMechController.y().onTrue(Rotate.zeroTurret(mTurret));
 
-		mMechController.x().whileTrue(
-				new TransportStorage(mStorageTransporter)
-						.alongWith(new NeckEndToEndShooter(mNeckTransport)));
-
-		/* Climb Manual Control */
-
-		// mMechController.povUp()
-		// .whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () ->
-		// mClimber.climb(0), mClimber));
-		// mMechController.povDown()
-		// .whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () ->
-		// mClimber.climb(0), mClimber));
-
-		/* Climb Automatic Control */
-
-		mMechController.povUp()
-				.onTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
-		mMechController.povDown()
-				.onTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
-
-		mMechController.povRight().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis,
-				IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
-		mMechController.povLeft().onTrue(new FoldIntakeAxisCommand(mIntakeAxis));
+		mMechController.y().whileTrue(new TransportStorage(mStorageTransporter));
 
 		mMechController.b().onTrue(IntakeToggle.openCloseSelection(mIntakeAxis));
+
+		mMechController.povDown().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis,
+				IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
+
+		mMechController.povUp().onTrue(new FoldIntakeAxisCommand(mIntakeAxis));
+
+		mMechController.povRight()
+				.onTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
+				
+		mMechController.povLeft()
+				.onTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 
 		mMechController.rightBumper().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
 						.alongWith(new TransportStorage(mStorageTransporter)));
 
 		mMechController.leftBumper().whileTrue(
-				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
+				new IntakeCommand(mIntake, () -> -IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed).alongWith(new ReverseTransportStorage(mStorageTransporter)));
+		
+		mMechController.back().whileTrue(new ReverseNeckTransport(mNeckTransport));
 
-		mMechController.leftTrigger().whileTrue(new NeckEndToEndShooter(mNeckTransport));
+		mMechController.start().onTrue(Rotate.zeroTurret(mTurret));
+		
+		//Backups:
+
+		//mIntakeAxis.setDefaultCommand(IntakeRotation.rotateIntake(mIntakeAxis, () -> mMechController.getLeftY())).unless(!SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup, false));
+
+		//mShooter.setDefaultCommand(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, () -> mMechController.getRightY())).unless(()->!SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false));
+
+
 	}
 }
