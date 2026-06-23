@@ -15,6 +15,14 @@ public class DriverStationUtil {
 		return DriverStationUtil.getAlliance() == DriverStationConstans.kDefaultAlliance;
 	}
 
+	public static boolean isBlueAlliance() {
+		return getAlliance().equals(DriverStation.Alliance.Blue);
+	}
+
+	public static boolean isRedAlliance() {
+		return !isBlueAlliance();
+	}
+
 	public static boolean isConnectedToFMS() {
 		return DriverStation.isFMSAttached();
 	}

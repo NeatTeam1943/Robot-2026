@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj.event.EventLoop;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.robot.Commands.TurretCommands.Rotate;
 
 /**
  * The VM is configured to automatically run this class, and to call the
@@ -107,8 +108,9 @@ public class Robot extends TimedRobot {
 
   @Override
   public void teleopInit() {
+    Rotate.zeroTurret(m_robotContainer.getTurret());  
     m_robotContainer.resetAll().schedule();
-
+    
     if (m_autonomousCommand != null) {
       m_autonomousCommand.cancel();
     }

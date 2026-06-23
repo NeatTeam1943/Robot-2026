@@ -49,7 +49,7 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
   }
 
   public boolean isExtended() {
-    return getIntakeAxisPosition() >= IntakeConstants.IntakeAxisConstants.kExtendedAngle;
+    return Math.abs(getIntakeAxisPosition()) >= IntakeConstants.IntakeAxisConstants.kExtendedAngle;
   }
 
   private void setAxisEncoderValue(double position) {
@@ -77,12 +77,16 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
       wasFolded = false;
     }
     SmartDashboard.putNumber(DashboardConstants.IntakeConstants.kintakeencoder, getIntakeAxisPosition());
-    SmartDashboard.putBoolean("Port " + RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort + "/IntakeAxis",
-        mIntakeFoldedMagnetSwitch.get());
+    SmartDashboard.putBoolean("axismagnet", isFolded());
   }
 
   public void close() {
     mAxisMotor.close();
     mIntakeFoldedMagnetSwitch.close();
   }
+
+public void foldIntake(double d) {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'foldIntake'");
+}
 }

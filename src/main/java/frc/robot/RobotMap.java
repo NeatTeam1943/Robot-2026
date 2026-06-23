@@ -13,13 +13,6 @@ public final class RobotMap {
                 public static final int kEntryPhotoSwitchPort = 3;
         }
 
-        public static class ShooterMap {
-                public static final int kMasterMotorPort = 6;
-                public static final int kFollowerMotorPort = 7;
-                public static final int kBallDetectorSwitchPort = 2; 
-
-        }
-        
         public final static class ClimbMap {
                 public static final double threshold = 1; // to be added
                 public static final int kMotorPort = 55;
@@ -30,12 +23,12 @@ public final class RobotMap {
         }
 
         public static class TurretMap {
-                public static final int kMotorPort = 3;
+                public static final int kMotorPort = 1;
 
                 public static final double kMotorToGearBoxRatio = 1.0 / 12.0; // this is the gear ratio from the motor
                                                                               // to
                                                                               // the turret axis
-                public static final double kSmallToBigGearRatio = 1.0 / 10.0 ; // this is the gear ratio from the small
+                public static final double kSmallToBigGearRatio = 1.0 / 10.0; // this is the gear ratio from the small
                                                                               // gear
                                                                               // to the big gear
 
@@ -47,7 +40,7 @@ public final class RobotMap {
                 public static final double kMinTurretRotationDegrees = 0;
                 public static final double kMaxTurretRotationDegrees = 90;
 
-                public static final int kResetSwitchPort = 1; 
+                public static final int kResetSwitchPort = 4;
         }
 
         public static class StorageTransportConstants {
@@ -158,5 +151,11 @@ public final class RobotMap {
                         public static final FeedbackConfigs kIntakeAxisMotorFeedbackConfigs = new FeedbackConfigs()
                                         .withSensorToMechanismRatio(kSensorToMechanisemRatio);
                 }
+        }
+
+        public static class ShooterMap {
+                public static final int kMasterMotorPort = 6;
+                public static final int kFollowerMotorPort = 7;
+                public static final int kBallDetectorSwitchPort = 2;
         }
 }
