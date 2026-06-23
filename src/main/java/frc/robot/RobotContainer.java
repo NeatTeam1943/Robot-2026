@@ -105,6 +105,12 @@ public class RobotContainer {
 		mTurret.setDefaultCommand(Rotate
 				.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
 
+		mIntakeAxis.setDefaultCommand(Commands
+				.run(() -> mIntakeAxis.moveIntake(IntakeAxisConstants.IntakeAxisSpeeds.kIntakeStallSpeed), mIntakeAxis)
+				.until(() -> !mIntakeAxis.isFolded()));
+
+		mClimber.setDefaultCommand(Commands.run(() -> mClimber.climb(mMechController.getLeftY()), mClimber)
+				.unless(() -> Math.abs(mMechController.getLeftY()) < 0.1));
 	}
 
 	public Command getAutonomousCommand() {
@@ -126,6 +132,7 @@ public class RobotContainer {
 					mSwerve.resetModulesToAbsolute();
 					mSwerve.setPose(new Pose2d());
 				}, mSwerve),
+
 				Commands.runOnce(() -> mShooter.shoot(0), mShooter),
 				Commands.runOnce(() -> mIntake.intake(0), mIntake),
 				Commands.runOnce(() -> mIntakeAxis.stopAxis(), mIntakeAxis),

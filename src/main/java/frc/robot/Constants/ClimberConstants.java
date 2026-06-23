@@ -5,7 +5,7 @@ public final class ClimberConstants {
     public final static double kP = 0.07;
     public final static double kI = 0.0;
     public final static double kD = 0.0;
-    public final static double kClosedRotations = 0;
-    public final static double kOpenedRotations = 120; // TODO: tune these values after a reset encoder switch is
-                                                          // added
+    public final static double kClosedRotations = -150;
+    public final static double kOpenedRotations = 0; // TODO: tune these values after a reset encoder switch is
+                                                     // added
 }
