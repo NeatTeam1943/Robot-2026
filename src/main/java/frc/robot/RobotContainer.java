@@ -169,7 +169,7 @@ public class RobotContainer {
 		mMechController.a().whileTrue(
 				new TransportStorage(mStorageTransporter)
 						.alongWith(new NeckEndToEndShooter(mNeckTransport))
-						.alongWith(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
+						.alongWith(SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter,
 								() -> mMechController.getLeftY())));
 		mMechController.y().onTrue(Rotate.zeroTurret(mTurret));
 
