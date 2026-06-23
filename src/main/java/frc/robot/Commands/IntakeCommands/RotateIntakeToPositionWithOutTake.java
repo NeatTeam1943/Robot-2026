@@ -4,8 +4,6 @@
 
 package frc.robot.Commands.IntakeCommands;
 
-import java.security.PrivateKey;
-
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Subsystems.intake.Intake;

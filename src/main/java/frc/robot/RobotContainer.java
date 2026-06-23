@@ -1,3 +1,4 @@
+
 package frc.robot;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
@@ -180,7 +181,7 @@ public class RobotContainer {
 		mMechController.a().whileTrue(
 				new TransportStorage(mStorageTransporter)
 						.alongWith(new NeckEndToEndShooter(mNeckTransport))
-						.alongWith(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, () -> 1))); //filler
+						.alongWith(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, () -> -1))); //filler
 
 		mMechController.x().whileTrue(
 				new TransportStorage(mStorageTransporter)
@@ -196,12 +197,12 @@ public class RobotContainer {
 		/* Climb Automatic Control */
 
 		mMechController.povUp()
-		.whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
+		.onTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
 		mMechController.povDown()
-		.whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
+		.onTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 
 		mMechController.povRight().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis, IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
-		mMechController.povLeft().onTrue(new FoldIntakeToPositionWithOutTake(mIntakeAxis, mIntake));
+		mMechController.povLeft().onTrue(new FoldIntakeAxisCommand(mIntakeAxis ));
 
 		mMechController.rightBumper().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
@@ -209,5 +210,7 @@ public class RobotContainer {
 
 		mMechController.leftBumper().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
+
+		mMechController.leftTrigger().whileTrue(new NeckEndToEndShooter(mNeckTransport));
 	}
 }

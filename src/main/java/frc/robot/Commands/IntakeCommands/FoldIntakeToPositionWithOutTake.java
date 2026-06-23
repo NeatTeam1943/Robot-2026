@@ -13,7 +13,6 @@ public class FoldIntakeToPositionWithOutTake extends Command {
   public FoldIntakeToPositionWithOutTake(IntakeAxis intakeAxis, Intake intake) {
     addRequirements(intakeAxis, intake);
     mIntakeAxis = intakeAxis;
-    mIntake = intake;
   }
 
   @Override
