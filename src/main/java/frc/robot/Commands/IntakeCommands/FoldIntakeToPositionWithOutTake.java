@@ -13,14 +13,13 @@ public class FoldIntakeToPositionWithOutTake extends Command {
   public FoldIntakeToPositionWithOutTake(IntakeAxis intakeAxis, Intake intake) {
     addRequirements(intakeAxis, intake);
     mIntakeAxis = intakeAxis;
-    mIntake = intake;
   }
 
   @Override
   public void initialize() {
     mIntake.intake(0);
     mIntakeAxis.moveIntake(0);
-  }
+  } 
 
   @Override
   public void execute() {

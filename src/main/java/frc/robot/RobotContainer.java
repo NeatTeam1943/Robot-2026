@@ -1,3 +1,4 @@
+
 package frc.robot;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
@@ -202,12 +203,12 @@ public class RobotContainer {
 		/* Climb Automatic Control */
 
 		mMechController.povUp()
-		.whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
+		.onTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
 		mMechController.povDown()
-		.whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
+		.onTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 
 		mMechController.povRight().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis, IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
-		mMechController.povLeft().onTrue(new FoldIntakeToPositionWithOutTake(mIntakeAxis, mIntake));
+		mMechController.povLeft().onTrue(new FoldIntakeAxisCommand(mIntakeAxis ));
 
 		mMechController.rightBumper().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
@@ -215,5 +216,7 @@ public class RobotContainer {
 
 		mMechController.leftBumper().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
+
+		mMechController.leftTrigger().whileTrue(new NeckEndToEndShooter(mNeckTransport));
 	}
 }
