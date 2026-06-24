@@ -55,7 +55,8 @@ import frc.robot.Subsystems.intake.IntakeAxis;
 @SuppressWarnings("unused")
 
 /**
- * Cleaned RobotContainer: initializes controllers, subsystems, default commands, button bindings and auto chooser.
+ * Cleaned RobotContainer: initializes controllers, subsystems, default
+ * commands, button bindings and auto chooser.
  */
 public class RobotContainer {
 
@@ -150,8 +151,7 @@ public class RobotContainer {
 					mSwerve.resetModulesToAbsolute();
 					mSwerve.setPose(new Pose2d());
 				}, mSwerve),
-
-				Commands.runOnce(() -> mShooter.shoot(0), mShooter),
+				Commands.runOnce(() -> mShooter.stopFlywheel(), mShooter),
 				Commands.runOnce(() -> mIntake.intake(0), mIntake),
 				Commands.runOnce(() -> mIntakeAxis.stopAxis(), mIntakeAxis),
 				Rotate.zeroTurret(mTurret),
@@ -201,16 +201,16 @@ public class RobotContainer {
 
 		mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
 
-		mDriverController.b().whileTrue(LimelightSwerve.AlignInFrontOfTag(mSwerve));
+		// mDriverController.b().whileTrue(LimelightSwerve.AlignInFrontOfTag(mSwerve));
 
 		/* Mechanic Controller Buttons */
 
-		mMechController.a().whileTrue(
+		mDriverController.b().whileTrue(
 				new TransportStorage(mStorageTransporter)
 						.alongWith(new NeckEndToEndShooter(mNeckTransport))
-						.alongWith(SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter,
-								() -> mMechController.getLeftY())));
-		mMechController.y().onTrue(Rotate.zeroTurret(mTurret));
+						.alongWith(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier)));
+		mMechController.b().whileTrue(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
+		mMechController.y().whileTrue(SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter, () -> -1));
 
 		mMechController.x().whileTrue(
 				new TransportStorage(mStorageTransporter)
