@@ -98,15 +98,19 @@ public class RobotContainer {
 		mTurret.setDefaultCommand(Rotate
 				.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
 
-		mShooter.setDefaultCommand(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, () -> mMechController.getRightY())
-				.unless(() -> !SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false)));
+		mShooter.setDefaultCommand(
+				SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter, () -> mMechController.getRightY())
+						.unless(() -> !SmartDashboard
+								.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false)));
 
 		mIntakeAxis.setDefaultCommand(IntakeRotation.rotateIntake(mIntakeAxis, () -> mMechController.getLeftY())
-				.unless(() -> !SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup, false)));
+				.unless(() -> !SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup,
+						false)));
 
 		mIntakeAxis.setDefaultCommand(Commands
-                .run(() -> mIntakeAxis.moveIntake(IntakeAxisConstants.IntakeAxisSpeeds.kIntakeStallSpeed), mIntakeAxis));
-		}
+				.run(() -> mIntakeAxis.moveIntake(IntakeAxisConstants.IntakeAxisSpeeds.kIntakeStallSpeed),
+						mIntakeAxis));
+	}
 
 	public Command getAutonomousCommand() {
 		return mAutoChooser.getSelected();
@@ -155,7 +159,7 @@ public class RobotContainer {
 		mClimber = new Climber();
 		mStorageTransporter = new StorageTransporter();
 		mNeckTransport = new NeckTransporter();
-		mSpeedByTagSupplier = new SpeedByTagSupplier(mSwerve::getPose);
+		SpeedByTagSupplier mSpeedByTagSupplier = new SpeedByTagSupplier(mSwerve::getPose);
 		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup, false);
 		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false);
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
