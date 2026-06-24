@@ -43,4 +43,9 @@ public class DashboardConstants {
         public static final String kintakeencoder = "intakeencoder";
         
     }
+
+    public static final class BackupKeybindConstants {
+        public static final String kIntakeAxisBackup = "Intake Axis Backup";
+        public static final String kShooterBackup = "Shooter Backup";
+    }
 }

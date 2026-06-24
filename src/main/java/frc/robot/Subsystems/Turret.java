@@ -1,6 +1,8 @@
 package frc.robot.Subsystems;
 
 import java.io.Closeable;
+
+import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
 
@@ -45,34 +47,10 @@ public class Turret extends SubsystemBase implements Closeable {
     }
 
     public void rotateTurret(double speed) {
-        mMotor.set(speed);
-    }
-
-    public void rotateTurretWithLimit(double speed) {
-        if ((speed < 0 && (!isAtBase() && getPositionInDegrees() > 0))
-                || (speed > 0 && (getPositionInDegrees() < 90.0))) {
-            mMotor.set(manualPID(speed));
-        } else {
-            mMotor.set(0);
-        }
-        SmartDashboard.putNumber("Turret Speed", speed);
-        // if (speed < 0) {
-        // if (!isAtBase() && getPositionInDegrees() > 0) {
-        // SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        // SmartDashboard.putString("If state:", "if");
-        // mMotor.set(speed > 0 ? 0 : speed);
-        // }
-        // } else if (speed > 0) {
-        // if (getPositionInDegrees() < 90.0) {
-        // SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        // SmartDashboard.putString("If state:", "ifelse");
-        // mMotor.set(speed < 0 ? 0 : speed);
-        // }
-        // } else {
-        // SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        // SmartDashboard.putString("If state:", "else");
-        // mMotor.set(0);
-        // }
+        SmartDashboard.putNumber("Turret Speed:", speed);
+        SmartDashboard.putBoolean("IsAtBase:", isAtBase());
+        SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
+        mMotor.setControl(new DutyCycleOut(speed));
     }
 
     public void setTargetAngle(double targetAngle) {
@@ -111,6 +89,7 @@ public class Turret extends SubsystemBase implements Closeable {
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValueKey, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValueKey, mMotor.get());
         SmartDashboard.putBoolean("IsAtBase:", isAtBase());
+        SmartDashboard.putBoolean("Port " + RobotMap.TurretMap.kResetSwitchPort + "/Turret", mResetSwitch.get());
     }
 
     @Override

@@ -5,10 +5,8 @@ import frc.robot.Constants.IntakeConstants.IntakeAxisConstants;
 import frc.robot.Subsystems.intake.IntakeAxis;
 
 public class FoldIntakeAxisCommand extends Command {
-  
+
   private IntakeAxis mIntake;
-  private double mTimer;
-  private boolean mFound;
 
   public FoldIntakeAxisCommand(IntakeAxis intake) {
 
@@ -20,20 +18,12 @@ public class FoldIntakeAxisCommand extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    mTimer = 0;
-    mFound = false;
     mIntake.moveIntake(0);
   }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    if(mFound){
-      mTimer += 0.02;
-    }
-    if(!mFound && mIntake.isFolded()){
-      mFound = true;  
-    }
     mIntake.moveIntake(IntakeAxisConstants.IntakeAxisSpeeds.kIntakeFoldSpeed);
   }
 
@@ -46,6 +36,6 @@ public class FoldIntakeAxisCommand extends Command {
   // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    return mTimer > 0.5;
+    return mIntake.isFolded();
   }
 }

@@ -15,10 +15,11 @@ public class Climber extends SubsystemBase {
 
   /** Creates a new Climb. */
   public Climber() {
+
     mMotor = new TalonFX(RobotMap.ClimbMap.kMotorPort);
     resetClimberPosition();
     // mMotor.getConfigurator().apply(InvertedValue.Clockwise_Positive);
-    
+
   }
 
   public void climb(double speed) {

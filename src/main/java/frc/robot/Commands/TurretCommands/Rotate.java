@@ -36,7 +36,7 @@ public class Rotate {
     }
 
     public static Command rotate(SpeedSupplier speedSupplier, Turret turret) {
-        return Commands.run(() -> turret.rotateTurretWithLimit(speedSupplier.getAsDouble()), turret);
+        return Commands.run(() -> turret.rotateTurret(speedSupplier.getAsDouble()), turret);
     }
 
     public static Command zeroTurret(Turret turret) {
