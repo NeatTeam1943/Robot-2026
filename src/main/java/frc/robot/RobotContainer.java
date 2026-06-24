@@ -166,10 +166,13 @@ public class RobotContainer {
 
 		/* Mechanic Controller Buttons */
 
-		mDriverController.b().whileTrue(
-				new TransportStorage(mStorageTransporter)
-						.alongWith(new NeckEndToEndShooter(mNeckTransport))
-						.alongWith(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier)));
+		// mDriverController.b().whileTrue(
+		// new TransportStorage(mStorageTransporter)
+		// .alongWith(new NeckEndToEndShooter(mNeckTransport))
+		// .alongWith(SpinShooter.designetedVelocityToHubCommand(mShooter,
+		// mSpeedByTagSupplier)));
+		mDriverController.b().whileTrue(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier)
+				.alongWith(new NeckEndToEndShooter(mNeckTransport)));
 		mMechController.b().whileTrue(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
 		mMechController.y().whileTrue(SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter, () -> -1));
 
@@ -189,12 +192,13 @@ public class RobotContainer {
 		/* Climb Automatic Control */
 
 		mMechController.povUp()
-		.onTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
+				.onTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
 		mMechController.povDown()
-		.onTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
+				.onTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 
-		mMechController.povRight().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis, IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
-		mMechController.povLeft().onTrue(new FoldIntakeAxisCommand(mIntakeAxis ));
+		mMechController.povRight().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis,
+				IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
+		mMechController.povLeft().onTrue(new FoldIntakeAxisCommand(mIntakeAxis));
 
 		mMechController.rightBumper().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)

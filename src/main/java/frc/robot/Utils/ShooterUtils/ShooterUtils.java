@@ -75,18 +75,6 @@ public class ShooterUtils {
         return rpsValues[last] + slope * (distance - distances[last]);
     }
 
-    private static double clampRps(double rps) {
-        if (rps > ShooterConstants.RpsClass.kMaxRps) {
-            System.err.println("Warning: Desired RPS " + rps + " exceeds maximum of "
-                    + ShooterConstants.RpsClass.kMaxRps + ". Clamping to max.");
-            return ShooterConstants.RpsClass.kMaxRps;
-        }
-        if (rps < 0) {
-            return 0;
-        }
-        return rps;
-    }
-
     /**
      * Minimum horizontal distance for the fixed-angle physics model.
      * Useful when validating whether a shot is geometrically possible.

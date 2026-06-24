@@ -48,10 +48,10 @@ public class ShooterConstants {
          * Distances must be in ascending order.
          */
         public static final double[] kLookupDistancesMeters = {
-                1.0, 1.4, 1.5, 2.0, 2.25, 2.5, 3.0, 3.5, 4.0, 4.5
+                1.0, 1.4, 1.5, 2.0, 2.25, 2.3, 2.5, 3.0, 3.5, 4.0, 4.5
         };
         public static final double[] kLookupRps = {
-                42, 53, 54, 59, 62, 65, 72, 76, 79, 80
+                 42, 53,  54,  58,  61,  61.5, 62,  65,  68,  70,  73
         };
     }
 }
