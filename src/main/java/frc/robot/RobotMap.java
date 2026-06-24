@@ -154,7 +154,7 @@ public final class RobotMap {
                                                                                          // the
 
                         public static final double kSensorToMechanisemRatio = kMotorToGearBoxRatio
-                                        * kPullyToSprocketRatio * kSprocketToIntakeRatio; // TODO : verify this ratio
+                                        * kPullyToSprocketRatio * kSprocketToIntakeRatio;
                         public static final FeedbackConfigs kIntakeAxisMotorFeedbackConfigs = new FeedbackConfigs()
                                         .withSensorToMechanismRatio(kSensorToMechanisemRatio);
                 }
