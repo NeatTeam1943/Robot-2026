@@ -106,7 +106,16 @@ public class RobotContainer {
 		// () -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
 		mTurret.setDefaultCommand(Rotate
 				.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
-	}
+
+		mShooter.setDefaultCommand(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, () -> mMechController.getRightY())
+				.unless(() -> !SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false)));
+
+		mIntakeAxis.setDefaultCommand(IntakeRotation.rotateIntake(mIntakeAxis, () -> mMechController.getLeftY())
+				.unless(() -> !SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup, false)));
+
+		mIntakeAxis.setDefaultCommand(Commands
+                .run(() -> mIntakeAxis.moveIntake(IntakeAxisConstants.IntakeAxisSpeeds.kIntakeStallSpeed), mIntakeAxis));
+		}
 
 	public Command getAutonomousCommand() {
 		return mAutoChooser.getSelected();
@@ -156,6 +165,8 @@ public class RobotContainer {
 		mStorageTransporter = new StorageTransporter();
 		mNeckTransport = new NeckTransporter();
 		mSpeedByTagSupplier = new SpeedByTagSupplier(mSwerve::getPose);
+		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup, false);
+		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false);
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
 		configureAutoChooser();
@@ -202,7 +213,7 @@ public class RobotContainer {
 
 		mMechController.povRight()
 				.onTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
-				
+
 		mMechController.povLeft()
 				.onTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 
@@ -211,18 +222,11 @@ public class RobotContainer {
 						.alongWith(new TransportStorage(mStorageTransporter)));
 
 		mMechController.leftBumper().whileTrue(
-				new IntakeCommand(mIntake, () -> -IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed).alongWith(new ReverseTransportStorage(mStorageTransporter)));
-		
+				new IntakeCommand(mIntake, () -> -IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
+						.alongWith(new ReverseTransportStorage(mStorageTransporter)));
+
 		mMechController.back().whileTrue(new ReverseNeckTransport(mNeckTransport));
 
 		mMechController.start().onTrue(Rotate.zeroTurret(mTurret));
-		
-		//Backups:
-
-		//mIntakeAxis.setDefaultCommand(IntakeRotation.rotateIntake(mIntakeAxis, () -> mMechController.getLeftY())).unless(!SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup, false));
-
-		//mShooter.setDefaultCommand(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, () -> mMechController.getRightY())).unless(()->!SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false));
-
-
 	}
 }
