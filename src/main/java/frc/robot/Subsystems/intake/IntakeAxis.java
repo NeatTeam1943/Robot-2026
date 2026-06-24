@@ -77,7 +77,8 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
       wasFolded = false;
     }
     SmartDashboard.putNumber(DashboardConstants.IntakeConstants.kintakeencoder, getIntakeAxisPosition());
-    SmartDashboard.putBoolean("axismagnet", isFolded());
+    SmartDashboard.putBoolean(DashboardConstants.IntakeConstants.kMagnetPort,
+        mIntakeFoldedMagnetSwitch.get());
   }
 
   public void close() {

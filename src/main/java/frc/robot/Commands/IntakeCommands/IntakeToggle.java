@@ -13,7 +13,10 @@ import frc.robot.Subsystems.intake.IntakeAxis;
 public class IntakeToggle {
 
     public static Command openCloseSelection(IntakeAxis intakeAxis) {
-        return Commands.either(extendCommand(intakeAxis), foldCommand(intakeAxis), intakeAxis::isFolded);
+        return Commands.either(extendCommand(intakeAxis), foldCommand(intakeAxis), () -> {
+            return intakeAxis.isFolded();
+        
+        });
     }
 
     public static Command extendCommand(IntakeAxis intakeAxis) {

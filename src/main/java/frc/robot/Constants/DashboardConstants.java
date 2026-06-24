@@ -1,5 +1,7 @@
 package frc.robot.Constants;
 
+import frc.robot.RobotMap;
+
 public class DashboardConstants {
 
     public static final String kAutoChooserKey = "Auto";
@@ -12,6 +14,9 @@ public class DashboardConstants {
         public static final String kCANcoderKey = " CANcoder";
         public static final String kAngleKey = " Angle";
         public static final String kVelocityKey = " Velocity";
+        public static final String kDistanceFromHub = "Distance From hub";
+        public static final String kMt2Key = "Mt2 - ";
+        public static final String kPoseEstimatorKey = "Pose Estimator - ";
     }
 
     public static final class ClimberConstans {
@@ -39,13 +44,21 @@ public class DashboardConstants {
         public static final String kTagCountKey = "/TagCount";
 
     }
+
     public static final class IntakeConstants {
         public static final String kintakeencoder = "intakeencoder";
-        
+        public static final String kMagnetPort = "Port " + RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort
+                + "/IntakeAxis";
+
     }
 
     public static final class BackupKeybindConstants {
         public static final String kIntakeAxisBackup = "Intake Axis Backup";
         public static final String kShooterBackup = "Shooter Backup";
+    }
+
+    public static final class NeckConstants {
+        public static final String kPhotoSwitchPort = "Port " + RobotMap.NeckTransportMap.kEntryPhotoSwitchPort
+                + " /axisMagnet";
     }
 }

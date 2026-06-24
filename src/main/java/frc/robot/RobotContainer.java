@@ -22,7 +22,6 @@ import frc.robot.Commands.IntakeCommands.ExtendIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.FoldIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.FoldIntakeToPositionWithOutTake;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
-import frc.robot.Commands.IntakeCommands.IntakeCommandByConstant;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.IntakeCommands.IntakeToggle;
 import frc.robot.Commands.IntakeCommands.RotateIntakeToPositionWithOutTake;
@@ -39,7 +38,6 @@ import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.ControllerConstants;
 import frc.robot.Constants.DashboardConstants;
-import frc.robot.Constants.FieldConstans;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.NeckTransportConstants;
 import frc.robot.Constants.ShooterConstants;
@@ -107,15 +105,19 @@ public class RobotContainer {
 		mTurret.setDefaultCommand(Rotate
 				.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
 
-		mShooter.setDefaultCommand(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter, () -> mMechController.getRightY())
-				.unless(() -> !SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false)));
+		mShooter.setDefaultCommand(
+				SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter, () -> mMechController.getRightY())
+						.unless(() -> !SmartDashboard
+								.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false)));
 
 		mIntakeAxis.setDefaultCommand(IntakeRotation.rotateIntake(mIntakeAxis, () -> mMechController.getLeftY())
-				.unless(() -> !SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup, false)));
+				.unless(() -> !SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup,
+						false)));
 
 		mIntakeAxis.setDefaultCommand(Commands
-                .run(() -> mIntakeAxis.moveIntake(IntakeAxisConstants.IntakeAxisSpeeds.kIntakeStallSpeed), mIntakeAxis));
-		}
+				.run(() -> mIntakeAxis.moveIntake(IntakeAxisConstants.IntakeAxisSpeeds.kIntakeStallSpeed),
+						mIntakeAxis));
+	}
 
 	public Command getAutonomousCommand() {
 		return mAutoChooser.getSelected();
@@ -199,8 +201,7 @@ public class RobotContainer {
 		mMechController.a().whileTrue(
 				new TransportStorage(mStorageTransporter)
 						.alongWith(new NeckEndToEndShooter(mNeckTransport))
-						.alongWith(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
-								() -> mMechController.getLeftY())));
+						.alongWith(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier)));
 
 		mMechController.y().whileTrue(new TransportStorage(mStorageTransporter));
 
