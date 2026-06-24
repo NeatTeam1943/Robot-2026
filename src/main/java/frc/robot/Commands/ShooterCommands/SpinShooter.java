@@ -29,9 +29,7 @@ public class SpinShooter {
     public static Command designetedVelocityToHubCommand(Shooter shooter, SpeedByTagSupplier speedByTagSupplier) {
         return Commands.runEnd(
                 () -> {
-                    double distance = FieldMath.distanceToHub(speedByTagSupplier.getRobotPose());
-                    double rps = ShooterUtils.calculateTargetRPS(distance);
-                    SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kDistanceFromHubKey, distance);
+                    double rps = ShooterUtils.calculateTargetRPS(speedByTagSupplier);
                     SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kWantedRpsKey, rps);
                     shooter.setVelocityRps(rps);
                 },

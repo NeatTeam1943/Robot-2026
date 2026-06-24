@@ -40,6 +40,7 @@ public class ShooterConstants {
         public static final double slipFactor = 0.33;
         public static final double secPerMin = 60.0;
         public static final double kMaxRps = 80;
+        public static final double kTreshold = 10;
 
         /**
          * Distance-to-RPS lookup from on-field characterization.
