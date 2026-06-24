@@ -225,7 +225,7 @@ public class Swerve extends SubsystemBase {
         public void periodic() {
                 double distance = FieldMath.distanceToHub(mSpeedByTagSupplier.getRobotPose());
 
-                SmartDashboard.putNumber("Distance from Hub", distance);
+                SmartDashboard.putNumber(DashboardConstants.SwerveKeyConstants.kDistanceFromHub, distance);
                 SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, gyro);
                 swervePoseEstimator.update(getGyroYaw(), getModulePositions());
                 displayDashboard();

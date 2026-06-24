@@ -20,8 +20,6 @@ public class Rotate {
             turret.rotateTurret(controller.getLeftTriggerAxis() - controller.getRightTriggerAxis());
             double fieldRelativeTargetAngle = getFieldRelativeTargetAngle(targetPose, poseSupplier.get());
             double robotRelativeTargetAngle = getRobotRelativeTargetAngle(fieldRelativeTargetAngle, gyro.getAsDouble());
-            SmartDashboard.putNumber("WantedAngle", robotRelativeTargetAngle);
-            SmartDashboard.putString("EstimatedPosition", poseSupplier.get() + " ");
             // turret.setTargetAngle(robotRelativeTargetAngle);
         }, turret);
     }

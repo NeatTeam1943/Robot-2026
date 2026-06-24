@@ -19,35 +19,35 @@ import frc.robot.Utils.Math.Field.FieldMath.AngleTransform;
 public class FieldUtils {
 
 	public static Translation2d getHubMiddle() {
-		return getAllianceRelative(FieldConstants.HUB_MIDDLE);
+		return getAllianceRelative(FieldConstants.kHubMiddle);
 	}
 
 	public static Translation2d getDepotMiddle() {
-		return getAllianceRelative(FieldConstants.DEPOT_MIDDLE);
+		return getAllianceRelative(FieldConstants.kDepotMiddle);
 	}
 
 	public static Translation2d getOutpostMiddle() {
-		return getAllianceRelative(FieldConstants.OUTPOST_MIDDLE);
+		return getAllianceRelative(FieldConstants.kOutpostMiddle);
 	}
 
 	public static Translation2d getTowerMiddle() {
-		return getAllianceRelative(FieldConstants.TOWER_MIDDLE);
+		return getAllianceRelative(FieldConstants.kTowerMiddle);
 	}
 
 	public static Translation2d getTrenchMiddle(AllianceSide side) {
 		return getAllianceRelative(switch (side) {
-			case DEPOT -> FieldConstants.DEPOT_TRENCH_MIDDLE;
-			case OUTPOST -> FieldConstants.OUTPOST_TRENCH_MIDDLE;
+			case DEPOT -> FieldConstants.kDepotTrenchMiddle;
+			case OUTPOST -> FieldConstants.kOutpostTrenchMiddle;
 		});
 	}
 
 	public static Translation2d getBumpMiddle(AllianceSide side) {
 		return getAllianceRelative(switch (side) {
-			case DEPOT -> FieldConstants.DEPOT_BUMP_MIDDLE;
-			case OUTPOST -> FieldConstants.OUTPOST_BUMP_MIDDLE;
+			case DEPOT -> FieldConstants.kDepotBumpMiddle;
+			case OUTPOST -> FieldConstants.kOutpostBumpMiddle;
 		});
 	}
-	
+
 	public static Pose2d getAllianceRelative(Pose2d pose2d) {
 		return new Pose2d(getAllianceRelative(pose2d.getTranslation()), getAllianceRelative(pose2d.getRotation()));
 	}
@@ -71,7 +71,7 @@ public class FieldUtils {
 
 	public static Rotation3d getAllianceRelative(Rotation3d rotation) {
 		return DriverStationUtil.isFieldConventionAlliance()
-			? rotation
-			: FieldMath.transformAngle(rotation, AngleTransform.KEEP, AngleTransform.KEEP, AngleTransform.INVERT);
+				? rotation
+				: FieldMath.transformAngle(rotation, AngleTransform.KEEP, AngleTransform.KEEP, AngleTransform.INVERT);
 	}
 }

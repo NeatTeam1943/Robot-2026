@@ -89,7 +89,6 @@ public class Turret extends SubsystemBase implements Closeable {
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValueKey, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValueKey, mMotor.get());
         SmartDashboard.putBoolean("IsAtBase:", isAtBase());
-        SmartDashboard.putBoolean("Port " + RobotMap.TurretMap.kResetSwitchPort + "/Turret", mResetSwitch.get());
     }
 
     @Override

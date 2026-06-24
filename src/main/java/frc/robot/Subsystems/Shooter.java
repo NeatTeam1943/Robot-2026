@@ -48,7 +48,10 @@ public class Shooter extends SubsystemBase implements Closeable {
     mShooterMaster.set(speed);
   }
 
-  /** Reuses a single VelocityVoltage request so the closed-loop controller stays stable. */
+  /**
+   * Reuses a single VelocityVoltage request so the closed-loop controller stays
+   * stable.
+   */
   public void setVelocityRps(double rps) {
     mVelocityControl.Velocity = rps;
     mVelocityControl.FeedForward = ShooterConstants.VelocityConfigs.kVelocityKV * rps;
@@ -69,7 +72,7 @@ public class Shooter extends SubsystemBase implements Closeable {
   public double getCurrentRps() {
     return mShooterMaster.getVelocity().getValueAsDouble();
   }
-  
+
   public double getCurrentRpm() {
     return mShooterMaster.getVelocity().getValueAsDouble() * MathConstants.kRpsToRpm;
   }
@@ -78,7 +81,6 @@ public class Shooter extends SubsystemBase implements Closeable {
   public void periodic() {
     SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShooterRpsKey, getCurrentRps());
     SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kShootersRpmKey, getCurrentRpm());
-    SmartDashboard.putBoolean("Port " + RobotMap.ShooterMap.kBallDetectorSwitchPort + "/Shooter", mBallDetectorSwitch.get());
 
   }
 

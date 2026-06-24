@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
+import frc.robot.Constants.DashboardConstants;
 
 public class NeckTransporter extends SubsystemBase implements AutoCloseable {
   private SparkMax mMotor;
@@ -37,7 +38,8 @@ public class NeckTransporter extends SubsystemBase implements AutoCloseable {
 
   @Override
   public void periodic() {
-    SmartDashboard.putBoolean("Port " + RobotMap.NeckTransportMap.kEntryPhotoSwitchPort + "/Neck",
+    SmartDashboard.putBoolean(DashboardConstants.NeckConstants.kPhotoSwitchPort,
+    
         mBallInEntranceToShooterSwitch.get());
   }
 }

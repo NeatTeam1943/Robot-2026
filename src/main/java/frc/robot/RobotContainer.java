@@ -2,14 +2,21 @@
 package frc.robot;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
-import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
+import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.robot.RobotMap.ControllerMap;
+import frc.robot.RobotMap.IntakeMap.intake;
+import frc.robot.RobotMap.ClimbMap;
 import frc.robot.Commands.ClimbCommands.Climb;
 import frc.robot.Commands.IntakeCommands.ExtendIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.FoldIntakeAxisCommand;
@@ -18,9 +25,7 @@ import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.IntakeCommands.IntakeToggle;
 import frc.robot.Commands.IntakeCommands.RotateIntakeToPositionWithOutTake;
-import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
-import frc.robot.Commands.SwerveCommands.LimelightSwerve;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToEndShooter;
 import frc.robot.Commands.Transport.NeckEndToStartShooter;
@@ -29,18 +34,15 @@ import frc.robot.Commands.Transport.ReverseTransportStorage;
 import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
 import frc.robot.Commands.TurretCommands.Rotate;
-import frc.robot.Utils.Math.Field.FieldMath;
-import frc.robot.Utils.ShooterUtils.ShooterUtils;
-import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
-import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
+import frc.robot.Constants.ControllerConstants;
 import frc.robot.Constants.DashboardConstants;
-import frc.robot.Constants.FieldConstants;
-import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.IntakeConstants;
-import frc.robot.Constants.IntakeConstants.IntakeAxisConstants;
+import frc.robot.Constants.NeckTransportConstants;
 import frc.robot.Constants.ShooterConstants;
+import frc.robot.Constants.TurretConstants;
+import frc.robot.Constants.IntakeConstants.IntakeAxisConstants;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.NeckTransporter;
 import frc.robot.Subsystems.Shooter;
@@ -48,19 +50,24 @@ import frc.robot.Subsystems.StorageTransporter;
 import frc.robot.Subsystems.Turret;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
-import frc.robot.Subsystems.intake.Intake;
 import frc.robot.Subsystems.intake.IntakeAxis;
+import frc.robot.Subsystems.intake.Intake;
+import frc.robot.Subsystems.Turret;
+import frc.robot.Subsystems.Climber;
+import frc.robot.Subsystems.StorageTransporter;
+import frc.robot.Subsystems.NeckTransporter;
+import frc.robot.Utils.LimelightHelpers;
+import frc.robot.Utils.ShooterUtils.SpeedSupplier;
+import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
+import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 @SuppressWarnings("unused")
 
-/**
- * Cleaned RobotContainer: initializes controllers, subsystems, default
- * commands, button bindings and auto chooser.
- */
 public class RobotContainer {
 
-	private final CommandXboxController mDriverController;
-	private final CommandXboxController mMechController;
+	private CommandXboxController mDriverController;
+	private CommandXboxController mMechController;
 
 	/* Subsystems */
 	private final Swerve mSwerve;
@@ -123,7 +130,6 @@ public class RobotContainer {
 	/**
 	 * Creates a command that resets all subsystems in parallel.
 	 */
-
 	public Command resetAll() {
 		return Commands.parallel(
 				Commands.runOnce(() -> {
@@ -132,7 +138,7 @@ public class RobotContainer {
 					mSwerve.resetModulesToAbsolute();
 					mSwerve.setPose(new Pose2d());
 				}, mSwerve),
-				Commands.runOnce(() -> mShooter.stopFlywheel(), mShooter),
+				Commands.runOnce(() -> mShooter.shoot(0), mShooter),
 				Commands.runOnce(() -> mIntake.intake(0), mIntake),
 				Commands.runOnce(() -> mIntakeAxis.stopAxis(), mIntakeAxis),
 				Rotate.zeroTurret(mTurret),
@@ -142,6 +148,7 @@ public class RobotContainer {
 	}
 
 	public RobotContainer() {
+
 		mDriverController = new CommandXboxController(RobotMap.ControllerMap.DriveController.kDriverControllerPort);
 		mMechController = new CommandXboxController(
 				RobotMap.ControllerMap.MechanismController.kMechanisemControllerPort);
@@ -152,20 +159,20 @@ public class RobotContainer {
 		// mSwerve = new SysidSwerve(); // Use this for sysid testing
 		// comment the first one when testing Sysid Since it won't work otherwise it
 		// will declare 2 motors on same port
-		mSpeedByTagSupplier = new SpeedByTagSupplier(() -> mSwerve.getPose());
+
 		mShooter = new Shooter();
 		mIntake = new Intake();
 		mIntakeAxis = new IntakeAxis();
 		mClimber = new Climber();
 		mStorageTransporter = new StorageTransporter();
 		mNeckTransport = new NeckTransporter();
-		SpeedByTagSupplier mSpeedByTagSupplier = new SpeedByTagSupplier(mSwerve::getPose);
+		mSpeedByTagSupplier = new SpeedByTagSupplier(mSwerve::getPose);
 		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup, false);
 		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false);
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
+		setNamedCommands();
 		configureAutoChooser();
 		configureDefaultCommands();
-		configureAutoChooser();
 		configureButtonBindings();
 	}
 
@@ -175,8 +182,12 @@ public class RobotContainer {
 
 		SmartDashboard.putData(DashboardConstants.kAutoChooserKey, mAutoChooser);
 		/* Game Autos */
+
 		mAutoChooser.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey,
 				new PathPlannerAuto(AutoConstants.AutoNameConstants.kMoveForwardName));
+	}
+
+	private void setNamedCommands() {
 	}
 
 	public void configureButtonBindings() {
@@ -185,36 +196,21 @@ public class RobotContainer {
 
 		mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
 
-		// mDriverController.b().whileTrue(LimelightSwerve.AlignInFrontOfTag(mSwerve));
-
 		/* Mechanic Controller Buttons */
 
-		mDriverController.b().whileTrue(
+		mMechController.a().whileTrue(
 				new TransportStorage(mStorageTransporter)
 						.alongWith(new NeckEndToEndShooter(mNeckTransport))
 						.alongWith(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier)));
-		mMechController.b().whileTrue(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
-		mMechController.y().whileTrue(SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter, () -> -1));
 
-		mMechController.x().whileTrue(
-				new TransportStorage(mStorageTransporter)
-						.alongWith(new NeckEndToEndShooter(mNeckTransport)));
+		mMechController.y().whileTrue(new TransportStorage(mStorageTransporter));
 
-		/* Climb Manual Control */
+		mMechController.b().onTrue(IntakeToggle.openCloseSelection(mIntakeAxis));
 
-		// mMechController.povUp()
-		// .whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () ->
-		// mClimber.climb(0), mClimber));
-		// mMechController.povDown()
-		// .whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () ->
-		// mClimber.climb(0), mClimber));
+		mMechController.povDown().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis,
+				IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
 
-		/* Climb Automatic Control */
-
-		mMechController.povUp()
-				.whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
-		mMechController.povDown()
-				.whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
+		mMechController.povUp().onTrue(new FoldIntakeAxisCommand(mIntakeAxis));
 
 		mMechController.povRight()
 				.onTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));

@@ -4,8 +4,8 @@ import com.ctre.phoenix6.hardware.Pigeon2;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.VisionConstants;
-
 
 public class SwerveUtils {
         public static void megaTagPoseEstimator(SwerveDrivePoseEstimator poseEstimator, Pigeon2 gyro) {
@@ -26,12 +26,15 @@ public class SwerveUtils {
                                                                 VecBuilder.fill(.7, .7, 9999999));
                                                 poseEstimator.addVisionMeasurement(mt2.pose, mt2.timestampSeconds);
 
-                                                SmartDashboard.putString("mt2 - " + llName, mt2.pose.toString());
+                                                SmartDashboard.putString(
+                                                                DashboardConstants.SwerveKeyConstants.kMt2Key + llName,
+                                                                mt2.pose.toString());
                                         }
                                 }
                         }
                 }
 
-                SmartDashboard.putString("poseEstimator - ", poseEstimator.getEstimatedPosition().toString());
+                SmartDashboard.putString(DashboardConstants.SwerveKeyConstants.kPoseEstimatorKey,
+                                poseEstimator.getEstimatedPosition().toString());
         }
 }

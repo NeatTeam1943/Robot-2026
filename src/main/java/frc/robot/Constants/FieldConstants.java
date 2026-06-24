@@ -13,69 +13,69 @@ import frc.robot.Utils.Math.Field.FieldMath.AngleTransform;
 
 public class FieldConstants {
 
-	public static final DriverStation.Alliance RELATIVE_FIELD_CONVENTION_ALLIANCE = DriverStation.Alliance.Blue;
+	public static final DriverStation.Alliance kRelativeFieldConventionAlliance = DriverStation.Alliance.Blue;
 
 	public static boolean isFieldConventionAlliance() {
-		return DriverStationUtil.getAlliance() == RELATIVE_FIELD_CONVENTION_ALLIANCE;
+		return DriverStationUtil.getAlliance() == kRelativeFieldConventionAlliance;
 	}
 
-	public static final double LENGTH_METERS = 16.54048;
-	public static final double WIDTH_METERS = 8.06958;
+	public static final double kLengthMeters = 16.54048;
+	public static final double kWidthMeters = 8.06958;
 
-	public static final Translation2d HUB_MIDDLE = new Translation2d(4.62, 4.03);
-	public static final double HUB_SIDE_LENGTH_METERS = 1.19;
+	public static final Translation2d kHubMiddle = new Translation2d(4.62, 4.03);
+	public static final double kHubSideLengthMeters = 1.19;
 
-	public static final Translation2d FAR_LEFT_HUB_CORNER = HUB_MIDDLE.plus(new Translation2d(0.6, 0.6));
+	public static final Translation2d kFarLeftHubCorner = kHubMiddle.plus(new Translation2d(0.6, 0.6));
 
-	public static final Translation2d DEPOT_MIDDLE = new Translation2d(0.31, 5.97);
-	public static final double DEPOT_Y_AXIS_LENGTH_METERS = 1.0668;
-	public static final double DEPOT_X_AXIS_LENGTH_METERS = 0.6858;
-	public static final double TOWER_Y_AXIS_LENGTH_METERS = 0.82;
+	public static final Translation2d kDepotMiddle = new Translation2d(0.31, 5.97);
+	public static final double kDepotYAxisLengthMeters = 1.0668;
+	public static final double kDepotXAxisLengthMeters = 0.6858;
+	public static final double kTowerYAxisLengthMeters = 0.82;
 
-	public static final Translation2d OUTPOST_MIDDLE = new Translation2d(0, 0.67);
-	public static final Translation2d TOWER_MIDDLE = new Translation2d(0.53, 3.75);
-	public static final Translation2d DEPOT_TRENCH_MIDDLE = new Translation2d(4.62, 7.43);
-	public static final Translation2d OUTPOST_TRENCH_MIDDLE = new Translation2d(4.62, 0.64);
+	public static final Translation2d kOutpostMiddle = new Translation2d(0, 0.67);
+	public static final Translation2d kTowerMiddle = new Translation2d(0.53, 3.75);
+	public static final Translation2d kDepotTrenchMiddle = new Translation2d(4.62, 7.43);
+	public static final Translation2d kOutpostTrenchMiddle = new Translation2d(4.62, 0.64);
 
-	public static final Translation2d DEPOT_BUMP_MIDDLE = new Translation2d(4.62, 5.56);
-	public static final Translation2d OUTPOST_BUMP_MIDDLE = new Translation2d(4.62, 2.51);
+	public static final Translation2d kDepotBumpMiddle = new Translation2d(4.62, 5.56);
+	public static final Translation2d kOutpostBumpMiddle = new Translation2d(4.62, 2.51);
 
-	public static final double MAX_HUB_Y_VALUE = getHubMiddle().getY() + HUB_SIDE_LENGTH_METERS / 2;
-	public static final double MIN_HUB_Y_VALUE = getHubMiddle().getY() - HUB_SIDE_LENGTH_METERS / 2;
+	public static final double kMaxHubYValue = getHubMiddle().getY() + kHubSideLengthMeters / 2;
+	public static final double kMinHubYValue = getHubMiddle().getY() - kHubSideLengthMeters / 2;
 
-	public static final double ALLIANCE_START_LINE_X_VALUE = 4.025;
+	public static final double kAllianceStartLineXValue = 4.025;
 
 	public static Translation2d getHubMiddle() {
-		return getAllianceRelative(HUB_MIDDLE);
+		return getAllianceRelative(kHubMiddle);
 	}
 
 	public static Translation2d getFarLeftHubCorner() {
-		return getAllianceRelative(FAR_LEFT_HUB_CORNER);
+		return getAllianceRelative(kFarLeftHubCorner);
 	}
 
 	public static Translation2d getDepotMiddle() {
-		return getAllianceRelative(DEPOT_MIDDLE);
+		return getAllianceRelative(kDepotMiddle);
 	}
 
 	public static Translation2d getOutpostMiddle() {
-		return getAllianceRelative(OUTPOST_MIDDLE);
+		return getAllianceRelative(kOutpostMiddle);
 	}
 
 	public static Translation2d getTowerMiddle() {
-		return getAllianceRelative(TOWER_MIDDLE);
+		return getAllianceRelative(kTowerMiddle);
 	}
 
 	public static Translation2d getTrenchMiddle(AllianceSide side) {
 		return getAllianceRelative(switch (side) {
-			case DEPOT -> DEPOT_TRENCH_MIDDLE;
-			case OUTPOST -> OUTPOST_TRENCH_MIDDLE;
+			case DEPOT -> kDepotTrenchMiddle;
+			case OUTPOST -> kOutpostTrenchMiddle;
 		});
 	}
 
 	public static Translation2d getBumpMiddle(AllianceSide side) {
 		return getAllianceRelative(switch (side) {
-			case DEPOT -> DEPOT_BUMP_MIDDLE;
-			case OUTPOST -> OUTPOST_BUMP_MIDDLE;
+			case DEPOT -> kDepotBumpMiddle;
+			case OUTPOST -> kOutpostBumpMiddle;
 		});
 	}
 

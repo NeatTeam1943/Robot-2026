@@ -12,10 +12,10 @@ public class FieldMath {
 
 	public enum AngleTransform {
 
-	KEEP,
-	MIRROR_X,
-	MIRROR_Y,
-	INVERT
+		KEEP,
+		MIRROR_X,
+		MIRROR_Y,
+		INVERT
 
 	}
 
@@ -24,7 +24,8 @@ public class FieldMath {
 	}
 
 	public static Translation2d getRelativeTranslation(Pose2d relativeTo, Translation2d toRelative) {
-		return getRelativeTranslation(relativeTo.getTranslation(), toRelative).rotateBy(relativeTo.getRotation().unaryMinus());
+		return getRelativeTranslation(relativeTo.getTranslation(), toRelative)
+				.rotateBy(relativeTo.getRotation().unaryMinus());
 	}
 
 	public static Translation2d getTranslationRelativeToZero(Pose2d relativeTo, Translation2d toRelative) {
@@ -45,11 +46,10 @@ public class FieldMath {
 	}
 
 	public static Rotation3d transformAngle(
-		Rotation3d rotation,
-		AngleTransform rollTransform,
-		AngleTransform pitchTransform,
-		AngleTransform yawTransform
-		) {
+			Rotation3d rotation,
+			AngleTransform rollTransform,
+			AngleTransform pitchTransform,
+			AngleTransform yawTransform) {
 		double roll = transformAngle(Rotation2d.fromRadians(rotation.getX()), rollTransform).getRadians();
 		double pitch = transformAngle(Rotation2d.fromRadians(rotation.getY()), pitchTransform).getRadians();
 		double yaw = transformAngle(Rotation2d.fromRadians(rotation.getZ()), yawTransform).getRadians();
@@ -57,11 +57,11 @@ public class FieldMath {
 	}
 
 	public static double mirrorX(double x) {
-		return FieldConstants.LENGTH_METERS - x;
+		return FieldConstants.kLengthMeters - x;
 	}
 
 	public static double mirrorY(double y) {
-		return FieldConstants.WIDTH_METERS - y;
+		return FieldConstants.kWidthMeters - y;
 	}
 
 	public static Pose2d mirror(Pose2d pose2d, boolean mirrorX, boolean mirrorY, AngleTransform angleTransform) {
