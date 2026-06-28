@@ -14,25 +14,28 @@ import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 
 public class SequentialShooter {
 
-    public static Command SequentialShoot(StorageTransporter storageTransporter, NeckTransporter neckTransport,
-            Shooter shooter, SpeedByTagSupplier speedByTagSupplier) {
-        return SpinShooter.designetedVelocityToHubCommand(shooter, speedByTagSupplier)
-                .until(() -> (shooter.getCurrentRps() > ShooterUtils.calculateTargetRPS(speedByTagSupplier)))
-                .andThen(Commands.parallel(
-                        new TransportStorage(storageTransporter),
-                        new NeckEndToEndShooter(neckTransport),
-                        SpinShooter.designetedVelocityToHubCommand(shooter, speedByTagSupplier)));
-    }
+        public static Command SequentialShoot(StorageTransporter storageTransporter, NeckTransporter neckTransport,
+                        Shooter shooter, SpeedByTagSupplier speedByTagSupplier) {
+                return SpinShooter.designetedVelocityToHubCommand(shooter, speedByTagSupplier)
+                                .unless(() -> (shooter.getCurrentRps() > ShooterUtils.calculateTargetRPS(speedByTagSupplier)))
+                                .andThen(Commands.parallel(
+                                                new TransportStorage(storageTransporter),
+                                                new NeckEndToEndShooter(neckTransport),
+                                                SpinShooter.designetedVelocityToHubCommand(shooter,
+                                                                speedByTagSupplier)));
+        }
 
-    public static Command SequentialShootWithIntakeAxis(StorageTransporter storageTransporter,
-            NeckTransporter neckTransport, Shooter shooter, SpeedByTagSupplier speedByTagSupplier,
-            IntakeAxis intakeAxis) {
-        return SpinShooter.designetedVelocityToHubCommand(shooter, speedByTagSupplier)
-                .until(() -> (shooter.getCurrentRps() > ShooterUtils.calculateTargetRPS(speedByTagSupplier)))
-                .andThen(Commands.parallel(
-                        new TransportStorage(storageTransporter),
-                        new NeckEndToEndShooter(neckTransport),
-                        SpinShooter.designetedVelocityToHubCommand(shooter, speedByTagSupplier),
-                        Commands.repeatingSequence(IntakeToggle.openCloseSelection(intakeAxis))));
-    }
+        public static Command SequentialShootWithIntakeAxis(StorageTransporter storageTransporter,
+                        NeckTransporter neckTransport, Shooter shooter, SpeedByTagSupplier speedByTagSupplier,
+                        IntakeAxis intakeAxis) {
+                return SpinShooter.designetedVelocityToHubCommand(shooter, speedByTagSupplier)
+                                .until(() -> (shooter.getCurrentRps() > ShooterUtils
+                                                .calculateTargetRPS(speedByTagSupplier)))
+                                .andThen(Commands.parallel(
+                                                new TransportStorage(storageTransporter),
+                                                new NeckEndToEndShooter(neckTransport),
+                                                SpinShooter.designetedVelocityToHubCommand(shooter, speedByTagSupplier),
+                                                Commands.repeatingSequence(
+                                                                IntakeToggle.openCloseSelection(intakeAxis))));
+        }
 }

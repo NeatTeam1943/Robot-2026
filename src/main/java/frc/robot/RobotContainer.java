@@ -107,6 +107,14 @@ public class RobotContainer {
 		// mTurret.setDefaultCommand(Rotate
 		// .rotate(() -> (mMechController.getRightTriggerAxis() -
 		// mMechController.getLeftTriggerAxis()), mTurret));
+		// mShooter.setDefaultCommand(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier)
+		// 		.until(() -> (mShooter.getCurrentRps() > ShooterUtils.calculateTargetRPS(mSpeedByTagSupplier)))
+		// 		.andThen(Commands.parallel(
+		// 				new TransportStorage(mStorageTransporter),
+		// 				new NeckEndToEndShooter(mNeckTransport),
+		// 				SpinShooter.designetedVelocityToHubCommand(mShooter,
+		// 						mSpeedByTagSupplier)))
+		// 		.unless(mMechController.rightTrigger()));
 
 		mShooter.setDefaultCommand(
 				SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter, () -> mMechController.getRightY())
@@ -196,40 +204,43 @@ public class RobotContainer {
 
 		/* Driver Controller Buttons */
 
-		// mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
+		mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
 
 		/* Mechanic Controller Buttons */
-		mDriverController.rightTrigger().whileTrue(
-				SequentialShooter.SequentialShoot(mStorageTransporter, mNeckTransport, mShooter, mSpeedByTagSupplier));
+		mMechController.rightTrigger().whileTrue(
+				Commands.repeatingSequence(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier)
+				.until(() -> (mShooter.getCurrentRps() > ShooterUtils.calculateTargetRPS(mSpeedByTagSupplier)))
+				.andThen()));
 
-		// mDriverController.rightTrigger().whileTrue(
+		// mMechController.rightTrigger().whileTrue(
 		// new TransportStorage(mStorageTransporter)
 		// .alongWith(new NeckEndToEndShooter(mNeckTransport))
 		// .alongWith(SpinShooter.designetedVelocityToHubCommand(mShooter,
 		// mSpeedByTagSupplier)));
 
-		mDriverController.b().whileTrue(Commands.parallel(
+		mMechController.b().whileTrue(Commands.parallel(
 				new TransportStorage(mStorageTransporter),
 				new NeckEndToEndShooter(mNeckTransport),
-				SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier),
-				Commands.repeatingSequence(IntakeToggle.openCloseSelection(mIntakeAxis))));
+				SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier)
+		// Commands.repeatingSequence(IntakeToggle.openCloseSelection(mIntakeAxis))
+		));
 
-		mDriverController.y().whileTrue(new TransportStorage(mStorageTransporter));
+		mMechController.y().whileTrue(new TransportStorage(mStorageTransporter));
 
-		mDriverController.a().onTrue(IntakeToggle.openCloseSelection(mIntakeAxis));
+		mMechController.a().onTrue(IntakeToggle.openCloseSelection(mIntakeAxis));
 
-		mDriverController.back().whileTrue(new ReverseNeckTransport(mNeckTransport));
+		mMechController.back().whileTrue(new ReverseNeckTransport(mNeckTransport));
 
-		mDriverController.povDown().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis,
+		mMechController.povDown().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis,
 				IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
 
-		mDriverController.povUp().onTrue(new FoldIntakeAxisCommand(mIntakeAxis));
+		mMechController.povUp().onTrue(new FoldIntakeAxisCommand(mIntakeAxis));
 
-		mDriverController.leftTrigger().whileTrue(
+		mMechController.leftTrigger().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
 						.alongWith(new TransportStorage(mStorageTransporter)));
 
-		mDriverController.leftBumper().whileTrue(
+		mMechController.leftBumper().whileTrue(
 				new IntakeCommand(mIntake, () -> -IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
 						.alongWith(new ReverseTransportStorage(mStorageTransporter)));
 
