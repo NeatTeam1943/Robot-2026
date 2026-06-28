@@ -9,7 +9,6 @@ import com.pathplanner.lib.config.RobotConfig;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import frc.lib.util.COTSTalonFXSwerveConstants;
 
@@ -72,27 +71,27 @@ public class SwerveConstants {
         public static final double kRobotWidth = 0.69;
         public static final double kMOIEstimationConstant = 1 / 12.0;
         public static final double kRobotMOI = kMOIEstimationConstant * kRobotMassKg
-                        * (kRobotLength * kRobotWidth * 2);
+                        * ((kRobotLength * kRobotWidth) * 2);
         public static final double kWheelCOF = 1.2;
         public static final double kDriveMotorReduction = 5.96;
         public static final int kDriveMotorCurrentLimit = 24;
         public static final double kWheelRadiusMeters = Units.inchesToMeters(0.787402);
 
         public static final class PathPlannerTranslationPIDConstants {
-                public static final double kP = 5.0;
+                public static final double kP = 0.1;
                 public static final double kI = 0.0;
                 public static final double kD = 0.0;
         }
 
         public static final class PathPlannerRotationPIDConstants {
-                public static final double kP = 5.0;
+                public static final double kP = 2.0;
                 public static final double kI = 0.0;
                 public static final double kD = 0.0;
         }
 
         // PathPlanner configuration
 
-        public static final double kMaxAutoVelocity = 4.5;
+        public static final double kMaxAutoVelocity = 2.5;
 
         public static final RobotConfig kPPConfig = new RobotConfig(
                         kRobotMassKg,
@@ -161,7 +160,7 @@ public class SwerveConstants {
         public static double kMaxSpeed = 4.5;
 
         /** Radians per Second */
-        public static final double kMaxAngularVelocity = 6.283;
+        public static final double kMaxAngularVelocity = 6.28319;
 
         /* Neutral Modes */
         public static final NeutralModeValue kAngleNeutralMode = NeutralModeValue.Brake;
@@ -176,10 +175,6 @@ public class SwerveConstants {
                 public static final double kPXController = 1;
                 public static final double kPYController = 1;
                 public static final double kPThetaController = 1;
-
-                /* Constraint for the motion profilied robot angle controller */
-                public static final TrapezoidProfile.Constraints kThetaControllerConstraints = new TrapezoidProfile.Constraints(
-                                kMaxAngularSpeedRadiansPerSecond, kMaxAngularSpeedRadiansPerSecondSquared);
         }
 
         public static final class PoseConstants {

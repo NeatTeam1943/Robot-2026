@@ -1,5 +1,6 @@
 package frc.robot;
 
+import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.PathPlannerAuto;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -80,7 +81,7 @@ public class RobotContainer {
 	private final SpeedByTagSupplier mSpeedByTagSupplier;
 
 	/* Path Planner */
-	private SendableChooser<Command> mAutoChooser;
+	private SendableChooser<String> mAutoChooser;
 
 	private void configureDefaultCommands() {
 		mSwerve.setDefaultCommand(
@@ -106,7 +107,7 @@ public class RobotContainer {
 	}
 
 	public Command getAutonomousCommand() {
-		return new PathPlannerAuto(AutoConstants.AutoNameConstants.kMoveForwardName);
+		return AutoBuilder.buildAuto(mAutoChooser.getSelected());
 	}
 
 	/**
@@ -167,13 +168,13 @@ public class RobotContainer {
 		SmartDashboard.putData(DashboardConstants.kAutoChooserKey, mAutoChooser);
 		/* Game Autos */
 
-		mAutoChooser.addOption("None",null);
+		mAutoChooser.addOption(AutoConstants.AutoNameKeyConstants.kNoneKey,null);
 
 		mAutoChooser.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey,
-				new PathPlannerAuto(AutoConstants.AutoNameConstants.kMoveForwardName));
+				AutoConstants.AutoNameConstants.kMoveForwardName);
 
-		mAutoChooser.addOption("Forword with rot",
-				new PathPlannerAuto("Forword with rot"));
+		mAutoChooser.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardWithRotKey,
+				AutoConstants.AutoNameConstants.kMoveForwardWithRotKey);
 	}
 
 	private void setNamedCommands() {
