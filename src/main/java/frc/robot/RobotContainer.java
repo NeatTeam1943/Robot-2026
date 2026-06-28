@@ -107,14 +107,16 @@ public class RobotContainer {
 		// mTurret.setDefaultCommand(Rotate
 		// .rotate(() -> (mMechController.getRightTriggerAxis() -
 		// mMechController.getLeftTriggerAxis()), mTurret));
-		// mShooter.setDefaultCommand(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier)
-		// 		.until(() -> (mShooter.getCurrentRps() > ShooterUtils.calculateTargetRPS(mSpeedByTagSupplier)))
-		// 		.andThen(Commands.parallel(
-		// 				new TransportStorage(mStorageTransporter),
-		// 				new NeckEndToEndShooter(mNeckTransport),
-		// 				SpinShooter.designetedVelocityToHubCommand(mShooter,
-		// 						mSpeedByTagSupplier)))
-		// 		.unless(mMechController.rightTrigger()));
+		// mShooter.setDefaultCommand(SpinShooter.designetedVelocityToHubCommand(mShooter,
+		// mSpeedByTagSupplier)
+		// .until(() -> (mShooter.getCurrentRps() >
+		// ShooterUtils.calculateTargetRPS(mSpeedByTagSupplier)))
+		// .andThen(Commands.parallel(
+		// new TransportStorage(mStorageTransporter),
+		// new NeckEndToEndShooter(mNeckTransport),
+		// SpinShooter.designetedVelocityToHubCommand(mShooter,
+		// mSpeedByTagSupplier)))
+		// .unless(mMechController.rightTrigger()));
 
 		mShooter.setDefaultCommand(
 				SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter, () -> mMechController.getRightY())
@@ -208,10 +210,11 @@ public class RobotContainer {
 
 		/* Mechanic Controller Buttons */
 		mMechController.rightTrigger().whileTrue(
-				Commands.repeatingSequence(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier)
-				.until(() -> (mShooter.getCurrentRps() > ShooterUtils.calculateTargetRPS(mSpeedByTagSupplier)))
-				.andThen()));
-
+				Commands.parallel(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier),
+						Commands.sequence(Commands.waitUntil(() -> (mShooter
+								.getCurrentRps() > ShooterUtils.calculateTargetRPS(mSpeedByTagSupplier) - 10)),
+								Commands.parallel(new TransportStorage(mStorageTransporter),
+										new NeckEndToEndShooter(mNeckTransport)))));
 		// mMechController.rightTrigger().whileTrue(
 		// new TransportStorage(mStorageTransporter)
 		// .alongWith(new NeckEndToEndShooter(mNeckTransport))
