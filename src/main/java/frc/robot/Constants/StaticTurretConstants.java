@@ -4,7 +4,7 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 
 import edu.wpi.first.math.geometry.Translation2d;
 
-public class TurretConstants {
+public class StaticTurretConstants {
 
     public static final double kMagicNumber = 39.13375796178344;
 
@@ -38,8 +38,10 @@ public class TurretConstants {
         // Turret offset from robot center (in meters)
         // X offset: distance from robot center to turret in the X direction
         // Y offset: distance from robot center to turret in the Y direction
-        public static final double kTurretOffsetX = 0.0; // TODO: Measure and update with actual turret offset
-        public static final double kTurretOffsetY = 0.0; // TODO: Measure and update with actual turret offset
+        public static final double kTurretOffsetX = 0.0; // TODO: Measure and update with actual turret offset if even
+                                                         // needed
+        public static final double kTurretOffsetY = 0.0; // TODO: Measure and update with actual turret offset if even
+                                                         // needed
         public static final Translation2d kTurretOffset = new Translation2d(kTurretOffsetX, kTurretOffsetY);
     }
 

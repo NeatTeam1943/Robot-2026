@@ -9,10 +9,11 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.Constants.ControllerConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SwerveConstants;
-import frc.robot.Constants.TurretConstants;
-import frc.robot.Subsystems.Turret;
+import frc.robot.Constants.StaticTurretConstants;
+import frc.robot.Subsystems.StaticTurret;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Utils.AutoAimCalculator;
 
@@ -56,12 +57,17 @@ public class AutoAimCommand {
                         double targetAngle = AutoAimCalculator.calculateAutoAimAngle(botPose);
 
                         swerve.drive(
-                                        new Translation2d(controller.getLeftX() > 0.1 ? controller.getLeftX()
+                                        new Translation2d(controller.getLeftX() > ControllerConstants.kDeadbandReset ? controller.getLeftX()
                                                         * SwerveConstants.AutoAimConstants.kOutPutReductionPrecent : 0,
-                                                        controller.getLeftY() > 0.1 ? controller.getLeftY()
-                                                        * SwerveConstants.AutoAimConstants.kOutPutReductionPrecent : 0),
+                                                        controller.getLeftY() > ControllerConstants.kDeadbandReset ? controller.getLeftY()
+                                                                        * SwerveConstants.AutoAimConstants.kOutPutReductionPrecent
+                                                                        : 0),
                                         rotationController.calculate(
-                                                        (swerve.getGyroYaw().getDegrees() - targetAngle) % 360 / 360.0),
+                                                        (swerve.getGyroYaw().getDegrees() - targetAngle) % 360
+                                                                        / 360.0), /*
+                                                                                   * % 360 because of overflow of gyro
+                                                                                   * / 360 so value is between -1 and 1
+                                                                                   */
                                         false);
 
                         // Dashboard debugging
@@ -73,7 +79,7 @@ public class AutoAimCommand {
 
                         // Calculate distances for debugging
                         Translation2d hubMiddle = frc.robot.Constants.FieldConstants.getHubMiddle();
-                        Translation2d turretPosition = botPose.plus(TurretConstants.AutoAimConstants.kTurretOffset);
+                        Translation2d turretPosition = botPose.plus(StaticTurretConstants.AutoAimConstants.kTurretOffset);
                         double distanceRobotToHub = botPose.getDistance(hubMiddle);
                         double distanceTurretToHub = turretPosition.getDistance(hubMiddle);
 

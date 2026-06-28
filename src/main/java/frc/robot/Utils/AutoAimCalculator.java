@@ -1,7 +1,8 @@
 package frc.robot.Utils;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Translation2d;
-import frc.robot.Constants.TurretConstants;
+import frc.robot.Constants.StaticTurretConstants;
 import frc.robot.Constants.FieldConstants;
 
 /**
@@ -51,7 +52,7 @@ public class AutoAimCalculator {
         Translation2d hubMiddle = FieldConstants.getHubMiddle();
 
         // Calculate turret position: robot center + turret offset (fixed on robot)
-        Translation2d turretPosition = botPose.plus(TurretConstants.AutoAimConstants.kTurretOffset);
+        Translation2d turretPosition = botPose.plus(StaticTurretConstants.AutoAimConstants.kTurretOffset);
 
         // Triangle side A: Distance from robot center to hub middle
         double sideA = botPose.getDistance(hubMiddle);
@@ -61,7 +62,7 @@ public class AutoAimCalculator {
 
         // Triangle side C: The constant turret offset (diagonal distance from robot
         // center to turret)
-        double sideC = TurretConstants.AutoAimConstants.kTurretOffset.getNorm();
+        double sideC = StaticTurretConstants.AutoAimConstants.kTurretOffset.getNorm();
 
         // Apply law of cosines to find the angle at the robot center
         // C² = A² + B² - 2AB·cos(angle)
@@ -69,7 +70,7 @@ public class AutoAimCalculator {
         double cosineAngle = calculateCosineFromLawOfCosines(sideA, sideB, sideC);
 
         // Clamp to valid range for acos [-1, 1]
-        cosineAngle = Math.max(-1.0, Math.min(1.0, cosineAngle));
+        cosineAngle = MathUtil.clamp(cosineAngle, -1.0, 1.0);
 
         // Get the angle using inverse cosine (result in radians)
         double angleFromLawOfCosines = Math.acos(cosineAngle);
@@ -124,7 +125,7 @@ public class AutoAimCalculator {
      */
     public static double calculateAngleFromSides(double sideA, double sideB, double sideC) {
         double cosineAngle = calculateCosineFromLawOfCosines(sideA, sideB, sideC);
-        cosineAngle = Math.max(-1.0, Math.min(1.0, cosineAngle));
+        cosineAngle = MathUtil.clamp(cosineAngle, -1.0, 1.0);
         return Math.toDegrees(Math.acos(cosineAngle));
     }
 

@@ -66,7 +66,7 @@ public class DashboardConstants {
         public static final String kAutoAimKey = "AutoAim/";
         public static final String kTargetAngleKey = kAutoAimKey + "TargetAngle";
         public static final String kCurrentSwerveAngleKey = kAutoAimKey + "CurrentSwerveAngle";
-        public static final String kIsValidTriangleKey = kAutoAimKey + "IsValidTriangle";
+        public static final String kIsValidTriangleKey = kAutoAimKey + "IsVAalidAutoAimPosition";
         public static final String kDistanceRobotToHubKey = kAutoAimKey + "DistanceRobotToHub";
         public static final String kDistanceSwerveToHubKey = kAutoAimKey + "DistanceSwerveToHub";
         public static final String kSwervePositionKey = kAutoAimKey + "SwervePosition";

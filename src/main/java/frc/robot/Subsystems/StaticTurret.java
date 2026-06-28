@@ -12,19 +12,19 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 import frc.robot.Constants.DashboardConstants;
-import frc.robot.Constants.TurretConstants;
+import frc.robot.Constants.StaticTurretConstants;
 
-public class Turret extends SubsystemBase implements Closeable {
+public class StaticTurret extends SubsystemBase implements Closeable {
 
     private TalonFX mMotor;
     private DigitalInput mResetSwitch;
     private boolean mLastAtBase;
 
-    public Turret() {
+    public StaticTurret() {
         mMotor = new TalonFX(RobotMap.TurretMap.kMotorPort);
         mResetSwitch = new DigitalInput(RobotMap.TurretMap.kResetSwitchPort);
 
-        mMotor.getConfigurator().apply(TurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
+        mMotor.getConfigurator().apply(StaticTurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
 
         mMotor.getConfigurator().apply(RobotMap.TurretMap.feedbackConfigs);
         mLastAtBase = isAtBase();
