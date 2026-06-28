@@ -10,7 +10,8 @@ public class TurretConstants {
 
     public static final class SlotConfigsConstants {
         public static final class Slot0configsConstants {
-            // SlotConfigs are all set in  input/output Units. in dutyCycle/Rps it would be Number/Rps
+            // SlotConfigs are all set in input/output Units. in dutyCycle/Rps it would be
+            // Number/Rps
             public static final double kP = 0.01;
             public static final double kI = 0;
             public static final double kD = 0;
@@ -31,6 +32,15 @@ public class TurretConstants {
                                                // GreenBlitz Code. // In meters
         public static final double kDegreesInCircle = 360;
         public static final Translation2d kHubMiddle = new Translation2d(4.62, 4.03);
+    }
+
+    public static final class AutoAimConstants {
+        // Turret offset from robot center (in meters)
+        // X offset: distance from robot center to turret in the X direction
+        // Y offset: distance from robot center to turret in the Y direction
+        public static final double kTurretOffsetX = 0.0; // TODO: Measure and update with actual turret offset
+        public static final double kTurretOffsetY = 0.0; // TODO: Measure and update with actual turret offset
+        public static final Translation2d kTurretOffset = new Translation2d(kTurretOffsetX, kTurretOffsetY);
     }
 
 }

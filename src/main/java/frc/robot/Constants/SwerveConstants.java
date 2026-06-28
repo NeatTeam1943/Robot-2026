@@ -90,6 +90,14 @@ public class SwerveConstants {
         public static final double kD = 0.0;
     }
 
+    public final class AutoAimConstants {
+        public static final double kP = 0.01;
+        public static final double kI = 0.0;
+        public static final double kD = 0.0;
+        public static final double kToleranceDegrees = 2.0;
+        public static final double kOutPutReductionPrecent = 0.1;
+}
+
     public static final double kMaxAutoVelocity = 4.5;
 
     public static final RobotConfig kPPConfig = new RobotConfig(
