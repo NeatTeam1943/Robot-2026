@@ -30,7 +30,7 @@ public final class RobotMap {
         }
 
         public static class TurretMap {
-                public static final int kMotorPort = 3;
+                public static final int kMotorPort = 1;
 
                 public static final double kMotorToGearBoxRatio = 1.0 / 12.0; // this is the gear ratio from the motor
                                                                               // to
@@ -47,7 +47,7 @@ public final class RobotMap {
                 public static final double kMinTurretRotationDegrees = 0;
                 public static final double kMaxTurretRotationDegrees = 90;
 
-                public static final int kResetSwitchPort = 1; 
+                public static final int kResetSwitchPort = 4; 
         }
 
         public static class StorageTransportConstants {
@@ -154,7 +154,7 @@ public final class RobotMap {
                                                                                          // the
 
                         public static final double kSensorToMechanisemRatio = kMotorToGearBoxRatio
-                                        * kPullyToSprocketRatio * kSprocketToIntakeRatio; // TODO : verify this ratio
+                                        * kPullyToSprocketRatio * kSprocketToIntakeRatio;
                         public static final FeedbackConfigs kIntakeAxisMotorFeedbackConfigs = new FeedbackConfigs()
                                         .withSensorToMechanismRatio(kSensorToMechanisemRatio);
                 }

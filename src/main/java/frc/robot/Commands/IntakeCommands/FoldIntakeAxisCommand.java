@@ -1,16 +1,15 @@
-
 package frc.robot.Commands.IntakeCommands;
+
 import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.Constants.IntakeConstants.IntakeAxisConstants;
 import frc.robot.Subsystems.intake.IntakeAxis;
 
 public class FoldIntakeAxisCommand extends Command {
-  
-  private double mSpeed;
+
   private IntakeAxis mIntake;
 
-  public FoldIntakeAxisCommand(IntakeAxis intake, double speed) {
+  public FoldIntakeAxisCommand(IntakeAxis intake) {
 
-    mSpeed = speed;
     mIntake = intake;
 
     addRequirements(mIntake);
@@ -25,7 +24,7 @@ public class FoldIntakeAxisCommand extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    mIntake.moveIntake(mSpeed);
+    mIntake.moveIntake(IntakeAxisConstants.IntakeAxisSpeeds.kIntakeFoldSpeed);
   }
 
   // Called once the command ends or is interrupted.

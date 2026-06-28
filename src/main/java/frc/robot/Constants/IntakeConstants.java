@@ -13,25 +13,25 @@ public final class IntakeConstants {
 
         public static final class IntakeMotorSpeeds {
             public static final double kIntakeSpeed = 0.5;
-            public static final double kOuttakeForAxisSpeed = -0.3; 
-            public static final double kIntakeForAxisSpeed = 0.3; 
+            public static final double kOuttakeForAxisSpeed = -0.3;
+            public static final double kIntakeForAxisSpeed = 0.3;
         }
     }
 
     public static final class IntakeAxisConstants {
 
-        public static final double kExtendedAngle = 510.1; // TODO: Tune this value for the extended position of the intake
+        public static final double kExtendedAngle = 370;
 
         public static final class IntakeAxisSpeeds {
 
-            public static final double kIntakeExtensionSpeed = 0.5;
-            public static final double kIntakeFoldSpeed = -kIntakeExtensionSpeed;
+            public static final double kIntakeExtensionSpeed = -0.1;
+            public static final double kIntakeFoldSpeed = 0.1;
+            public static final double kIntakeStallSpeed = 0.01;
         }
 
         public static final class AxisMotorSlotConfigs {
 
             public static final class SlotConfigs {
-                // TODO : Tune these values for the axis motor
                 public static final double kP = 0.1;
                 public static final double kI = 0.0;
                 public static final double kD = 0.0; // previous: 0.11

@@ -4,6 +4,9 @@ import frc.robot.RobotMap;
 // import frc.robot.Utils.SwerveUtils;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SwerveConstants;
+import frc.robot.Utils.SwerveUtils;
+import frc.robot.Utils.Math.Field.FieldMath;
+import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveDriveOdometry;
@@ -33,6 +36,7 @@ public class Swerve extends SubsystemBase {
         private Pigeon2 gyro;
         private SwerveDriveKinematics kinematics = new SwerveDriveKinematics(
                         SwerveConstants.kModuleTranslations);
+        private SpeedByTagSupplier mSpeedByTagSupplier;
         // Since we are using a holonomic drivetrain, the rotation component of this
         // pose
         // represents the goal holonomic rotation
@@ -54,8 +58,7 @@ public class Swerve extends SubsystemBase {
 
                 swervePoseEstimator = new SwerveDrivePoseEstimator(SwerveConstants.kSwerveKinematics, getGyroYaw(),
                                 getModulePositions(), new Pose2d());
-                swerveOdometry = new SwerveDriveOdometry(SwerveConstants.kSwerveKinematics, getGyroYaw(),
-                                getModulePositions());
+                mSpeedByTagSupplier = new SpeedByTagSupplier(() -> getPose());
 
         }
 
@@ -141,8 +144,8 @@ public class Swerve extends SubsystemBase {
                 return swervePoseEstimator.getEstimatedPosition();
         }
 
-        public Pose2d getPoseOld() {
-                return swerveOdometry.getPoseMeters(); // TODO: Need to test with both versions
+        public Translation2d getTranslation() {
+                return getPose().getTranslation();
         }
 
         public void setPose(Pose2d pose) {
@@ -226,7 +229,10 @@ public class Swerve extends SubsystemBase {
 
         @Override
         public void periodic() {
-                // SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, gyro);
+                double distance = FieldMath.distanceToHub(mSpeedByTagSupplier.getRobotPose());
+
+                SmartDashboard.putNumber(DashboardConstants.SwerveKeyConstants.kDistanceFromHub, distance);
+                SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, gyro);
                 swervePoseEstimator.update(getGyroYaw(), getModulePositions());
                 displayDashboard();
         }

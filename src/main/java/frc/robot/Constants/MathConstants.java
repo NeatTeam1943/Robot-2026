@@ -11,4 +11,6 @@ public class MathConstants {
 	public static final Rotation2d kQuarterCircle = Rotation2d.fromRotations(0.25);
 
 	public static final Rotation2d kEightCircle = Rotation2d.fromRotations(0.125);
+
+	public static final double kRpsToRpm = 60.0;
 }

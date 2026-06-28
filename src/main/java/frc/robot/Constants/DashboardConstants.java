@@ -1,6 +1,6 @@
 package frc.robot.Constants;
 
-import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
+import frc.robot.RobotMap;
 
 public class DashboardConstants {
 
@@ -14,6 +14,9 @@ public class DashboardConstants {
         public static final String kCANcoderKey = " CANcoder";
         public static final String kAngleKey = " Angle";
         public static final String kVelocityKey = " Velocity";
+        public static final String kDistanceFromHub = "Distance From hub";
+        public static final String kMt2Key = "Mt2 - ";
+        public static final String kPoseEstimatorKey = "Pose Estimator - ";
     }
 
     public static final class ClimberConstans {
@@ -41,8 +44,31 @@ public class DashboardConstants {
         public static final String kTagCountKey = "/TagCount";
 
     }
+
     public static final class IntakeConstants {
-        public static final String kintakeencoder = "/intakeencoder";
-        
+        public static final String kintakeencoder = "intakeencoder";
+        public static final String kMagnetPort = "Port " + RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort
+                + "/IntakeAxis";
+
+    }
+
+    public static final class BackupKeybindConstants {
+        public static final String kIntakeAxisBackup = "Intake Axis Backup";
+        public static final String kShooterBackup = "Shooter Backup";
+    }
+
+    public static final class NeckConstants {
+        public static final String kPhotoSwitchPort = "Port " + RobotMap.NeckTransportMap.kEntryPhotoSwitchPort
+                + " /axisMagnet";
+    }
+
+    public static final class AutoAimConstants {
+        public static final String kAutoAimKey = "AutoAim/";
+        public static final String kTargetAngleKey = kAutoAimKey + "TargetAngle";
+        public static final String kCurrentSwerveAngleKey = kAutoAimKey + "CurrentSwerveAngle";
+        public static final String kIsValidTriangleKey = kAutoAimKey + "IsVAalidAutoAimPosition";
+        public static final String kDistanceRobotToHubKey = kAutoAimKey + "DistanceRobotToHub";
+        public static final String kDistanceSwerveToHubKey = kAutoAimKey + "DistanceSwerveToHub";
+        public static final String kSwervePositionKey = kAutoAimKey + "SwervePosition";
     }
 }

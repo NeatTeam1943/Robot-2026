@@ -91,7 +91,16 @@ public class SwerveConstants {
 
         // PathPlanner configuration
 
+        public final class AutoAimConstants {
+                public static final double kP = 0.2;
+                public static final double kI = 0.0;
+                public static final double kD = 0.0;
+                public static final double kToleranceDegrees = 2.0;
+                public static final double kOutPutReductionPrecent = 0.2;
+        }
+
         public static final double kMaxAutoVelocity = 2.5;
+
 
         public static final RobotConfig kPPConfig = new RobotConfig(
                         kRobotMassKg,

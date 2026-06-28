@@ -16,12 +16,12 @@ import frc.robot.Commands.TurretCommands.Rotate;
 
 public class TurretTest {
 
-    private Turret mTurret;
+    private StaticTurret mTurret;
     private DIOSim mResetSwitchSim;
 
     @BeforeEach
     public void setup() {
-        mTurret = new Turret();
+        mTurret = new StaticTurret();
         mResetSwitchSim = new DIOSim(RobotMap.TurretMap.kResetSwitchPort);
         mResetSwitchSim.setValue(false);
     }
@@ -44,7 +44,7 @@ public class TurretTest {
     @ParameterizedTest
     @MethodSource("convertToValidAngleArguments")
     public void testConvertToValidAngle(double input, double expected) {
-        assert Turret.convertToValidAngle(input) == expected;
+        assert StaticTurret.convertToValidAngle(input) == expected;
     }
 
     static Stream<Arguments> fieldRelativeAngleArguments() {

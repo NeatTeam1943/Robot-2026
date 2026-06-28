@@ -1,3 +1,4 @@
+
 package frc.robot;
 
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -22,36 +23,38 @@ import frc.robot.Commands.IntakeCommands.ExtendIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.FoldIntakeAxisCommand;
 import frc.robot.Commands.IntakeCommands.FoldIntakeToPositionWithOutTake;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
-import frc.robot.Commands.IntakeCommands.IntakeCommandByConstant;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
+import frc.robot.Commands.IntakeCommands.IntakeToggle;
 import frc.robot.Commands.IntakeCommands.RotateIntakeToPositionWithOutTake;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToEndShooter;
 import frc.robot.Commands.Transport.NeckEndToStartShooter;
+import frc.robot.Commands.Transport.ReverseNeckTransport;
+import frc.robot.Commands.Transport.ReverseTransportStorage;
 import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
+import frc.robot.Commands.TurretCommands.AutoAimCommand;
 import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.ControllerConstants;
 import frc.robot.Constants.DashboardConstants;
-import frc.robot.Constants.FieldConstans;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.NeckTransportConstants;
 import frc.robot.Constants.ShooterConstants;
-import frc.robot.Constants.TurretConstants;
+import frc.robot.Constants.StaticTurretConstants;
 import frc.robot.Constants.IntakeConstants.IntakeAxisConstants;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.NeckTransporter;
 import frc.robot.Subsystems.Shooter;
 import frc.robot.Subsystems.StorageTransporter;
-import frc.robot.Subsystems.Turret;
+import frc.robot.Subsystems.StaticTurret;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.intake.IntakeAxis;
 import frc.robot.Subsystems.intake.Intake;
-import frc.robot.Subsystems.Turret;
+import frc.robot.Subsystems.StaticTurret;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.StorageTransporter;
 import frc.robot.Subsystems.NeckTransporter;
@@ -71,7 +74,7 @@ public class RobotContainer {
 	/* Subsystems */
 	private final Swerve mSwerve;
 	// public final SysidSwerve mSwerve; //use this for sysid testing
-	private final Turret mTurret;
+	private final StaticTurret mTurret;
 	private final Shooter mShooter;
 	private final Intake mIntake;
 	public final IntakeAxis mIntakeAxis;
@@ -104,10 +107,26 @@ public class RobotContainer {
 		mTurret.setDefaultCommand(Rotate
 				.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
 
+		mShooter.setDefaultCommand(
+				SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter, () -> mMechController.getRightY())
+						.unless(() -> !SmartDashboard
+								.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false)));
+
+		mIntakeAxis.setDefaultCommand(IntakeRotation.rotateIntake(mIntakeAxis, () -> mMechController.getLeftY())
+				.unless(() -> !SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup,
+						false)));
+
+		mIntakeAxis.setDefaultCommand(Commands
+				.run(() -> mIntakeAxis.moveIntake(IntakeAxisConstants.IntakeAxisSpeeds.kIntakeStallSpeed),
+						mIntakeAxis));
 	}
 
 	public Command getAutonomousCommand() {
 		return AutoBuilder.buildAuto(mAutoChooser.getSelected());
+	}
+
+	public StaticTurret getTurret() {
+		return mTurret;
 	}
 
 	/**
@@ -124,7 +143,7 @@ public class RobotContainer {
 				Commands.runOnce(() -> mShooter.shoot(0), mShooter),
 				Commands.runOnce(() -> mIntake.intake(0), mIntake),
 				Commands.runOnce(() -> mIntakeAxis.stopAxis(), mIntakeAxis),
-				Commands.runOnce(() -> mTurret.rotateTurret(0), mTurret),
+				Rotate.zeroTurret(mTurret),
 				Commands.runOnce(() -> mClimber.resetClimberPosition(), mClimber),
 				Commands.runOnce(() -> mStorageTransporter.transportStorage(0), mStorageTransporter),
 				Commands.runOnce(() -> mNeckTransport.transport(0), mNeckTransport));
@@ -138,7 +157,7 @@ public class RobotContainer {
 
 		/* Subsystems */
 		mSwerve = new Swerve();
-		mTurret = new Turret();
+		mTurret = new StaticTurret();
 		// mSwerve = new SysidSwerve(); // Use this for sysid testing
 		// comment the first one when testing Sysid Since it won't work otherwise it
 		// will declare 2 motors on same port
@@ -150,6 +169,8 @@ public class RobotContainer {
 		mStorageTransporter = new StorageTransporter();
 		mNeckTransport = new NeckTransporter();
 		mSpeedByTagSupplier = new SpeedByTagSupplier(mSwerve::getPose);
+		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup, false);
+		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false);
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
 		configureAutoChooser();
@@ -186,28 +207,23 @@ public class RobotContainer {
 
 		mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
 
+		mDriverController.b().whileTrue(
+				AutoAimCommand.autoAim(mSwerve, () -> mSwerve.getPose().getTranslation(), mDriverController));
 		/* Mechanic Controller Buttons */
 
 		mMechController.a().whileTrue(
 				new TransportStorage(mStorageTransporter)
 						.alongWith(new NeckEndToEndShooter(mNeckTransport))
-						.alongWith(SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
-								() -> mMechController.getLeftY())));
+						.alongWith(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier)));
 
-		mMechController.x().whileTrue(
-				new TransportStorage(mStorageTransporter)
-						.alongWith(new NeckEndToEndShooter(mNeckTransport)));
+		mMechController.y().whileTrue(new TransportStorage(mStorageTransporter));
 
-		/* Climb Manual Control */
+		mMechController.b().onTrue(IntakeToggle.openCloseSelection(mIntakeAxis));
 
-		// mMechController.povUp()
-		// .whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () ->
-		// mClimber.climb(0), mClimber));
-		// mMechController.povDown()
-		// .whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () ->
-		// mClimber.climb(0), mClimber));
+		mMechController.povDown().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis,
+				IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
 
-		/* Climb Automatic Control */
+		mMechController.povUp().onTrue(new FoldIntakeAxisCommand(mIntakeAxis));
 
 		mMechController.povUp()
 				.whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
@@ -223,6 +239,11 @@ public class RobotContainer {
 						.alongWith(new TransportStorage(mStorageTransporter)));
 
 		mMechController.leftBumper().whileTrue(
-				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
+				new IntakeCommand(mIntake, () -> -IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
+						.alongWith(new ReverseTransportStorage(mStorageTransporter)));
+
+		mMechController.back().whileTrue(new ReverseNeckTransport(mNeckTransport));
+
+		mMechController.start().onTrue(Rotate.zeroTurret(mTurret));
 	}
 }

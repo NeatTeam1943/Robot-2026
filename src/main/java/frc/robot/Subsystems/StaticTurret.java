@@ -2,6 +2,7 @@ package frc.robot.Subsystems;
 
 import java.io.Closeable;
 
+import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
 
@@ -11,54 +12,49 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 import frc.robot.Constants.DashboardConstants;
-import frc.robot.Constants.TurretConstants;
+import frc.robot.Constants.StaticTurretConstants;
 
-public class Turret extends SubsystemBase implements Closeable {
+public class StaticTurret extends SubsystemBase implements Closeable {
 
     private TalonFX mMotor;
     private DigitalInput mResetSwitch;
     private boolean mLastAtBase;
 
-    public Turret() {
+    public StaticTurret() {
         mMotor = new TalonFX(RobotMap.TurretMap.kMotorPort);
         mResetSwitch = new DigitalInput(RobotMap.TurretMap.kResetSwitchPort);
 
-        mMotor.getConfigurator().apply(TurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
+        mMotor.getConfigurator().apply(StaticTurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
 
         mMotor.getConfigurator().apply(RobotMap.TurretMap.feedbackConfigs);
         mLastAtBase = isAtBase();
+    }
+
+    public double manualPID(double speed) {
+        double target = 0;
+        if (speed > 0) {
+            target = 90;
+        } else {
+            target = 0;
+        }
+        speed = speed * (Math.abs(target - getPositionInDegrees()) / 90) / 1.0;
+        if (speed < 0.1 && speed > 0) {
+            speed = 0.1;
+        } else if (speed > -0.1 && speed < 0) {
+            speed = -0.1;
+        }
+        return speed;
     }
 
     public void rotateTurret(double speed) {
         SmartDashboard.putNumber("Turret Speed:", speed);
         SmartDashboard.putBoolean("IsAtBase:", isAtBase());
         SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        if ((speed < 0 && (!isAtBase() && getPositionInDegrees() > 0)) || (speed > 0 && (getPositionInDegrees() < 90.0))) {
-            mMotor.set(speed);
-        } else {
-            mMotor.set(0);
-        }
-        // if (speed < 0) {
-        //     if (!isAtBase() && getPositionInDegrees() > 0) {
-        //         SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        //         SmartDashboard.putString("If state:", "if");
-        //         mMotor.set(speed > 0 ? 0 : speed);
-        //     }
-        // } else if (speed > 0) {
-        //     if (getPositionInDegrees() < 90.0) {
-        //         SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        //         SmartDashboard.putString("If state:", "ifelse");
-        //         mMotor.set(speed < 0 ? 0 : speed);
-        //     }
-        // } else {
-        //     SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        //     SmartDashboard.putString("If state:", "else");
-        //     mMotor.set(0);
-        // }
+        mMotor.setControl(new DutyCycleOut(speed));
     }
 
     public void setTargetAngle(double targetAngle) {
-        targetAngle = convertToValidAngle(targetAngle) * TurretConstants.kMagicNumber;
+        targetAngle = convertToValidAngle(targetAngle);
         mMotor.setControl(new MotionMagicExpoDutyCycle(0).withPosition(targetAngle));
     }
 
@@ -92,6 +88,7 @@ public class Turret extends SubsystemBase implements Closeable {
 
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValueKey, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValueKey, mMotor.get());
+        SmartDashboard.putBoolean("IsAtBase:", isAtBase());
     }
 
     @Override
