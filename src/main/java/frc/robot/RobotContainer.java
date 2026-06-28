@@ -33,6 +33,7 @@ import frc.robot.Commands.Transport.ReverseNeckTransport;
 import frc.robot.Commands.Transport.ReverseTransportStorage;
 import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
+import frc.robot.Commands.TurretCommands.AutoAimCommand;
 import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
@@ -196,6 +197,8 @@ public class RobotContainer {
 
 		mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
 
+		mDriverController.b().whileTrue(
+				AutoAimCommand.autoAim(mSwerve, () -> mSwerve.getPose().getTranslation(), mDriverController));
 		/* Mechanic Controller Buttons */
 
 		mMechController.a().whileTrue(

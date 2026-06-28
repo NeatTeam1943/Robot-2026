@@ -35,45 +35,50 @@ import frc.robot.Utils.AutoAimCalculator;
  */
 public class AutoAimCommand {
 
-    /**
-     * Creates a command that automatically aims the turret at the hub.
-     * 
-     * @param turret          The turret subsystem to control
-     * @param botPoseSupplier A supplier that provides the current robot position
-     *                        (from SwervePoseEstimator)
-     * @return A Command that continuously aims the turret at the hub
-     */
-    public static Command autoAim(Swerve swerve, Supplier<Translation2d> botPoseSupplier,
-            CommandXboxController controller) {
-        PIDController rotationController = new PIDController(SwerveConstants.AutoAimConstants.kP,
-                SwerveConstants.AutoAimConstants.kI, SwerveConstants.AutoAimConstants.kD);
-        rotationController.setTolerance(SwerveConstants.AutoAimConstants.kToleranceDegrees);
-        return Commands.run(() -> {
-            Translation2d botPose = botPoseSupplier.get();
-            SmartDashboard.putBoolean(DashboardConstants.AutoAimConstants.kIsValidTriangleKey, false);
+        /**
+         * Creates a command that automatically aims the turret at the hub.
+         * 
+         * @param turret          The turret subsystem to control
+         * @param botPoseSupplier A supplier that provides the current robot position
+         *                        (from SwervePoseEstimator)
+         * @return A Command that continuously aims the turret at the hub
+         */
+        public static Command autoAim(Swerve swerve, Supplier<Translation2d> botPoseSupplier,
+                        CommandXboxController controller) {
+                PIDController rotationController = new PIDController(SwerveConstants.AutoAimConstants.kP,
+                                SwerveConstants.AutoAimConstants.kI, SwerveConstants.AutoAimConstants.kD);
+                rotationController.setTolerance(SwerveConstants.AutoAimConstants.kToleranceDegrees);
+                return Commands.run(() -> {
+                        Translation2d botPose = botPoseSupplier.get();
+                        SmartDashboard.putBoolean(DashboardConstants.AutoAimConstants.kIsValidTriangleKey, false);
 
-            // Calculate the target angle to aim at the hub
-            double targetAngle = AutoAimCalculator.calculateAutoAimAngle(botPose);
+                        // Calculate the target angle to aim at the hub
+                        double targetAngle = AutoAimCalculator.calculateAutoAimAngle(botPose);
 
-            swerve.drive(
-                    new Translation2d(controller.getLeftX() * SwerveConstants.AutoAimConstants.kOutPutReductionPrecent,
-                            controller.getLeftY() * SwerveConstants.AutoAimConstants.kOutPutReductionPrecent),
-                    rotationController.calculate(swerve.getGyroYaw().getDegrees()),
-                    false);
+                        swerve.drive(
+                                        new Translation2d(controller.getLeftX() > 0.1 ? controller.getLeftX()
+                                                        * SwerveConstants.AutoAimConstants.kOutPutReductionPrecent : 0,
+                                                        controller.getLeftY() > 0.1 ? controller.getLeftY()
+                                                        * SwerveConstants.AutoAimConstants.kOutPutReductionPrecent : 0),
+                                        rotationController.calculate(
+                                                        (swerve.getGyroYaw().getDegrees() - targetAngle) % 360 / 360.0),
+                                        false);
 
-            // Dashboard debugging
-            SmartDashboard.putNumber(DashboardConstants.AutoAimConstants.kTargetAngleKey, targetAngle);
-            SmartDashboard.putNumber(DashboardConstants.AutoAimConstants.kCurrentSwerveAngleKey,
-                    swerve.getGyroYaw().getDegrees());
-            SmartDashboard.putString(DashboardConstants.AutoAimConstants.kSwervePositionKey, botPose.toString());
+                        // Dashboard debugging
+                        SmartDashboard.putNumber(DashboardConstants.AutoAimConstants.kTargetAngleKey, targetAngle);
+                        SmartDashboard.putNumber(DashboardConstants.AutoAimConstants.kCurrentSwerveAngleKey,
+                                        swerve.getGyroYaw().getDegrees());
+                        SmartDashboard.putString(DashboardConstants.AutoAimConstants.kSwervePositionKey,
+                                        botPose.toString());
 
-            // Calculate distances for debugging
-            Translation2d hubMiddle = frc.robot.Constants.FieldConstants.getHubMiddle();
-            Translation2d turretPosition = botPose.plus(TurretConstants.AutoAimConstants.kTurretOffset);
-            double distanceRobotToHub = botPose.getDistance(hubMiddle);
-            double distanceTurretToHub = turretPosition.getDistance(hubMiddle);
+                        // Calculate distances for debugging
+                        Translation2d hubMiddle = frc.robot.Constants.FieldConstants.getHubMiddle();
+                        Translation2d turretPosition = botPose.plus(TurretConstants.AutoAimConstants.kTurretOffset);
+                        double distanceRobotToHub = botPose.getDistance(hubMiddle);
+                        double distanceTurretToHub = turretPosition.getDistance(hubMiddle);
 
-            SmartDashboard.putNumber(DashboardConstants.AutoAimConstants.kDistanceRobotToHubKey, distanceRobotToHub);
-        });
-    }
+                        SmartDashboard.putNumber(DashboardConstants.AutoAimConstants.kDistanceRobotToHubKey,
+                                        distanceRobotToHub);
+                });
+        }
 }
