@@ -33,6 +33,7 @@ import frc.robot.Commands.Transport.ReverseNeckTransport;
 import frc.robot.Commands.Transport.ReverseTransportStorage;
 import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
+import frc.robot.Commands.TurretCommands.AutoAimCommand;
 import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
@@ -41,18 +42,18 @@ import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.NeckTransportConstants;
 import frc.robot.Constants.ShooterConstants;
-import frc.robot.Constants.TurretConstants;
+import frc.robot.Constants.StaticTurretConstants;
 import frc.robot.Constants.IntakeConstants.IntakeAxisConstants;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.NeckTransporter;
 import frc.robot.Subsystems.Shooter;
 import frc.robot.Subsystems.StorageTransporter;
-import frc.robot.Subsystems.Turret;
+import frc.robot.Subsystems.StaticTurret;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.intake.IntakeAxis;
 import frc.robot.Subsystems.intake.Intake;
-import frc.robot.Subsystems.Turret;
+import frc.robot.Subsystems.StaticTurret;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.StorageTransporter;
 import frc.robot.Subsystems.NeckTransporter;
@@ -72,7 +73,7 @@ public class RobotContainer {
 	/* Subsystems */
 	private final Swerve mSwerve;
 	// public final SysidSwerve mSwerve; //use this for sysid testing
-	private final Turret mTurret;
+	private final StaticTurret mTurret;
 	private final Shooter mShooter;
 	private final Intake mIntake;
 	public final IntakeAxis mIntakeAxis;
@@ -123,7 +124,7 @@ public class RobotContainer {
 		return mAutoChooser.getSelected();
 	}
 
-	public Turret getTurret() {
+	public StaticTurret getTurret() {
 		return mTurret;
 	}
 
@@ -155,7 +156,7 @@ public class RobotContainer {
 
 		/* Subsystems */
 		mSwerve = new Swerve();
-		mTurret = new Turret();
+		mTurret = new StaticTurret();
 		// mSwerve = new SysidSwerve(); // Use this for sysid testing
 		// comment the first one when testing Sysid Since it won't work otherwise it
 		// will declare 2 motors on same port
@@ -196,6 +197,8 @@ public class RobotContainer {
 
 		mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
 
+		mDriverController.b().whileTrue(
+				AutoAimCommand.autoAim(mSwerve, () -> mSwerve.getPose().getTranslation(), mDriverController));
 		/* Mechanic Controller Buttons */
 
 		mMechController.a().whileTrue(
