@@ -25,7 +25,6 @@ import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
 import frc.robot.Commands.IntakeCommands.IntakeToggle;
 import frc.robot.Commands.IntakeCommands.RotateIntakeToPositionWithOutTake;
-import frc.robot.Commands.ShooterCommands.SequentialShooter;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.Transport.NeckEndToEndShooter;
