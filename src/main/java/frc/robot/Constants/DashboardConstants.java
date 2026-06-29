@@ -54,6 +54,7 @@ public class DashboardConstants {
     public static final class BackupKeybindConstants {
         public static final String kIntakeAxisBackup = "Intake Axis Backup";
         public static final String kShooterBackup = "Shooter Backup";
+        public static final String kClimberBackup = "Climber Backup";
     }
 
     public static final class NeckConstants {

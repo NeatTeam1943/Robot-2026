@@ -104,9 +104,9 @@ public class RobotContainer {
 		// new
 		// SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
 		// () -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
-		mTurret.setDefaultCommand(Rotate
-		.rotate(() -> (mMechController.getRightTriggerAxis() -
-		mMechController.getLeftTriggerAxis()), mTurret));
+		// mTurret.setDefaultCommand(Rotate
+		// .rotate(() -> (mMechController.getRightTriggerAxis() -
+		// mMechController.getLeftTriggerAxis()), mTurret));
 		// mShooter.setDefaultCommand(SpinShooter.designetedVelocityToHubCommand(mShooter,
 		// mSpeedByTagSupplier)
 		// .until(() -> (mShooter.getCurrentRps() >
@@ -134,11 +134,16 @@ public class RobotContainer {
 		mIntakeAxis.setDefaultCommand(Commands
 				.run(() -> mIntakeAxis.moveIntake(IntakeAxisConstants.IntakeAxisSpeeds.kIntakeStallSpeed),
 						mIntakeAxis));
-		mClimber.setDefaultCommand(Commands.run(
-				() -> mClimber
 
-						.climb(Math.abs(mMechController.getLeftY()) > 0.1 ? (mMechController.getLeftY()) : 0),
-				mClimber));
+		mClimber.setDefaultCommand(new RunCommand(() -> mClimber.climb(Math.abs(mMechController.getRightY()) >= 0.1 ? 0 : mMechController.getRightY()), mClimber)
+				.unless(() -> !SmartDashboard.getBoolean(DashboardConstants.BackupKeybindConstants.kClimberBackup,
+						false)));
+		// mClimber.setDefaultCommand(Commands.run(
+		// () -> mClimber
+
+		// .climb(Math.abs(mMechController.getLeftY()) > 0.1 ?
+		// (mMechController.getLeftY()) : 0),
+		// mClimber));
 	}
 
 	public Command getAutonomousCommand() {
@@ -190,6 +195,7 @@ public class RobotContainer {
 		mNeckTransport = new NeckTransporter();
 		mSpeedByTagSupplier = new SpeedByTagSupplier(mSwerve::getPose);
 		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup, false);
+		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kClimberBackup, false);
 		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false);
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
@@ -223,14 +229,14 @@ public class RobotContainer {
 		/* Mechanic Controller Buttons */
 
 		SmartDashboard.putNumber("RPS", 0);
-		mMechController.a().whileTrue(Commands.parallel(
+		mMechController.rightTrigger().whileTrue(Commands.parallel(
 				new TransportStorage(mStorageTransporter),
 				new NeckEndToEndShooter(mNeckTransport),
-				Commands.runOnce(() -> SmartDashboard.putNumber("KrpsTurret", ShooterConstants.RpsClass
-						.kRpsFormula(
-								SmartDashboard.getNumber(DashboardConstants.SwerveKeyConstants.kDistanceFromHub, 0)))),
+				// Commands.runOnce(() -> SmartDashboard.putNumber("KrpsTurret", ShooterConstants.RpsClass
+				// 		.kRpsFormula(
+				// 				SmartDashboard.getNumber(DashboardConstants.SwerveKeyConstants.kDistanceFromHub, 0)))),
 				Commands.either(
-						Commands.run(() -> mShooter.setVelocityRps(SmartDashboard.getNumber("RPS", 0)), mShooter),
+						SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier),
 						SpinShooter
 								.dutyCycleOutspeedSupllierRotation(mShooter,
 										() -> Math.abs(mMechController.getRightY()) > ControllerConstants.kDeadbandReset

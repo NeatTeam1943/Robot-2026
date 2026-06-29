@@ -53,7 +53,7 @@ public class ShooterConstants {
                 1.0, 1.4, 1.5, 2.0, 2.3, 2.5, 3.0, 3.5, 4.0, 4.5
         };
         public static final double[] kLookupRps = {
-                 44, 53 ,  55,  56,  57.5, 60.5,  65,  66,  68,  71
+                 44, 53 ,  55,  57, 57.5, 61.5,  65,  66,  68,  71
         };
 
         public static double kRpsFormula(double distance) {
