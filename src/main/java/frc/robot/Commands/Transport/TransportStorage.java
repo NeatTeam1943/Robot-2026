@@ -19,7 +19,7 @@ public class TransportStorage extends Command {
     // Use addRequirements() here to declare subsystem dependencies.
     mStorageTransport = StorageTransport;
 
-    // addRequirements(mStorageTransport);
+    addRequirements(mStorageTransport);
   }
 
   // Called when the command is initially scheduled.
