@@ -104,9 +104,9 @@ public class RobotContainer {
 		// new
 		// SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
 		// () -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
-		// mTurret.setDefaultCommand(Rotate
-		// .rotate(() -> (mMechController.getRightTriggerAxis() -
-		// mMechController.getLeftTriggerAxis()), mTurret));
+		mTurret.setDefaultCommand(Rotate
+		.rotate(() -> (mMechController.getRightTriggerAxis() -
+		mMechController.getLeftTriggerAxis()), mTurret));
 		// mShooter.setDefaultCommand(SpinShooter.designetedVelocityToHubCommand(mShooter,
 		// mSpeedByTagSupplier)
 		// .until(() -> (mShooter.getCurrentRps() >
