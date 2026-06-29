@@ -242,9 +242,8 @@ public class RobotContainer {
 		mMechController.y().whileTrue(
 				new TransportStorage(mStorageTransporter).alongWith(new NeckEndToEndShooter(mNeckTransport)));
 
-		mMechController.a().onTrue(IntakeToggle.openCloseSelection(mIntakeAxis));
-
-		mMechController.back().whileTrue(new ReverseNeckTransport(mNeckTransport));
+		mMechController.b().onTrue(IntakeToggle.openCloseSelection(mIntakeAxis));
+			mMechController.back().whileTrue(new ReverseNeckTransport(mNeckTransport));
 
 		mMechController.povDown().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis,
 				IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
