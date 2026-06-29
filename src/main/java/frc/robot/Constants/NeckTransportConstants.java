@@ -6,6 +6,6 @@ package frc.robot.Constants;
 
 /** Add your docs here. */
 public final class NeckTransportConstants {
-    public static final double kSpeedForShooter = -0.3;
+    public static final double kSpeedForShooter = -0.25;
     public static final int kNumberOfBallsToShoot = 3;
 }
