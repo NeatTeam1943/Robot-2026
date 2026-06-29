@@ -162,6 +162,7 @@ public class RobotContainer {
 				}, mSwerve),
 				Commands.runOnce(() -> mShooter.shoot(0), mShooter),
 				Commands.runOnce(() -> mIntake.intake(0), mIntake),
+				Rotate.zeroTurret(mTurret),
 				Commands.runOnce(() -> mIntakeAxis.stopAxis(), mIntakeAxis),
 				Commands.runOnce(() -> mClimber.resetClimberPosition(), mClimber),
 				Commands.runOnce(() -> mStorageTransporter.transportStorage(0), mStorageTransporter),
