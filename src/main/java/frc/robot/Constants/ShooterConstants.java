@@ -18,7 +18,7 @@ public class ShooterConstants {
     public static class SlotConfigs {
         public static final double kP = 0.1; // An error of 1 rotation results in 2.4 V output
         public static final double kI = 0.1; // no output for integrated error 1
-        public static final double kD = 0.11; // A velocity of 1 rps results in 0.1 V output 
+        public static final double kD = 0.11; // A velocity of 1 rps results in 0.1 V output
         public static final Slot0Configs slot0Configs = new Slot0Configs().withKP(kP).withKI(kI).withKD(kD);
         public static final MotorOutputConfigs motorOutputConfigs = new MotorOutputConfigs()
                 .withInverted(InvertedValue.CounterClockwise_Positive);
@@ -43,7 +43,8 @@ public class ShooterConstants {
 
         /**
          * Distance-to-RPS lookup from on-field characterization.
-         * Tune these pairs until shots land at each distance, then interpolate between them.
+         * Tune these pairs until shots land at each distance, then interpolate between
+         * them.
          * All values should stay at or below {@link #kMaxRps}.
          * Distances must be in ascending order.
          */
@@ -51,11 +52,13 @@ public class ShooterConstants {
                 1.0, 1.4, 1.5, 2.0, 2.25, 2.3, 2.5, 3.0, 3.5, 4.0, 4.5
         };
         public static final double[] kLookupRps = {
-                 42, 53,  54,  58,  61,  61.5, 62,  65,  68,  70,  73
+                42, 53, 54, 58, 61, 61.5, 62, 65, 68, 70, 73
         };
 
         public static double kRpsFormula(double distance) {
-            return (7.4289*Math.pow(distance, 3) - 28.158*Math.pow(distance, 2) + 37.293*distance + 42.346);
+            // link to xl :
+            // https://1drv.ms/x/c/6601aff3483c1698/IQAEegpGJv_rT4eYjzNaTfibAaolKCWBekOz7btmqJeAR20?e=je0ohy
+            return (7.4289 * Math.pow(distance, 3) - 28.158 * Math.pow(distance, 2) + 37.293 * distance + 42.346);
         }
     }
 }

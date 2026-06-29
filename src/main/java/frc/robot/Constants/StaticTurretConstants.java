@@ -38,7 +38,7 @@ public class StaticTurretConstants {
         // Turret offset from robot center (in meters)
         // X offset: distance from robot center to turret in the X direction
         // Y offset: distance from robot center to turret in the Y direction
-        public static final double kTurretOffsetX = 0.0; // TODO: Measure and update with actual turret offset if even
+        public static final double kTurretOffsetX = 0.0; // w
                                                          // needed
         public static final double kTurretOffsetY = 0.0; // TODO: Measure and update with actual turret offset if even
                                                          // needed
