@@ -1,6 +1,8 @@
 package frc.robot.Utils.ShooterUtils;
 
 import frc.robot.Constants.ShooterConstants;
+import frc.robot.Utils.Math.Field.FieldMath;
+import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 
 public class ShooterUtils {
 
@@ -16,7 +18,34 @@ public class ShooterUtils {
      * @param distance Horizontal distance to the hub in meters.
      * @return Target RPS for the flywheel, or -1 if distance is invalid.
      */
-    public static double calculateTargetRPS(double distance) {
+    public static double calculateTargetRPS(SpeedByTagSupplier speedByTagSupplier) {
+        double distance = FieldMath.distanceToHub(speedByTagSupplier.getRobotPose());
+
+        if (distance <= 0) {
+            System.err.println("Error: Distance must be positive. Got: " + distance);
+            return -1;
+        }
+
+        double[] distances = ShooterConstants.RpsClass.kLookupDistancesMeters;
+        double[] rpsValues = ShooterConstants.RpsClass.kLookupRps;
+
+        if (distances.length != rpsValues.length || distances.length == 0) {
+            System.err.println("Error: Shooter lookup table is misconfigured");
+            return -1;
+        }
+
+        double rps = interpolateLookup(distance, distances, rpsValues);
+
+        if (Double.isNaN(rps) || Double.isInfinite(rps)) {
+            System.err.println("Error: RPS calculation resulted in NaN or Infinity");
+            return -1;
+        }
+
+        return rps;
+    }
+   
+    public static double calculateTargetRPS(Double distance) {
+
         if (distance <= 0) {
             System.err.println("Error: Distance must be positive. Got: " + distance);
             return -1;

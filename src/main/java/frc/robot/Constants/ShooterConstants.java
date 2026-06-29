@@ -40,6 +40,7 @@ public class ShooterConstants {
         public static final double slipFactor = 0.33;
         public static final double secPerMin = 60.0;
         public static final double kMaxRps = 80;
+        public static final double kTreshold = 10;
 
         /**
          * Distance-to-RPS lookup from on-field characterization.
@@ -49,10 +50,10 @@ public class ShooterConstants {
          * Distances must be in ascending order.
          */
         public static final double[] kLookupDistancesMeters = {
-                1.0, 1.4, 1.5, 2.0, 2.25, 2.3, 2.5, 3.0, 3.5, 4.0, 4.5
+                1.0, 1.4, 1.5, 2.0, 2.3, 2.5, 3.0, 3.5, 4.0, 4.5
         };
         public static final double[] kLookupRps = {
-                42, 53, 54, 58, 61, 61.5, 62, 65, 68, 70, 73
+                 44, 53 ,  55,  56,  57.5, 60.5,  65,  66,  68,  71
         };
 
         public static double kRpsFormula(double distance) {

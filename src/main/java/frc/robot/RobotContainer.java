@@ -58,6 +58,7 @@ import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.StorageTransporter;
 import frc.robot.Subsystems.NeckTransporter;
 import frc.robot.Utils.LimelightHelpers;
+import frc.robot.Utils.ShooterUtils.ShooterUtils;
 import frc.robot.Utils.ShooterUtils.SpeedSupplier;
 import frc.robot.Utils.SpeedCalculators.SpeedByDashboardSupplier;
 import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
@@ -104,7 +105,18 @@ public class RobotContainer {
 		// SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
 		// () -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
 		mTurret.setDefaultCommand(Rotate
-				.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
+		.rotate(() -> (mMechController.getRightTriggerAxis() -
+		mMechController.getLeftTriggerAxis()), mTurret));
+		// mShooter.setDefaultCommand(SpinShooter.designetedVelocityToHubCommand(mShooter,
+		// mSpeedByTagSupplier)
+		// .until(() -> (mShooter.getCurrentRps() >
+		// ShooterUtils.calculateTargetRPS(mSpeedByTagSupplier)))
+		// .andThen(Commands.parallel(
+		// new TransportStorage(mStorageTransporter),
+		// new NeckEndToEndShooter(mNeckTransport),
+		// SpinShooter.designetedVelocityToHubCommand(mShooter,
+		// mSpeedByTagSupplier)))
+		// .unless(mMechController.rightTrigger()));
 
 		mShooter.setDefaultCommand(
 				SpinShooter
@@ -150,8 +162,8 @@ public class RobotContainer {
 				}, mSwerve),
 				Commands.runOnce(() -> mShooter.shoot(0), mShooter),
 				Commands.runOnce(() -> mIntake.intake(0), mIntake),
-				Commands.runOnce(() -> mIntakeAxis.stopAxis(), mIntakeAxis),
 				Rotate.zeroTurret(mTurret),
+				Commands.runOnce(() -> mIntakeAxis.stopAxis(), mIntakeAxis),
 				Commands.runOnce(() -> mClimber.resetClimberPosition(), mClimber),
 				Commands.runOnce(() -> mStorageTransporter.transportStorage(0), mStorageTransporter),
 				Commands.runOnce(() -> mNeckTransport.transport(0), mNeckTransport));
