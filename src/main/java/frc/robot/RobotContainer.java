@@ -109,7 +109,7 @@ public class RobotContainer {
 		mShooter.setDefaultCommand(
 				SpinShooter
 						.dutyCycleOutspeedSupllierRotation(mShooter,
-								() ->                                 Math.abs(mMechController.getLeftY()) > ControllerConstants.kDeadbandReset
+								() -> Math.abs(mMechController.getLeftY()) > ControllerConstants.kDeadbandReset
 										? -mMechController.getLeftY()
 										: 0)
 						.unless(() -> !SmartDashboard
@@ -122,6 +122,11 @@ public class RobotContainer {
 		mIntakeAxis.setDefaultCommand(Commands
 				.run(() -> mIntakeAxis.moveIntake(IntakeAxisConstants.IntakeAxisSpeeds.kIntakeStallSpeed),
 						mIntakeAxis));
+		mClimber.setDefaultCommand(Commands.run(
+				() -> mClimber
+
+						.climb(Math.abs(mMechController.getLeftY()) > 0.1 ? (mMechController.getLeftY()) : 0),
+				mClimber));
 	}
 
 	public Command getAutonomousCommand() {
@@ -205,10 +210,15 @@ public class RobotContainer {
 				AutoAimCommand.autoAim(mSwerve, () -> mSwerve.getPose().getTranslation(), mDriverController));
 		/* Mechanic Controller Buttons */
 
+		SmartDashboard.putNumber("RPS", 0);
 		mMechController.a().whileTrue(Commands.parallel(
 				new TransportStorage(mStorageTransporter),
 				new NeckEndToEndShooter(mNeckTransport),
-				Commands.either(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier),
+				Commands.runOnce(() -> SmartDashboard.putNumber("KrpsTurret", ShooterConstants.RpsClass
+						.kRpsFormula(
+								SmartDashboard.getNumber(DashboardConstants.SwerveKeyConstants.kDistanceFromHub, 0)))),
+				Commands.either(
+						Commands.run(() -> mShooter.setVelocityRps(SmartDashboard.getNumber("RPS", 0)), mShooter),
 						SpinShooter
 								.dutyCycleOutspeedSupllierRotation(mShooter,
 										() -> Math.abs(mMechController.getRightY()) > ControllerConstants.kDeadbandReset
@@ -233,7 +243,7 @@ public class RobotContainer {
 		mMechController.povLeft()
 				.onTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 
-		mMechController.rightBumper().whileTrue(
+		mMechController.leftTrigger().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
 						.alongWith(new TransportStorage(mStorageTransporter)));
 
@@ -241,7 +251,7 @@ public class RobotContainer {
 				new IntakeCommand(mIntake, () -> -IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
 						.alongWith(new ReverseTransportStorage(mStorageTransporter)));
 
-		mMechController.back().whileTrue(new ReverseNeckTransport(mNeckTransport));
+		mMechController.x().whileTrue(new ReverseNeckTransport(mNeckTransport));
 
 		mMechController.start().onTrue(Rotate.zeroTurret(mTurret));
 	}

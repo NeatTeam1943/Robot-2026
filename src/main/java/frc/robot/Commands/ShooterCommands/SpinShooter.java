@@ -31,7 +31,7 @@ public class SpinShooter {
                 () -> {
                     double distance = FieldMath.distanceToHub(speedByTagSupplier.getRobotPose());
                     double rps = ShooterUtils.calculateTargetRPS(distance);
-                    SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kDistanceFromHubKey, distance);
+                    SmartDashboard.putNumber(DashboardConstants.SwerveKeyConstants.kDistanceFromHub, distance);
                     SmartDashboard.putNumber(DashboardConstants.ShooterConstants.kWantedRpsKey, rps);
                     shooter.setVelocityRps(rps);
                 },
@@ -39,18 +39,19 @@ public class SpinShooter {
                 shooter);
     }
 
-    // public static Command designetedVelocityToHubCommand(Shooter shooter, double distance) {
-    //     return Commands.runEnd(
-    //             () -> {
-    //                 double rps = ShooterUtils.calculateTargetRPS(distance);
-    //                 if (rps <= 0) {
-    //                     shooter.stopFlywheel();
-    //                 } else {
-    //                     shooter.setVelocityRps(rps);
-    //                 }
-    //             },
-    //             shooter::stopFlywheel,
-    //             shooter);
+    // public static Command designetedVelocityToHubCommand(Shooter shooter, double
+    // distance) {
+    // return Commands.runEnd(
+    // () -> {
+    // double rps = ShooterUtils.calculateTargetRPS(distance);
+    // if (rps <= 0) {
+    // shooter.stopFlywheel();
+    // } else {
+    // shooter.setVelocityRps(rps);
+    // }
+    // },
+    // shooter::stopFlywheel,
+    // shooter);
     // }
 
     public static double desiredRpsToHub(SpeedByTagSupplier speedByTagSupplier) {

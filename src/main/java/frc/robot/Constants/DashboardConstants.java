@@ -27,7 +27,6 @@ public class DashboardConstants {
         public static final String kSetShooterRpsKey = "SetRps";
         public static final String kShooterRpsKey = "Shooter's RPS";
         public static final String kShootersRpmKey = "Shooter's RPM";
-        public static final String kDistanceFromHubKey = "Distance from Hub";
         public static final String kWantedRpsKey = "Wanted RPS";
     }
 
