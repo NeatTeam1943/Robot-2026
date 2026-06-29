@@ -42,28 +42,27 @@ public class Swerve extends SubsystemBase {
         public Swerve() {
 
                 gyro = initGyro();
-                
-                
+
                 mSwerveMods = new SwerveModule[] {
-                        new SwerveModule(RobotMap.SwerveMap.FrontLeftModule.kModuleNumber,
-                        RobotMap.SwerveMap.FrontLeftModule.kConstants),
-                        new SwerveModule(RobotMap.SwerveMap.FrontRightModule.kModuleNumber,
+                                new SwerveModule(RobotMap.SwerveMap.FrontLeftModule.kModuleNumber,
+                                                RobotMap.SwerveMap.FrontLeftModule.kConstants),
+                                new SwerveModule(RobotMap.SwerveMap.FrontRightModule.kModuleNumber,
                                                 RobotMap.SwerveMap.FrontRightModule.kConstants),
-                                                new SwerveModule(RobotMap.SwerveMap.BackLeftModule.kModuleNumber,
+                                new SwerveModule(RobotMap.SwerveMap.BackLeftModule.kModuleNumber,
                                                 RobotMap.SwerveMap.BackLeftModule.kConstants),
-                                                new SwerveModule(RobotMap.SwerveMap.BackRightModule.kModuleNumber,
+                                new SwerveModule(RobotMap.SwerveMap.BackRightModule.kModuleNumber,
                                                 RobotMap.SwerveMap.BackRightModule.kConstants)
-                                        };
-                                        
-                                        swervePoseEstimator = new SwerveDrivePoseEstimator(SwerveConstants.kSwerveKinematics, getGyroYaw(),
-                                        getModulePositions(), new Pose2d());
-                                        mSpeedByTagSupplier = new SpeedByTagSupplier(() -> getPose());
-                                        
-                                }
-                                
-                                public void drive(Translation2d translation, double rotation, boolean fieldRelative) {
+                };
+
+                swervePoseEstimator = new SwerveDrivePoseEstimator(SwerveConstants.kSwerveKinematics, getGyroYaw(),
+                                getModulePositions(), new Pose2d());
+                mSpeedByTagSupplier = new SpeedByTagSupplier(() -> getPose());
+
+        }
+
+        public void drive(Translation2d translation, double rotation, boolean fieldRelative) {
                 SwerveModuleState[] swerveModuleStates = SwerveConstants.kSwerveKinematics
-                .toSwerveModuleStates(
+                                .toSwerveModuleStates(
                                                 fieldRelative ? ChassisSpeeds.fromFieldRelativeSpeeds(
                                                                 translation.getX()
                                                                                 * SwerveConstants.kXControllerTranslationMultiplier,
@@ -143,7 +142,7 @@ public class Swerve extends SubsystemBase {
                 return swervePoseEstimator.getEstimatedPosition();
         }
 
-        public Translation2d getTranslation(){
+        public Translation2d getTranslation() {
                 return getPose().getTranslation();
         }
 

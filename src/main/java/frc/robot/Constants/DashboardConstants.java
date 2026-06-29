@@ -27,7 +27,6 @@ public class DashboardConstants {
         public static final String kSetShooterRpsKey = "SetRps";
         public static final String kShooterRpsKey = "Shooter's RPS";
         public static final String kShootersRpmKey = "Shooter's RPM";
-        public static final String kDistanceFromHubKey = "Distance from Hub";
         public static final String kWantedRpsKey = "Wanted RPS";
     }
 
@@ -60,5 +59,15 @@ public class DashboardConstants {
     public static final class NeckConstants {
         public static final String kPhotoSwitchPort = "Port " + RobotMap.NeckTransportMap.kEntryPhotoSwitchPort
                 + " /axisMagnet";
+    }
+
+    public static final class AutoAimConstants {
+        public static final String kAutoAimKey = "AutoAim/";
+        public static final String kTargetAngleKey = kAutoAimKey + "TargetAngle";
+        public static final String kCurrentSwerveAngleKey = kAutoAimKey + "CurrentSwerveAngle";
+        public static final String kIsValidTriangleKey = kAutoAimKey + "IsVAalidAutoAimPosition";
+        public static final String kDistanceRobotToHubKey = kAutoAimKey + "DistanceRobotToHub";
+        public static final String kDistanceSwerveToHubKey = kAutoAimKey + "DistanceSwerveToHub";
+        public static final String kSwervePositionKey = kAutoAimKey + "SwervePosition";
     }
 }

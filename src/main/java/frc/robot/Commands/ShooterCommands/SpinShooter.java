@@ -37,18 +37,19 @@ public class SpinShooter {
                 shooter);
     }
 
-    // public static Command designetedVelocityToHubCommand(Shooter shooter, double distance) {
-    //     return Commands.runEnd(
-    //             () -> {
-    //                 double rps = ShooterUtils.calculateTargetRPS(distance);
-    //                 if (rps <= 0) {
-    //                     shooter.stopFlywheel();
-    //                 } else {
-    //                     shooter.setVelocityRps(rps);
-    //                 }
-    //             },
-    //             shooter::stopFlywheel,
-    //             shooter);
+    // public static Command designetedVelocityToHubCommand(Shooter shooter, double
+    // distance) {
+    // return Commands.runEnd(
+    // () -> {
+    // double rps = ShooterUtils.calculateTargetRPS(distance);
+    // if (rps <= 0) {
+    // shooter.stopFlywheel();
+    // } else {
+    // shooter.setVelocityRps(rps);
+    // }
+    // },
+    // shooter::stopFlywheel,
+    // shooter);
     // }
 
     public static double desiredRpsToHub(SpeedByTagSupplier speedByTagSupplier) {
