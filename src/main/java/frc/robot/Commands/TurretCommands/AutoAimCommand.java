@@ -4,7 +4,6 @@ import java.util.function.Supplier;
 
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -13,7 +12,6 @@ import frc.robot.Constants.ControllerConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SwerveConstants;
 import frc.robot.Constants.StaticTurretConstants;
-import frc.robot.Subsystems.StaticTurret;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Utils.AutoAimCalculator;
 
@@ -55,13 +53,22 @@ public class AutoAimCommand {
 
                         // Calculate the target angle to aim at the hub
                         double targetAngle = AutoAimCalculator.calculateAutoAimAngle(botPose);
+                        SmartDashboard.putNumber("autoAimTarget", targetAngle);
+                        SmartDashboard.putNumber("Calc", rotationController.calculate(
+                                        (swerve.getGyroYaw().getDegrees() - targetAngle) % 360
+                                                        / 360.0));
 
                         swerve.drive(
-                                        new Translation2d(controller.getLeftX() > ControllerConstants.kDeadbandReset ? controller.getLeftX()
-                                                        * SwerveConstants.AutoAimConstants.kOutPutReductionPrecent : 0,
-                                                        controller.getLeftY() > ControllerConstants.kDeadbandReset ? controller.getLeftY()
+                                        new Translation2d(Math.abs(controller
+                                                        .getLeftX()) > ControllerConstants.kDeadbandReset ? controller
+                                                                        .getLeftX()
                                                                         * SwerveConstants.AutoAimConstants.kOutPutReductionPrecent
-                                                                        : 0),
+                                                                        : 0,
+                                                        Math.abs(controller
+                                                                        .getLeftY()) > ControllerConstants.kDeadbandReset
+                                                                                        ? controller.getLeftY()
+                                                                                                        * SwerveConstants.AutoAimConstants.kOutPutReductionPrecent
+                                                                                        : 0),
                                         rotationController.calculate(
                                                         (swerve.getGyroYaw().getDegrees() - targetAngle) % 360
                                                                         / 360.0), /*
@@ -79,7 +86,8 @@ public class AutoAimCommand {
 
                         // Calculate distances for debugging
                         Translation2d hubMiddle = frc.robot.Constants.FieldConstants.getHubMiddle();
-                        Translation2d turretPosition = botPose.plus(StaticTurretConstants.AutoAimConstants.kTurretOffset);
+                        Translation2d turretPosition = botPose
+                                        .plus(StaticTurretConstants.AutoAimConstants.kTurretOffset);
                         double distanceRobotToHub = botPose.getDistance(hubMiddle);
                         double distanceTurretToHub = turretPosition.getDistance(hubMiddle);
 

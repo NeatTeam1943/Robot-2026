@@ -107,7 +107,11 @@ public class RobotContainer {
 				.rotate(() -> (mMechController.getRightTriggerAxis() - mMechController.getLeftTriggerAxis()), mTurret));
 
 		mShooter.setDefaultCommand(
-				SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter, () -> mMechController.getRightY())
+				SpinShooter
+						.dutyCycleOutspeedSupllierRotation(mShooter,
+								() ->                                 Math.abs(mMechController.getLeftY()) > ControllerConstants.kDeadbandReset
+										? -mMechController.getLeftY()
+										: 0)
 						.unless(() -> !SmartDashboard
 								.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false)));
 
@@ -201,12 +205,20 @@ public class RobotContainer {
 				AutoAimCommand.autoAim(mSwerve, () -> mSwerve.getPose().getTranslation(), mDriverController));
 		/* Mechanic Controller Buttons */
 
-		mMechController.a().whileTrue(
-				new TransportStorage(mStorageTransporter)
-						.alongWith(new NeckEndToEndShooter(mNeckTransport))
-						.alongWith(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier)));
+		mMechController.a().whileTrue(Commands.parallel(
+				new TransportStorage(mStorageTransporter),
+				new NeckEndToEndShooter(mNeckTransport),
+				Commands.either(SpinShooter.designetedVelocityToHubCommand(mShooter, mSpeedByTagSupplier),
+						SpinShooter
+								.dutyCycleOutspeedSupllierRotation(mShooter,
+										() -> Math.abs(mMechController.getRightY()) > ControllerConstants.kDeadbandReset
+												? -mMechController.getRightY()
+												: 0),
+						() -> !SmartDashboard
+								.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false))));
 
-		mMechController.y().whileTrue(new TransportStorage(mStorageTransporter));
+		mMechController.y().whileTrue(
+				new TransportStorage(mStorageTransporter).alongWith(new NeckEndToEndShooter(mNeckTransport)));
 
 		mMechController.b().onTrue(IntakeToggle.openCloseSelection(mIntakeAxis));
 

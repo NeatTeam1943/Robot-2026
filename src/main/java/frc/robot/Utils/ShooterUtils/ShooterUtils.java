@@ -30,7 +30,7 @@ public class ShooterUtils {
             return -1;
         }
 
-        double rps = interpolateLookup(distance, distances, rpsValues);
+        double rps = ShooterConstants.RpsClass.kRpsFormula(distance);
 
         if (Double.isNaN(rps) || Double.isInfinite(rps)) {
             System.err.println("Error: RPS calculation resulted in NaN or Infinity");
@@ -82,4 +82,5 @@ public class ShooterUtils {
     public static double getMinimumDistance() {
         return ShooterConstants.RpsClass.heightDiff / Math.tan(ShooterConstants.RpsClass.shooterAngle);
     }
+
 }

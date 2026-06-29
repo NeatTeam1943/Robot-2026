@@ -53,5 +53,9 @@ public class ShooterConstants {
         public static final double[] kLookupRps = {
                  42, 53,  54,  58,  61,  61.5, 62,  65,  68,  70,  73
         };
+
+        public static double kRpsFormula(double distance) {
+            return (7.4289*Math.pow(distance, 3) - 28.158*Math.pow(distance, 2) + 37.293*distance + 42.346);
+        }
     }
 }

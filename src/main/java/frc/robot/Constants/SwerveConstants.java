@@ -23,8 +23,8 @@ public class SwerveConstants {
                 public static final double kSecondOfMagnitude = 10;
         }
 
-        public static final int kXControllerTranslationMultiplier = -1;
-        public static final int kYControllerTranslationMultiplier = -1;
+        public static final double kXControllerTranslationMultiplier = -0.75;
+        public static final double kYControllerTranslationMultiplier = -0.75;
         public static final DCMotor kDriveGearbox = DCMotor.getFalcon500(1);
 
         public static final COTSTalonFXSwerveConstants kChosenModule = COTSTalonFXSwerveConstants.SDS.MK4n
