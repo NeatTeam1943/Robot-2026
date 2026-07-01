@@ -1,6 +1,7 @@
 
 package frc.robot;
 
+import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.PathPlannerAuto;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -84,7 +85,7 @@ public class RobotContainer {
 	private final SpeedByTagSupplier mSpeedByTagSupplier;
 
 	/* Path Planner */
-	private SendableChooser<Command> mAutoChooser;
+	private SendableChooser<String> mAutoChooser;
 
 	private void configureDefaultCommands() {
 		mSwerve.setDefaultCommand(
@@ -147,7 +148,7 @@ public class RobotContainer {
 	}
 
 	public Command getAutonomousCommand() {
-		return mAutoChooser.getSelected();
+		return AutoBuilder.buildAuto(mAutoChooser.getSelected());
 	}
 
 	public StaticTurret getTurret() {
@@ -204,15 +205,24 @@ public class RobotContainer {
 		configureButtonBindings();
 	}
 
+	public Swerve getSwerve() {
+		return mSwerve;
+	}
+
 	/* Chooses an auto for Path Planner */
 	private void configureAutoChooser() {
-		mAutoChooser = AutoBuilderWrapper.getAutoChooser();
+		mAutoChooser = new SendableChooser<>();
 
 		SmartDashboard.putData(DashboardConstants.kAutoChooserKey, mAutoChooser);
 		/* Game Autos */
 
+		mAutoChooser.addOption(AutoConstants.AutoNameKeyConstants.kNoneKey,null);
+
 		mAutoChooser.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardKey,
-				new PathPlannerAuto(AutoConstants.AutoNameConstants.kMoveForwardName));
+				AutoConstants.AutoNameConstants.kMoveForwardName);
+
+		mAutoChooser.addOption(AutoConstants.AutoNameKeyConstants.kMoveForwardWithRotKey,
+				AutoConstants.AutoNameConstants.kMoveForwardWithRotKey);
 	}
 
 	private void setNamedCommands() {
@@ -255,11 +265,14 @@ public class RobotContainer {
 
 		mMechController.povUp().onTrue(new FoldIntakeAxisCommand(mIntakeAxis));
 
-		mMechController.povRight()
-				.onTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
+		mMechController.povUp()
+				.whileTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
+		mMechController.povDown()
+				.whileTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
 
-		mMechController.povLeft()
-				.onTrue(new Climb(mClimber, ClimberConstants.kClosedRotations));
+		mMechController.povRight().onTrue(new RotateIntakeToPositionWithOutTake(mIntakeAxis, mIntake,
+				IntakeConstants.IntakeAxisConstants.kExtendedAngle));
+		mMechController.povLeft().onTrue(new FoldIntakeToPositionWithOutTake(mIntakeAxis, mIntake));
 
 		mMechController.leftTrigger().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)

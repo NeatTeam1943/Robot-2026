@@ -5,16 +5,14 @@ import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 
 import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Constants.SwerveConstants;
 
 public class AutoBuilderWrapper {
     public static void ConfigureAutoBuilder(Swerve swerve) {
         try {
             AutoBuilder.configure(
-                    swerve::getPose, // Robot pose supplier
-                    swerve::setPose, // Method to reset odometry (will be called if your auto has a starting pose)
+                    swerve::getPoseOld, // Robot pose supplier
+                    swerve::setPoseOld, // Method to reset odometry (will be called if your auto has a starting pose)
                     swerve::getRobotRelativeSpeeds, // ChassisSpeeds supplier. MUST BE ROBOT RELATIVE
                     swerve::runPureVelocity, // Method that will drive the robot given ROBOT RELATIVE ChassisSpeeds
                     new PPHolonomicDriveController( // PPHolonomicController is the built in path following controller
@@ -43,9 +41,5 @@ public class AutoBuilderWrapper {
             System.err.println("Failed to configure AutoBuilder: " + e.getMessage());
             e.printStackTrace();
         }
-    }
-
-    public static SendableChooser<Command> getAutoChooser() {
-         return AutoBuilder.buildAutoChooser();
     }
 }

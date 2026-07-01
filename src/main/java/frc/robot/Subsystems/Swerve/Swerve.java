@@ -9,6 +9,7 @@ import frc.robot.Utils.Math.Field.FieldMath;
 import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
+import edu.wpi.first.math.kinematics.SwerveDriveOdometry;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
@@ -29,6 +30,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 public class Swerve extends SubsystemBase {
 
         private SwerveDrivePoseEstimator swervePoseEstimator;
+        public SwerveDriveOdometry swerveOdometry;
         private final Field2d field2d = new Field2d();
         protected SwerveModule[] mSwerveMods;
         private Pigeon2 gyro;
@@ -150,6 +152,10 @@ public class Swerve extends SubsystemBase {
                 swervePoseEstimator.resetPosition(getGyroYaw(), getModulePositions(), pose);
         }
 
+        public void setPoseOld(Pose2d pose) {
+                swerveOdometry.resetPosition(getGyroYaw(), getModulePositions(), pose); // TODO: Need to test with both versions
+        }
+
         public Rotation2d getHeading() {
                 return getPose().getRotation();
         }
@@ -171,6 +177,7 @@ public class Swerve extends SubsystemBase {
 
         public void runPureVelocity(ChassisSpeeds speeds) {
                 var moduleStates = kinematics.toSwerveModuleStates(speeds);
+                SwerveDriveKinematics.desaturateWheelSpeeds(moduleStates, SwerveConstants.kMaxSpeed);
                 setModuleStates(moduleStates);
         }
 

@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj.event.EventLoop;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.robot.Commands.SwerveCommands.TeleopDrive;
 import frc.robot.Commands.TurretCommands.Rotate;
 
 /**
@@ -74,6 +75,12 @@ public class Robot extends TimedRobot {
   /** This function is called once each time the robot enters Disabled mode. */
   @Override
   public void disabledInit() {
+    new TeleopDrive(
+        m_robotContainer.getSwerve(),
+        () -> 0,
+        () -> 0,
+        () -> 0,
+        () -> false);
   }
 
   @Override
