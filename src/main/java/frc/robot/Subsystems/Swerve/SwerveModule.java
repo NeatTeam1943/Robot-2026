@@ -1,5 +1,8 @@
 package frc.robot.Subsystems.Swerve;
 
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.RobotController;
+
 import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.VelocityVoltage;
@@ -45,7 +48,12 @@ public class SwerveModule {
         /* Angle Motor Config */
         mAngleMotor = new TalonFX(moduleConstants.angleMotorID);
         mAngleMotor.getConfigurator().apply(ctreConfigs.swerveAngleFXConfig);
-        resetToAbsolute();
+        if (RobotBase.isSimulation()) {
+            writeSimCANcoder(0, 0);
+            mAngleMotor.setPosition(0);
+        } else {
+            resetToAbsolute();
+        }
 
         /* Drive Motor Config */
         mDriveMotor = new TalonFX(moduleConstants.driveMotorID);
@@ -112,4 +120,12 @@ public class SwerveModule {
     public TalonFX getAngleMotor() {
         return mAngleMotor;
     }
+    /** Sensor offset matches the calibrated real CANcoder mounting offset. */
+    public void writeSimCANcoder(double angleRotations, double velocityRps) {
+        var sim = mAngleEncoder.getSimState();
+        sim.setSupplyVoltage(RobotController.getBatteryVoltage());
+        sim.setRawPosition(angleRotations + mAngleOffset.getRotations());
+        sim.setVelocity(velocityRps);
+    }
+
 }

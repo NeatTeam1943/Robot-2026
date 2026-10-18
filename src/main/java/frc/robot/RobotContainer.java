@@ -1,4 +1,23 @@
+
 package frc.robot;
+
+import frc.robot.Constants.DashboardConstants.SimulationKeyConstants;
+
+import frc.robot.Utils.Simulation.FieldObstacles;
+import frc.robot.Utils.Simulation.FuelSimulation;
+import frc.robot.Utils.Simulation.FuelSimulation.Collider;
+import frc.robot.Utils.Simulation.FuelSimulation.IntakeState;
+import frc.robot.Utils.Simulation.FuelSimulation.ShooterState;
+import frc.robot.Constants.SimulationConstants.TurretSimulationConstants;
+import frc.robot.Utils.Simulation.SimulationManager;
+import frc.robot.Utils.Simulation.SubmodelPose;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.DoubleSupplier;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.MathUtil;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -17,35 +36,42 @@ import frc.robot.RobotMap.ControllerMap;
 import frc.robot.RobotMap.IntakeMap.intake;
 import frc.robot.RobotMap.ClimbMap;
 import frc.robot.Commands.ClimbCommands.Climb;
+import frc.robot.Commands.IntakeCommands.ExtendIntakeAxisCommand;
+import frc.robot.Commands.IntakeCommands.FoldIntakeAxisCommand;
+import frc.robot.Commands.IntakeCommands.FoldIntakeToPositionWithOutTake;
 import frc.robot.Commands.IntakeCommands.IntakeCommand;
 import frc.robot.Commands.IntakeCommands.IntakeRotation;
+import frc.robot.Commands.IntakeCommands.IntakeToggle;
+import frc.robot.Commands.IntakeCommands.RotateIntakeToPositionWithOutTake;
 import frc.robot.Commands.ShooterCommands.SpinShooter;
-import frc.robot.Commands.SwerveCommands.LimelightSwerve;
 import frc.robot.Commands.SwerveCommands.TeleopDrive;
-import frc.robot.Commands.Transport.NeckEndToShooter;
+import frc.robot.Commands.Transport.NeckEndToEndShooter;
+import frc.robot.Commands.Transport.NeckEndToStartShooter;
+import frc.robot.Commands.Transport.ReverseNeckTransport;
+import frc.robot.Commands.Transport.ReverseTransportStorage;
 import frc.robot.Commands.Transport.TransportStorage;
 import frc.robot.Commands.Transport.TransportToNeckEnd;
+import frc.robot.Commands.TurretCommands.AutoAimCommand;
 import frc.robot.Commands.TurretCommands.Rotate;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.ControllerConstants;
 import frc.robot.Constants.DashboardConstants;
-import frc.robot.Constants.FieldConstans;
 import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.NeckTransportConstants;
 import frc.robot.Constants.ShooterConstants;
-import frc.robot.Constants.TurretConstants;
+import frc.robot.Constants.StaticTurretConstants;
 import frc.robot.Constants.IntakeConstants.IntakeAxisConstants;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.NeckTransporter;
 import frc.robot.Subsystems.Shooter;
 import frc.robot.Subsystems.StorageTransporter;
-import frc.robot.Subsystems.Turret;
+import frc.robot.Subsystems.StaticTurret;
 import frc.robot.Subsystems.Swerve.AutoBuilderWrapper;
 import frc.robot.Subsystems.Swerve.Swerve;
 import frc.robot.Subsystems.intake.IntakeAxis;
 import frc.robot.Subsystems.intake.Intake;
-import frc.robot.Subsystems.Turret;
+import frc.robot.Subsystems.StaticTurret;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.StorageTransporter;
 import frc.robot.Subsystems.NeckTransporter;
@@ -59,13 +85,27 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public class RobotContainer {
 
+	/* Simulation (only created when running on the desktop simulator) */
+	private SimulationManager mSimulationManager;
+
+	/**
+	 * Called from Robot.simulationPeriodic, after every subsystem has run its own
+	 * simulation.
+	 */
+	public void updateSimulation() {
+		if (mSimulationManager != null) {
+			mSimulationManager.update();
+			displaySimulationControls();
+		}
+	}
+
 	private CommandXboxController mDriverController;
 	private CommandXboxController mMechController;
 
 	/* Subsystems */
 	private final Swerve mSwerve;
 	// public final SysidSwerve mSwerve; //use this for sysid testing
-	private final Turret mTurret;
+	private final StaticTurret mTurret;
 	private final Shooter mShooter;
 	private final Intake mIntake;
 	public final IntakeAxis mIntakeAxis;
@@ -86,19 +126,48 @@ public class RobotContainer {
 						() -> -mDriverController.getRawAxis(RobotMap.ControllerMap.DriveController.kRotationAxis),
 						() -> mDriverController.leftBumper().getAsBoolean()));
 
-		mShooter.setDefaultCommand(Commands.either(
-				SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
-						() -> mMechController.getLeftY() > ControllerConstants.kMinSubsystemSpeed
-								? mMechController.getLeftY()
-								: ControllerConstants.kDeadbandReset),
-				SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
-						new SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
-				() -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
+		// mShooter.setDefaultCommand(Commands.either(
+		// SpinShooter.dutyCycleOutSpeedSupplierRotation(mShooter,
+		// () -> mMechController.getLeftY() > ControllerConstants.kMinSubsystemSpeed
+		// ? mMechController.getLeftY()
+		// : ControllerConstants.kDeadbandReset),
+		// SpinShooter.velocityVoltageSpeedSupplierCommand(mShooter,
+		// new
+		// SpeedByDashboardSupplier(DashboardConstants.ShooterConstants.kSetShooterRpsKey)),
+		// () -> mMechController.getLeftY() > ShooterConstants.Tolerance.kFeedForward));
+		// The turret turns with the mech controller's left stick X (the triggers run the intake).
+		mTurret.setDefaultCommand(Rotate.rotate(
+				() -> Math.abs(mMechController.getLeftX()) > ControllerConstants.kDeadbandReset
+						? mMechController.getLeftX()
+						: 0,
+				mTurret));
 
+		mShooter.setDefaultCommand(
+				SpinShooter
+						.dutyCycleOutspeedSupllierRotation(mShooter,
+								() -> Math.abs(mMechController.getLeftY()) > ControllerConstants.kDeadbandReset
+										? -mMechController.getLeftY()
+										: 0)
+						.unless(() -> !SmartDashboard
+								.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false)));
+
+		mIntakeAxis.setDefaultCommand(Commands
+				.run(() -> mIntakeAxis.moveIntake(IntakeAxisConstants.IntakeAxisSpeeds.kIntakeStallSpeed),
+						mIntakeAxis));
+		// mClimber.setDefaultCommand(Commands.run(
+		// () -> mClimber
+
+		// .climb(Math.abs(mMechController.getLeftY()) > 0.1 ?
+		// (-mMechController.getLeftY()) : 0),
+		// mClimber));
 	}
 
 	public Command getAutonomousCommand() {
 		return mAutoChooser.getSelected();
+	}
+
+	public StaticTurret getTurret() {
+		return mTurret;
 	}
 
 	/**
@@ -115,10 +184,11 @@ public class RobotContainer {
 				Commands.runOnce(() -> mShooter.shoot(0), mShooter),
 				Commands.runOnce(() -> mIntake.intake(0), mIntake),
 				Commands.runOnce(() -> mIntakeAxis.stopAxis(), mIntakeAxis),
-				Commands.runOnce(() -> mTurret.rotateTurret(0), mTurret),
+				Rotate.zeroTurret(mTurret).withTimeout(3),
 				Commands.runOnce(() -> mClimber.resetClimberPosition(), mClimber),
 				Commands.runOnce(() -> mStorageTransporter.transportStorage(0), mStorageTransporter),
-				Commands.runOnce(() -> mNeckTransport.transport(0), mNeckTransport));
+				Commands.runOnce(() -> mNeckTransport.transport(0), mNeckTransport))
+				.withInterruptBehavior(Command.InterruptionBehavior.kCancelIncoming);
 	}
 
 	public RobotContainer() {
@@ -129,7 +199,7 @@ public class RobotContainer {
 
 		/* Subsystems */
 		mSwerve = new Swerve();
-		mTurret = new Turret();
+		mTurret = new StaticTurret();
 		// mSwerve = new SysidSwerve(); // Use this for sysid testing
 		// comment the first one when testing Sysid Since it won't work otherwise it
 		// will declare 2 motors on same port
@@ -141,11 +211,47 @@ public class RobotContainer {
 		mStorageTransporter = new StorageTransporter();
 		mNeckTransport = new NeckTransporter();
 		mSpeedByTagSupplier = new SpeedByTagSupplier(mSwerve::getPose);
+		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kIntakeAxisBackup, false);
+		SmartDashboard.putBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false);
 		AutoBuilderWrapper.ConfigureAutoBuilder(mSwerve);
 		setNamedCommands();
 		configureAutoChooser();
 		configureDefaultCommands();
 		configureButtonBindings();
+		if (RobotBase.isSimulation()) {
+			mSimulationManager = new SimulationManager(
+					new DoubleSupplier[] {
+							mSwerve::getSimulationCurrentDraw,
+							mShooter::getSimulationCurrentDraw,
+							mTurret::getSimulationCurrentDraw,
+							mIntakeAxis::getSimulationCurrentDraw,
+							mClimber::getSimulationCurrentDraw,
+							mIntake::getSimulationCurrentDraw,
+							mStorageTransporter::getSimulationCurrentDraw,
+							mNeckTransport::getSimulationCurrentDraw
+					}, mClimber::getSimulationComponentPose, mTurret::getSimulationComponentPose,
+					mIntakeAxis::getSimulationComponentPose,
+                    new FuelSimulation(mSwerve::getSimulationChassis,
+                        () -> new IntakeState(mIntakeAxis.isSimulationExtended(), mIntake.isRunning()),
+                        () -> new ShooterState(mShooter.getCurrentRps(), mTurret.getSimulationAngleRadians(),
+                            TurretSimulationConstants.kPivot, mNeckTransport.isSimulationFeedingShooter(),
+                            mStorageTransporter.isSimulationFeedingNeck()),
+                        () -> getSimulationColliders(),
+                        FieldObstacles.createField()));
+			SubmodelPose.setRobotPoseSupplier(mSwerve::getPose);
+			configureSimulationControls();
+		}
+	}
+
+	/** The moving parts fuel bounces off: the turret, and the intake arm while it is out. */
+	private List<Collider> getSimulationColliders() {
+		List<Collider> colliders = new ArrayList<>();
+		colliders.add(mTurret.getSimulationCollider());
+		Collider intakeArm = mIntakeAxis.getSimulationCollider();
+		if (intakeArm != null) {
+			colliders.add(intakeArm);
+		}
+		return colliders;
 	}
 
 	/* Chooses an auto for Path Planner */
@@ -168,51 +274,91 @@ public class RobotContainer {
 
 		mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
 
-		mDriverController.b().whileTrue(LimelightSwerve.AlignInFrontOfTag(mSwerve));
-
+		mDriverController.b().whileTrue(
+				AutoAimCommand.autoAim(mSwerve, () -> mSwerve.getPose().getTranslation(), mDriverController));
 		/* Mechanic Controller Buttons */
 
-		mMechController.a().onTrue(
-				new NeckEndToShooter(mNeckTransport, NeckTransportConstants.kNumberOfBallsToShoot)
-						.alongWith(new TransportStorage(mStorageTransporter)));
-
-		mMechController.x().whileTrue(
-				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed));
-
-		mMechController.b().whileTrue(new TransportToNeckEnd(mNeckTransport));
-
-		mMechController.povUp()
-				.whileTrue(new StartEndCommand(() -> mClimber.climb(-0.5), () -> mClimber.climb(0), mClimber));
-		mMechController.povDown()
-				.whileTrue(new StartEndCommand(() -> mClimber.climb(0.5), () -> mClimber.climb(0), mClimber));
-
-		mMechController.povRight()
-				.whileTrue(IntakeRotation.rotateIntakeToPosition(mIntakeAxis, IntakeAxisConstants.kExtendedAngle));
-
-		// Mechanism bindings:
-		// Left bumper: run the designated (tag-based) velocity-to-hub command while
-		// held
+		SmartDashboard.putNumber("RPS", 0);
+		mMechController.a().whileTrue(Commands.parallel(
+				new TransportStorage(mStorageTransporter),
+				new NeckEndToEndShooter(mNeckTransport),
+				Commands.runOnce(() -> SmartDashboard.putNumber("KrpsTurret", ShooterConstants.RpsClass
+						.kRpsFormula(
+								SmartDashboard.getNumber(DashboardConstants.SwerveKeyConstants.kDistanceFromHub, 0)))),
+				Commands.either(
+						Commands.run(() -> mShooter.setVelocityRps(SmartDashboard.getNumber("RPS", 0)), mShooter),
+						SpinShooter
+								.dutyCycleOutspeedSupllierRotation(mShooter,
+										() -> Math.abs(mMechController.getRightY()) > ControllerConstants.kDeadbandReset
+												? -mMechController.getRightY()
+												: 0),
+						() -> !SmartDashboard
+								.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false))));
 
 		mMechController.y().whileTrue(
-				SpinShooter.designatedVelocityToHubCommand(mShooter, mSpeedByTagSupplier));
-		mMechController.x().whileTrue(new RunCommand(() -> mTurret.setEncoderValue(0), mTurret));
+				new TransportStorage(mStorageTransporter).alongWith(new NeckEndToEndShooter(mNeckTransport)));
 
-		mMechController.leftBumper()
-				.whileTrue(Rotate.rotate(mTurret, FieldConstans.kHubMiddle,
-						() -> (LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName) == null
-								? new Translation2d()
-								: LimelightHelpers.getBotPoseEstimate_wpiBlue(RobotMap.VisionMap.klimelightName).pose
-										.getTranslation()),
-						() -> 0));
+		mMechController.b().onTrue(IntakeToggle.openCloseSelection(mIntakeAxis));
 
-		mMechController.rightBumper()
-				.onTrue(Rotate.rotate(() -> Math
-						.abs(mMechController.getLeftX()) > TurretConstants.SlotConfigsConstants.Slot0configsConstants.kS
-								? mMechController.getLeftX()
-								: 0,
-						mTurret));
+		mMechController.povDown()
+				.onTrue(new ExtendIntakeAxisCommand(mIntakeAxis,
+						IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
+		mMechController.povUp().onTrue(new FoldIntakeAxisCommand(mIntakeAxis));
 
-						
+		mMechController.povRight()
+				.onTrue(Commands.run(() -> mClimber.climb(ClimberConstants.kClimbSpeed), mClimber)
+						.until(() -> mClimber.getClimberLimitSwitch()));
 
+		mMechController.povLeft()
+				.onTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
+
+		mMechController.leftTrigger().whileTrue(
+				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
+						.alongWith(new TransportStorage(mStorageTransporter)));
+
+		mMechController.leftBumper().whileTrue(
+				new IntakeCommand(mIntake, () -> -IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
+						.alongWith(new ReverseTransportStorage(mStorageTransporter)));
+
+		mMechController.x().whileTrue(new ReverseNeckTransport(mNeckTransport));
+
+		mMechController.start().onTrue(Rotate.zeroTurret(mTurret));
+	}
+
+	/**
+	 * Enable the test from the simulator's NetworkTables GUI or another dashboard.
+	 */
+	private void configureSimulationControls() {
+		SmartDashboard.putBoolean(SimulationKeyConstants.kDriveTestEnabledKey, false);
+		SmartDashboard.putNumber(SimulationKeyConstants.kTestVxMetersPerSecondKey, 1.0);
+		SmartDashboard.putNumber(SimulationKeyConstants.kTestVyMetersPerSecondKey, 0.0);
+		SmartDashboard.putNumber(SimulationKeyConstants.kTestOmegaRadiansPerSecondKey, 0.0);
+		new Trigger(() -> SmartDashboard.getBoolean(SimulationKeyConstants.kDriveTestEnabledKey, false))
+				.whileTrue(Commands.runEnd(() -> mSwerve.runPureVelocity(
+						new ChassisSpeeds(
+								MathUtil.clamp(SmartDashboard.getNumber(
+										SimulationKeyConstants.kTestVxMetersPerSecondKey, 0), -4.5, 4.5),
+								MathUtil.clamp(SmartDashboard.getNumber(
+										SimulationKeyConstants.kTestVyMetersPerSecondKey, 0), -4.5, 4.5),
+								MathUtil.clamp(SmartDashboard.getNumber(
+										SimulationKeyConstants.kTestOmegaRadiansPerSecondKey, 0), -6.283, 6.283))),
+						mSwerve::stopSwerve, mSwerve));
+		mAutoChooser.addOption("Simulation Drive Forward 2 Seconds",
+				Commands.runEnd(() -> mSwerve.runPureVelocity(
+						new ChassisSpeeds(1, 0, 0)),
+						mSwerve::stopSwerve, mSwerve).withTimeout(2));
+	}
+
+	/**
+	 * Trace controller input and enable state when diagnosing a stationary robot.
+	 */
+	private void displaySimulationControls() {
+		SmartDashboard.putBoolean(SimulationKeyConstants.kRobotEnabledKey, DriverStation.isEnabled());
+		SmartDashboard.putBoolean(SimulationKeyConstants.kTeleopEnabledKey, DriverStation.isTeleopEnabled());
+		SmartDashboard.putBoolean(SimulationKeyConstants.kDriverControllerConnectedKey,
+				mDriverController.getHID().isConnected());
+		SmartDashboard.putNumber(SimulationKeyConstants.kDriverLeftXKey, mDriverController.getLeftX());
+		SmartDashboard.putNumber(SimulationKeyConstants.kDriverLeftYKey, mDriverController.getLeftY());
+		SmartDashboard.putNumber(SimulationKeyConstants.kDriverRightXKey, mDriverController.getRightX());
 	}
 }

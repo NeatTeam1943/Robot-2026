@@ -10,40 +10,41 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
-import frc.robot.Constants.FieldConstans;
-import frc.robot.Constants.FieldConstans.AllianceSide;
+import frc.robot.Constants.AllianceSide;
+import frc.robot.Constants.FieldConstants;
 import frc.robot.Utils.DriverStationUtil;
 import frc.robot.Utils.Math.Field.FieldMath.AngleTransform;
 
 /** Add your docs here. */
 public class FieldUtils {
+
 	public static Translation2d getHubMiddle() {
-		return getAllianceRelative(FieldConstans.kHubMiddle);
+		return getAllianceRelative(FieldConstants.kHubMiddle);
 	}
 
 	public static Translation2d getDepotMiddle() {
-		return getAllianceRelative(FieldConstans.kDepotMiddle);
+		return getAllianceRelative(FieldConstants.kDepotMiddle);
 	}
 
 	public static Translation2d getOutpostMiddle() {
-		return getAllianceRelative(FieldConstans.kOutpostMiddle);
+		return getAllianceRelative(FieldConstants.kOutpostMiddle);
 	}
 
 	public static Translation2d getTowerMiddle() {
-		return getAllianceRelative(FieldConstans.kTowerMiddle);
+		return getAllianceRelative(FieldConstants.kTowerMiddle);
 	}
 
 	public static Translation2d getTrenchMiddle(AllianceSide side) {
 		return getAllianceRelative(switch (side) {
-			case DEPOT -> FieldConstans.kDepotTrenchMiddle;
-			case OUTPOST -> FieldConstans.kOutpostTrenchMiddle;
+			case DEPOT -> FieldConstants.kDepotTrenchMiddle;
+			case OUTPOST -> FieldConstants.kOutpostTrenchMiddle;
 		});
 	}
 
 	public static Translation2d getBumpMiddle(AllianceSide side) {
 		return getAllianceRelative(switch (side) {
-			case DEPOT -> FieldConstans.kDepotBumpMiddle;
-			case OUTPOST -> FieldConstans.kOutpostBumpMiddle;
+			case DEPOT -> FieldConstants.kDepotBumpMiddle;
+			case OUTPOST -> FieldConstants.kOutpostBumpMiddle;
 		});
 	}
 

@@ -1,9 +1,19 @@
 package frc.robot.Subsystems.Swerve;
 
+import frc.robot.Constants.DashboardConstants.SimulationKeyConstants;
+
+import edu.wpi.first.networktables.StructPublisher;
+import edu.wpi.first.networktables.StructArrayPublisher;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.wpilibj.RobotBase;
+
 import frc.robot.RobotMap;
 // import frc.robot.Utils.SwerveUtils;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SwerveConstants;
+import frc.robot.Utils.SwerveUtils;
+import frc.robot.Utils.Math.Field.FieldMath;
+import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -18,6 +28,7 @@ import com.pathplanner.lib.path.PathConstraints;
 
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
@@ -25,12 +36,26 @@ import edu.wpi.first.wpilibj2.command.Command;
 
 public class Swerve extends SubsystemBase {
 
+        private SwerveSimulation mSimulation;
+        private final StructPublisher<Pose2d> mZeroPosePublisher =
+                NetworkTableInstance.getDefault()
+                        .getStructTopic(SimulationKeyConstants.kZeroPoseKey, Pose2d.struct).publish();
+        private final StructPublisher<Pose3d> mPosePublisher =
+                NetworkTableInstance.getDefault()
+                        .getStructTopic(SimulationKeyConstants.kPoseKey, Pose3d.struct).publish();
+        private final StructArrayPublisher<SwerveModuleState> mMeasuredStatesPublisher =
+                NetworkTableInstance.getDefault()
+                        .getStructArrayTopic(SimulationKeyConstants.kSwerveMeasuredStatesKey, SwerveModuleState.struct).publish();
+        private final StructArrayPublisher<SwerveModuleState> mDesiredStatesPublisher =
+                NetworkTableInstance.getDefault()
+                        .getStructArrayTopic(SimulationKeyConstants.kSwerveDesiredStatesKey, SwerveModuleState.struct).publish();
         private SwerveDrivePoseEstimator swervePoseEstimator;
         private final Field2d field2d = new Field2d();
         protected SwerveModule[] mSwerveMods;
         private Pigeon2 gyro;
         private SwerveDriveKinematics kinematics = new SwerveDriveKinematics(
                         SwerveConstants.kModuleTranslations);
+        private SpeedByTagSupplier mSpeedByTagSupplier;
         // Since we are using a holonomic drivetrain, the rotation component of this
         // pose
         // represents the goal holonomic rotation
@@ -52,6 +77,10 @@ public class Swerve extends SubsystemBase {
 
                 swervePoseEstimator = new SwerveDrivePoseEstimator(SwerveConstants.kSwerveKinematics, getGyroYaw(),
                                 getModulePositions(), new Pose2d());
+                mSpeedByTagSupplier = new SpeedByTagSupplier(() -> getPose());
+                if (RobotBase.isSimulation()) {
+                        initializeSimulation();
+                }
 
         }
 
@@ -99,6 +128,7 @@ public class Swerve extends SubsystemBase {
 
                 SwerveDriveKinematics.desaturateWheelSpeeds(desiredStates, SwerveConstants.kMaxSpeed);
 
+                mDesiredStatesPublisher.set(desiredStates);
                 for (SwerveModule mod : mSwerveMods) {
                         mod.setModuleState(desiredStates[mod.mModuleNumber]);
                 }
@@ -137,7 +167,14 @@ public class Swerve extends SubsystemBase {
                 return swervePoseEstimator.getEstimatedPosition();
         }
 
+        public Translation2d getTranslation() {
+                return getPose().getTranslation();
+        }
+
         public void setPose(Pose2d pose) {
+                if (mSimulation != null) {
+                        mSimulation.resetPose(pose);
+                }
                 swervePoseEstimator.resetPosition(getGyroYaw(), getModulePositions(), pose);
         }
 
@@ -213,8 +250,46 @@ public class Swerve extends SubsystemBase {
 
         @Override
         public void periodic() {
-                // SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, gyro);
+                double distance = FieldMath.distanceToHub(mSpeedByTagSupplier.getRobotPose());
+
+                SmartDashboard.putNumber(DashboardConstants.SwerveKeyConstants.kDistanceFromHub, distance);
+                if (RobotBase.isReal()) {
+                        SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, gyro);
+                }
                 swervePoseEstimator.update(getGyroYaw(), getModulePositions());
+                field2d.setRobotPose(getPose());
+                mZeroPosePublisher.set(new Pose2d());
+                // In simulation the pose is lifted and tilted while on a bump.
+                mPosePublisher.set(mSimulation != null ? mSimulation.getDisplayPose(getPose()) : new Pose3d(getPose()));
+                mMeasuredStatesPublisher.set(getModuleStates());
                 displayDashboard();
+        }
+
+        /* ---------------------------- Simulation ---------------------------- */
+
+        /** Creates the drivetrain simulation; the pose supplier lets it compare against our estimate. */
+        private void initializeSimulation() {
+                mSimulation = new SwerveSimulation(mSwerveMods, gyro, this::getPose);
+        }
+
+        @Override
+        public void simulationPeriodic() {
+                if (mSimulation != null) {
+                        mSimulation.update();
+                        // Shows which command is driving the robot (handy when it won't move).
+                        Command currentCommand = getCurrentCommand();
+                        SmartDashboard.putString(SimulationKeyConstants.kSwerveCurrentCommandKey,
+                                currentCommand != null ? currentCommand.getName() : "None");
+                }
+        }
+
+        /** The simulated chassis (null on a real robot). */
+        public SwervePhysics getSimulationChassis() {
+                return mSimulation != null ? mSimulation.getChassisPhysics() : null;
+        }
+
+        /** Battery current drawn by the simulated drivetrain, in amps. */
+        public double getSimulationCurrentDraw() {
+                return mSimulation != null ? mSimulation.getSupplyCurrentAmps() : 0;
         }
 }

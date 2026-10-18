@@ -1,5 +1,8 @@
 package frc.robot.Subsystems.Swerve;
 
+import edu.wpi.first.wpilibj.RobotBase;
+import frc.robot.Constants.SimulationConstants;
+
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
@@ -27,7 +30,9 @@ public class AutoBuilderWrapper {
                                                                                                  // configuration
                                     SwerveConstants.PathPlannerRotationPIDConstants.kI,
                                     SwerveConstants.PathPlannerRotationPIDConstants.kD)),
-                    SwerveConstants.kPPConfig, // The robot configuration
+                    RobotBase.isSimulation()
+                            ? SimulationConstants.getPathPlannerConfig()
+                            : SwerveConstants.kPPConfig, // Correct physical parameters for desktop only
                     () -> {
                         // Boolean supplier that controls when the path will be mirrored for the red
                         // alliance
