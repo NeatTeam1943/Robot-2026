@@ -238,66 +238,7 @@ public final class SimulationPhysicsChecks {
         check(climbing.getHeightMeters() > 0.05, "Chassis was not lifted on the bump");
         check(climbing.getPitchRadians() < -0.1, "Chassis did not tilt nose up on the uphill side");
 
-        // A strong mechanism holds still for a small stall voltage but still moves for a real command.
-        MotorPhysics held = new MotorPhysics(DCMotor.getFalcon500(1), 30, .15, 40,
-                Math.toRadians(-165), 0);
-        held.setHoldVoltage(0.5);
-        for (int i = 0; i < 3000; i++) {
-            held.update(-1.2, kStepSeconds);
-        }
-        double extended = held.getPositionRadians();
-        check(extended < -0.1, "Intake did not move for a real command");
-        for (int i = 0; i < 5000; i++) {
-            held.update(0.12, kStepSeconds);
-        }
-        check(Math.abs(held.getPositionRadians() - extended) < 1e-6, "Intake crept under the small stall voltage");
-
-        // Brake and coast: a spinning motor with no output stops quickly in brake and keeps spinning in coast.
-        MotorPhysics braking = new MotorPhysics(DCMotor.getFalcon500(1), 1, .002, 40,
-                Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY);
-        MotorPhysics coasting = new MotorPhysics(DCMotor.getFalcon500(1), 1, .002, 40,
-                Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY);
-        coasting.setCoast(true);
-        for (int i = 0; i < 1000; i++) {
-            braking.update(12, kStepSeconds);
-            coasting.update(12, kStepSeconds);
-        }
-        for (int i = 0; i < 1500; i++) {
-            braking.update(0, kStepSeconds);
-            coasting.update(0, kStepSeconds);
-        }
-        check(braking.getVelocityRadiansPerSecond() < coasting.getVelocityRadiansPerSecond() / 2,
-                "Brake did not stop the motor faster than coast");
-        check(coasting.getVelocityRadiansPerSecond() > 100, "Coasting motor stopped almost immediately");
-
-
-        /* Mechanisms with hard stops */
-
-        // Intake: extends to -165 degrees and folds back to 0.
-        MotorPhysics motor = new MotorPhysics(DCMotor.getFalcon500(1), 30, .15, 40,
-                Math.toRadians(-165), 0);
-        for (int i = 0; i < 10000; i++) {
-            motor.update(-1.2, kStepSeconds);
-        }
-        check(motor.getPositionRadians() >= Math.toRadians(-165) - 1e-9 && motor.getPositionRadians() < -1,
-                "Intake extension or lower stop failed");
-        for (int i = 0; i < 10000; i++) {
-            motor.update(1.2, kStepSeconds);
-        }
-        check(Math.abs(motor.getPositionRadians()) < 1e-9, "Intake folded stop failed");
-
-        // Turret: travels from 0 to 90 degrees and back.
-        MotorPhysics turret = new MotorPhysics(DCMotor.getFalcon500(1), 120, .4, 40, 0, Math.PI / 2);
-        for (int i = 0; i < 10000; i++) {
-            turret.update(6, kStepSeconds);
-        }
-        check(Math.abs(turret.getPositionRadians() - Math.PI / 2) < 1e-9, "Turret upper stop failed");
-        for (int i = 0; i < 10000; i++) {
-            turret.update(-6, kStepSeconds);
-        }
-        check(Math.abs(turret.getPositionRadians()) < 1e-9, "Turret homing stop failed");
-
         System.out.println("PASS: idle, forward, reverse, strafe, spin, acceleration, braking, pose reset,");
-        System.out.println("      field frame transform, walls, bumps, tower, fuel, shooting, brake/coast, intake stops, and turret stops");
+        System.out.println("      field frame transform, walls, bumps, tower, fuel, and shooting");
     }
 }

@@ -23,6 +23,10 @@ sourceSets {
 
 def ROBOT_MAIN_CLASS = "frc.robot.Main"
 
+// AdvantageKit: the @AutoLog annotation processor must match the vendordep version.
+def akitJson = new groovy.json.JsonSlurper().parseText(new File(projectDir.getAbsolutePath() + "/vendordeps/AdvantageKit.json").text)
+def akitVersion = akitJson.version
+
 // Define my targets (RoboRIO) and artifacts (deployable files)
 // This is added by GradleRIO's backing project DeployUtils.
 deploy {
@@ -67,6 +71,7 @@ def includeDesktopSupport = true
 // Also defines JUnit 5.
 dependencies {
     annotationProcessor wpi.java.deps.wpilibAnnotations()
+    annotationProcessor "org.littletonrobotics.akit:akit-autolog:$akitVersion"
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
 

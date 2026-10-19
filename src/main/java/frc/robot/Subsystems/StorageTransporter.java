@@ -4,71 +4,42 @@
 
 package frc.robot.Subsystems;
 
-import com.ctre.phoenix6.sim.ChassisReference;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.wpilibj.RobotBase;
-import frc.robot.Constants.SimulationConstants;
-import frc.robot.Utils.Simulation.TalonMotorSimulation;
-import frc.robot.Constants.SimulationConstants.FuelSimulationConstants;
-import frc.robot.Constants.SimulationConstants.RollerSimulationConstants;
+import org.littletonrobotics.junction.Logger;
 
-
-import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.RobotMap;
-import frc.robot.Utils.NeutralModeUtils;
+import frc.robot.Constants.SimulationConstants;
+import frc.robot.Constants.SimulationConstants.FuelSimulationConstants;
+import frc.robot.IO.MotorIO;
+import frc.robot.IO.MotorIOInputsAutoLogged;
 
 public class StorageTransporter extends SubsystemBase {
 
-  /* Simulation */
-  private TalonMotorSimulation mMotorSimulation;
+  private final MotorIO mMotorIO;
+  private final MotorIOInputsAutoLogged mMotorInputs = new MotorIOInputsAutoLogged();
 
-  
-  private TalonFX mMotor;
-
-  public StorageTransporter() {
-    mMotor = new TalonFX(RobotMap.StorageTransportConstants.kMotorPort);
-    NeutralModeUtils.setBrake(mMotor);
-  
-    if (RobotBase.isSimulation()) {
-      initializeSimulation();
-    }
+  public StorageTransporter(MotorIO motorIO) {
+    mMotorIO = motorIO;
   }
 
   public void transportStorage(double speed) {
-    mMotor.set(speed);
-  }
-
-
-  /* ---------------------------- Simulation ---------------------------- */
-
-  /** Simulates the storage roller as a free-spinning motor (no hard stops). */
-  private void initializeSimulation() {
-    mMotorSimulation = new TalonMotorSimulation(mMotor, DCMotor.getFalcon500(1),
-        RollerSimulationConstants.kGearRatio, RollerSimulationConstants.kInertia,
-        RollerSimulationConstants.kCurrentLimitAmps,
-        SimulationConstants.kUnboundedMinimum, SimulationConstants.kUnboundedMaximum,
-        ChassisReference.CounterClockwise_Positive);
+    mMotorIO.setDutyCycle(speed);
   }
 
   @Override
-  public void simulationPeriodic() {
-    if (mMotorSimulation == null) {
-      return;
-    }
-    mMotorSimulation.update();
+  public void periodic() {
+    mMotorIO.updateInputs(mMotorInputs);
+    Logger.processInputs("StorageTransporter/Motor", mMotorInputs);
   }
 
   /** True while the storage transporter is driving balls toward the neck. */
   public boolean isSimulationFeedingNeck() {
     // The storage transporter drives toward the neck with a negative output (StorageTransportConstants.kSpeed).
-    return mMotorSimulation != null
-        && mMotorSimulation.getAppliedVoltage() < -FuelSimulationConstants.kTransportOutputThreshold
-            * SimulationConstants.kNominalVoltage;
+    return mMotorInputs.appliedVolts < -FuelSimulationConstants.kTransportOutputThreshold
+        * SimulationConstants.kNominalVoltage;
   }
 
-  /** Battery current drawn by the simulated storage roller, in amps. */
-  public double getSimulationCurrentDraw() {
-    return mMotorSimulation != null ? mMotorSimulation.getSupplyCurrentAmps() : 0;
+  /** Battery current drawn by the storage roller, in amps. */
+  public double getSupplyCurrentAmps() {
+    return mMotorInputs.supplyCurrentAmps;
   }
 }

@@ -7,9 +7,8 @@ package frc.robot.Utils.Simulation;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
+import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.simulation.BatterySim;
 import edu.wpi.first.wpilibj.simulation.RoboRioSim;
@@ -43,10 +42,6 @@ public final class SimulationManager {
     /* Game pieces */
     private final FuelSimulation mFuelSimulation;
     private final Pose3d[] mZeroComponentPoses = { new Pose3d(), new Pose3d(), new Pose3d() };
-    private final StructArrayPublisher<Pose3d> mComponentPublisher = NetworkTableInstance.getDefault()
-            .getStructArrayTopic(SimulationKeyConstants.kComponentPosesKey, Pose3d.struct).publish();
-    private final StructArrayPublisher<Pose3d> mZeroComponentPublisher = NetworkTableInstance.getDefault()
-            .getStructArrayTopic(SimulationKeyConstants.kZeroComponentPosesKey, Pose3d.struct).publish();
 
     /**
      * @param currentSuppliers   the current draw (amps) of each simulated subsystem
@@ -65,7 +60,7 @@ public final class SimulationManager {
         mIntakePoseSupplier = intakePoseSupplier;
         SmartDashboard.putBoolean(SimulationKeyConstants.kZeroComponentsKey, false);
         // The zero poses never change, so publish them only once.
-        mZeroComponentPublisher.set(mZeroComponentPoses);
+        Logger.recordOutput(SimulationKeyConstants.kZeroComponentPosesKey, mZeroComponentPoses);
         displayComponentPoses();
     }
 
@@ -85,8 +80,8 @@ public final class SimulationManager {
         double batteryVoltage = BatterySim.calculateDefaultBatteryLoadedVoltage(totalCurrent);
         // Never drop below the brownout floor so the simulation stays usable.
         RoboRioSim.setVInVoltage(Math.max(SimulationConstants.kMinimumBatteryVoltage, batteryVoltage));
-        SmartDashboard.putNumber(SimulationKeyConstants.kTotalCurrentAmpsKey, totalCurrent);
-        SmartDashboard.putNumber(SimulationKeyConstants.kBatteryVoltsKey, RobotController.getBatteryVoltage());
+        Logger.recordOutput(SimulationKeyConstants.kTotalCurrentAmpsKey, totalCurrent);
+        Logger.recordOutput(SimulationKeyConstants.kBatteryVoltsKey, RobotController.getBatteryVoltage());
     }
 
     /** Publishes the moving parts' poses for the 3D robot view. */
@@ -94,12 +89,12 @@ public final class SimulationManager {
         // The dashboard toggle lets you view the model with every part at zero, which
         // helps when calibrating the CAD pivots.
         if (SmartDashboard.getBoolean(SimulationKeyConstants.kZeroComponentsKey, false)) {
-            mComponentPublisher.set(mZeroComponentPoses);
+            Logger.recordOutput(SimulationKeyConstants.kComponentPosesKey, mZeroComponentPoses);
         } else {
             // Preserve model order: model_0.glb = climber; model_1.glb = turret;
             // model_2.glb = intake.
-            mComponentPublisher.set(new Pose3d[] { mClimberPoseSupplier.get(), mTurretPoseSupplier.get(),
-                    mIntakePoseSupplier.get() });
+            Logger.recordOutput(SimulationKeyConstants.kComponentPosesKey, new Pose3d[] { mClimberPoseSupplier.get(),
+                    mTurretPoseSupplier.get(), mIntakePoseSupplier.get() });
         }
     }
 }

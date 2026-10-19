@@ -1,25 +1,19 @@
 package frc.robot.Subsystems;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import edu.wpi.first.wpilibj.simulation.DIOSim;
-import frc.robot.RobotMap;
+
+import frc.robot.Subsystems.TestIO.FakeMotor;
+import frc.robot.Subsystems.TestIO.FakeSwitch;
 
 class NeckTransportTests {
     NeckTransporter mNeckTransport;
-    DIOSim mBallDetectedLimitswitch;
+    FakeSwitch mBallDetectedSwitch;
 
     @BeforeEach
     void setup() {
-        mNeckTransport = new NeckTransporter();
-        mBallDetectedLimitswitch = new DIOSim(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort);
-        mBallDetectedLimitswitch.setValue(false);
-    }
-
-    @AfterEach
-    void shutdown() {
-        mNeckTransport.close();
+        mBallDetectedSwitch = new FakeSwitch();
+        mNeckTransport = new NeckTransporter(new FakeMotor(), mBallDetectedSwitch);
     }
 
     @Test
@@ -29,14 +23,15 @@ class NeckTransportTests {
 
     @Test
     void isBallDetected() {
-        mBallDetectedLimitswitch.setValue(true);
+        mBallDetectedSwitch.value = true;
+        mNeckTransport.periodic();
         assert mNeckTransport.isBallInEntranceToShooter();
     }
 
     @Test
     void isThereNoBall() {
-        mBallDetectedLimitswitch.setValue(false);
+        mBallDetectedSwitch.value = false;
+        mNeckTransport.periodic();
         assert !mNeckTransport.isBallInEntranceToShooter();
     }
-
 }

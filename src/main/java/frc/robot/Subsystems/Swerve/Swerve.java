@@ -2,9 +2,7 @@ package frc.robot.Subsystems.Swerve;
 
 import frc.robot.Constants.DashboardConstants.SimulationKeyConstants;
 
-import edu.wpi.first.networktables.StructPublisher;
-import edu.wpi.first.networktables.StructArrayPublisher;
-import edu.wpi.first.networktables.NetworkTableInstance;
+import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.wpilibj.RobotBase;
 
 import frc.robot.RobotMap;
@@ -21,8 +19,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 
-import com.ctre.phoenix6.configs.Pigeon2Configuration;
-import com.ctre.phoenix6.hardware.Pigeon2;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.path.PathConstraints;
 
@@ -36,23 +32,12 @@ import edu.wpi.first.wpilibj2.command.Command;
 
 public class Swerve extends SubsystemBase {
 
-        private SwerveSimulation mSimulation;
-        private final StructPublisher<Pose2d> mZeroPosePublisher =
-                NetworkTableInstance.getDefault()
-                        .getStructTopic(SimulationKeyConstants.kZeroPoseKey, Pose2d.struct).publish();
-        private final StructPublisher<Pose3d> mPosePublisher =
-                NetworkTableInstance.getDefault()
-                        .getStructTopic(SimulationKeyConstants.kPoseKey, Pose3d.struct).publish();
-        private final StructArrayPublisher<SwerveModuleState> mMeasuredStatesPublisher =
-                NetworkTableInstance.getDefault()
-                        .getStructArrayTopic(SimulationKeyConstants.kSwerveMeasuredStatesKey, SwerveModuleState.struct).publish();
-        private final StructArrayPublisher<SwerveModuleState> mDesiredStatesPublisher =
-                NetworkTableInstance.getDefault()
-                        .getStructArrayTopic(SimulationKeyConstants.kSwerveDesiredStatesKey, SwerveModuleState.struct).publish();
+        private final SwerveSimulation mSimulation; // null unless running the desktop simulator
+        private final GyroIO mGyroIO;
+        private final GyroIOInputsAutoLogged mGyroInputs = new GyroIOInputsAutoLogged();
         private SwerveDrivePoseEstimator swervePoseEstimator;
         private final Field2d field2d = new Field2d();
         protected SwerveModule[] mSwerveMods;
-        private Pigeon2 gyro;
         private SwerveDriveKinematics kinematics = new SwerveDriveKinematics(
                         SwerveConstants.kModuleTranslations);
         private SpeedByTagSupplier mSpeedByTagSupplier;
@@ -60,28 +45,24 @@ public class Swerve extends SubsystemBase {
         // pose
         // represents the goal holonomic rotation
 
-        public Swerve() {
+        /**
+         * @param gyroIO     the gyro
+         * @param moduleIOs  the four modules, indexed by module number
+         * @param simulation the drivetrain simulation world, or null on a real robot
+         */
+        public Swerve(GyroIO gyroIO, ModuleIO[] moduleIOs, SwerveSimulation simulation) {
+                mGyroIO = gyroIO;
+                mSimulation = simulation;
+                mGyroIO.updateInputs(mGyroInputs);
 
-                gyro = initGyro();
-
-                mSwerveMods = new SwerveModule[] {
-                                new SwerveModule(RobotMap.SwerveMap.FrontLeftModule.kModuleNumber,
-                                                RobotMap.SwerveMap.FrontLeftModule.kConstants),
-                                new SwerveModule(RobotMap.SwerveMap.FrontRightModule.kModuleNumber,
-                                                RobotMap.SwerveMap.FrontRightModule.kConstants),
-                                new SwerveModule(RobotMap.SwerveMap.BackLeftModule.kModuleNumber,
-                                                RobotMap.SwerveMap.BackLeftModule.kConstants),
-                                new SwerveModule(RobotMap.SwerveMap.BackRightModule.kModuleNumber,
-                                                RobotMap.SwerveMap.BackRightModule.kConstants)
-                };
+                mSwerveMods = new SwerveModule[moduleIOs.length];
+                for (int i = 0; i < moduleIOs.length; i++) {
+                        mSwerveMods[i] = new SwerveModule(i, moduleIOs[i]);
+                }
 
                 swervePoseEstimator = new SwerveDrivePoseEstimator(SwerveConstants.kSwerveKinematics, getGyroYaw(),
                                 getModulePositions(), new Pose2d());
                 mSpeedByTagSupplier = new SpeedByTagSupplier(() -> getPose());
-                if (RobotBase.isSimulation()) {
-                        initializeSimulation();
-                }
-
         }
 
         public void drive(Translation2d translation, double rotation, boolean fieldRelative) {
@@ -128,7 +109,7 @@ public class Swerve extends SubsystemBase {
 
                 SwerveDriveKinematics.desaturateWheelSpeeds(desiredStates, SwerveConstants.kMaxSpeed);
 
-                mDesiredStatesPublisher.set(desiredStates);
+                Logger.recordOutput(SimulationKeyConstants.kSwerveDesiredStatesKey, desiredStates);
                 for (SwerveModule mod : mSwerveMods) {
                         mod.setModuleState(desiredStates[mod.mModuleNumber]);
                 }
@@ -186,17 +167,6 @@ public class Swerve extends SubsystemBase {
                 return kinematics.toChassisSpeeds(getModuleStates());
         }
 
-        private Pigeon2 initGyro() {
-                gyro = new Pigeon2(RobotMap.SwerveMap.kPigeonID);
-                gyro.reset();
-                Pigeon2Configuration config = new Pigeon2Configuration();
-                config.MountPose.MountPoseYaw = SwerveConstants.kPigeonMountingAngle; // Adjust if your Pigeon is
-                                                                                      // mounted at an angle
-                gyro.getConfigurator().apply(config);
-                gyro.setYaw(0);
-                return gyro;
-        }
-
         public void runPureVelocity(ChassisSpeeds speeds) {
                 var moduleStates = kinematics.toSwerveModuleStates(speeds);
                 setModuleStates(moduleStates);
@@ -213,8 +183,8 @@ public class Swerve extends SubsystemBase {
         }
 
         public Rotation2d getGyroYaw() {
-                // Convert the Pigeon's yaw angle to a Rotation2d
-                return Rotation2d.fromDegrees(gyro.getYaw().getValueAsDouble());
+                // Convert the gyro's yaw angle to a Rotation2d
+                return Rotation2d.fromDegrees(mGyroInputs.yawDegrees);
         }
 
         public void resetModulesToAbsolute() {
@@ -250,27 +220,27 @@ public class Swerve extends SubsystemBase {
 
         @Override
         public void periodic() {
+                mGyroIO.updateInputs(mGyroInputs);
+                Logger.processInputs("Swerve/Gyro", mGyroInputs);
+                for (SwerveModule mod : mSwerveMods) {
+                        mod.updateInputs();
+                }
                 double distance = FieldMath.distanceToHub(mSpeedByTagSupplier.getRobotPose());
 
                 SmartDashboard.putNumber(DashboardConstants.SwerveKeyConstants.kDistanceFromHub, distance);
                 if (RobotBase.isReal()) {
-                        SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, gyro);
+                        SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, mGyroInputs.yawDegrees);
                 }
                 swervePoseEstimator.update(getGyroYaw(), getModulePositions());
                 field2d.setRobotPose(getPose());
-                mZeroPosePublisher.set(new Pose2d());
+                Logger.recordOutput(SimulationKeyConstants.kZeroPoseKey, new Pose2d());
                 // In simulation the pose is lifted and tilted while on a bump.
-                mPosePublisher.set(mSimulation != null ? mSimulation.getDisplayPose(getPose()) : new Pose3d(getPose()));
-                mMeasuredStatesPublisher.set(getModuleStates());
+                Logger.recordOutput(SimulationKeyConstants.kPoseKey, getDisplayPose3d());
+                Logger.recordOutput(SimulationKeyConstants.kSwerveMeasuredStatesKey, getModuleStates());
                 displayDashboard();
         }
 
         /* ---------------------------- Simulation ---------------------------- */
-
-        /** Creates the drivetrain simulation; the pose supplier lets it compare against our estimate. */
-        private void initializeSimulation() {
-                mSimulation = new SwerveSimulation(mSwerveMods, gyro, this::getPose);
-        }
 
         @Override
         public void simulationPeriodic() {
@@ -278,18 +248,30 @@ public class Swerve extends SubsystemBase {
                         mSimulation.update();
                         // Shows which command is driving the robot (handy when it won't move).
                         Command currentCommand = getCurrentCommand();
-                        SmartDashboard.putString(SimulationKeyConstants.kSwerveCurrentCommandKey,
+                        Logger.recordOutput(SimulationKeyConstants.kSwerveCurrentCommandKey,
                                 currentCommand != null ? currentCommand.getName() : "None");
                 }
         }
 
         /** The simulated chassis (null on a real robot). */
+        /** The robot pose as the 3D view draws it (lifted and tilted on a bump in simulation). */
+        public Pose3d getDisplayPose3d() {
+                return mSimulation != null ? mSimulation.getDisplayPose(getPose()) : new Pose3d(getPose());
+        }
+
         public SwervePhysics getSimulationChassis() {
                 return mSimulation != null ? mSimulation.getChassisPhysics() : null;
         }
 
-        /** Battery current drawn by the simulated drivetrain, in amps. */
-        public double getSimulationCurrentDraw() {
-                return mSimulation != null ? mSimulation.getSupplyCurrentAmps() : 0;
+        /** Battery current drawn by the drivetrain, in amps. */
+        public double getSupplyCurrentAmps() {
+                if (mSimulation != null) {
+                        return mSimulation.getSupplyCurrentAmps();
+                }
+                double totalCurrent = 0;
+                for (SwerveModule mod : mSwerveMods) {
+                        totalCurrent += mod.getDriveSupplyCurrentAmps();
+                }
+                return totalCurrent;
         }
 }

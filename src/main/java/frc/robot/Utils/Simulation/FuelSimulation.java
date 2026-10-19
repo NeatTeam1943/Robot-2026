@@ -8,13 +8,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
 
+import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.Constants.DashboardConstants.SimulationKeyConstants;
 import frc.robot.Constants.FieldConstants;
@@ -97,7 +97,7 @@ public final class FuelSimulation {
     private double mSecondsSinceTransfer;
     private int mScoredCount;
     private double mSecondsSinceLaunch = FuelSimulationConstants.kFeedPeriodSeconds;
-    // Balls are only published when something changed, to keep NetworkTables traffic low.
+    // Balls are only published when something changed, to keep log traffic low.
     private boolean mNeedsPublish = true;
     private String mShotStatus = "";
     private String mIntakeStatus = "";
@@ -105,9 +105,6 @@ public final class FuelSimulation {
     /* Collision grid storage (linked lists of ball indices, no allocation per step) */
     private final int[] mCellHead = new int[kGridColumns * kGridRows];
     private final int[] mNextInCell;
-
-    // Created on first use so the physics can run without NetworkTables (in the standalone checks).
-    private StructArrayPublisher<Pose3d> mPosePublisher;
 
     /**
      * @param chassisSupplier      the simulated chassis (may return null before the drivetrain exists)
@@ -165,6 +162,8 @@ public final class FuelSimulation {
             publish();
             mNeedsPublish = false;
         }
+        // The balls inside the robot ride along with it, so they are published every loop (20 ms).
+        Logger.recordOutput(SimulationKeyConstants.kFuelHeldPosesKey, heldPoses());
     }
 
     /** Runs the physics for one robot loop without publishing anything. */
@@ -463,8 +462,13 @@ public final class FuelSimulation {
                     }
                 }
             }
-            // The robot's body only affects balls on the floor.
+            // The robot's walls also stop balls that are in the air, up to the top of the walls (a
+            // ball that was only just launched out of the turret starts inside the body, so it is skipped).
             if (mAirborne[ball]) {
+                if (mLaunchGrace[ball] <= 0
+                        && mZ[ball] < SwerveSimulationConstants.kBodyHeightMeters + radius) {
+                    collideWithBox(ball, chassis, 0, 0, 0, halfLength, halfWidth);
+                }
                 continue;
             }
             // The ball's position in the robot's frame (+X forward, +Y left).
@@ -607,19 +611,76 @@ public final class FuelSimulation {
                 poses[index++] = new Pose3d(mX[ball], mY[ball], mZ[ball], new Rotation3d());
             }
         }
-        if (mPosePublisher == null) {
-            mPosePublisher = NetworkTableInstance.getDefault()
-                    .getStructArrayTopic(SimulationKeyConstants.kFuelPosesKey, Pose3d.struct).publish();
-        }
-        mPosePublisher.set(poses);
-        SmartDashboard.putNumber(SimulationKeyConstants.kFuelHeldKey, mStorageCount + mNeckCount);
-        SmartDashboard.putNumber(SimulationKeyConstants.kFuelInStorageKey, mStorageCount);
-        SmartDashboard.putNumber(SimulationKeyConstants.kFuelInNeckKey, mNeckCount);
+        Logger.recordOutput(SimulationKeyConstants.kFuelPosesKey, poses);
+        Logger.recordOutput(SimulationKeyConstants.kFuelHeldKey, mStorageCount + mNeckCount);
+        Logger.recordOutput(SimulationKeyConstants.kFuelInStorageKey, mStorageCount);
+        Logger.recordOutput(SimulationKeyConstants.kFuelInNeckKey, mNeckCount);
         // The neck entrance switch sees a ball whenever the neck holds one.
         SmartDashboard.putBoolean(SimulationKeyConstants.kNeckHasBallKey, mNeckCount > 0);
-        SmartDashboard.putNumber(SimulationKeyConstants.kFuelScoredKey, mScoredCount);
-        SmartDashboard.putString(SimulationKeyConstants.kShotStatusKey, mShotStatus);
-        SmartDashboard.putString(SimulationKeyConstants.kIntakeStatusKey, mIntakeStatus);
+        Logger.recordOutput(SimulationKeyConstants.kFuelScoredKey, mScoredCount);
+        Logger.recordOutput(SimulationKeyConstants.kShotStatusKey, mShotStatus);
+        Logger.recordOutput(SimulationKeyConstants.kIntakeStatusKey, mIntakeStatus);
+    }
+
+    private static final String kHeldKey = "Simulation/HeldBalls/";
+    private Supplier<Pose3d> mDisplayPoseSupplier;
+
+    /** The pose the 3D robot is drawn at, so the balls inside it stay with the drawing. */
+    public void setDisplayPoseSupplier(Supplier<Pose3d> displayPoseSupplier) {
+        mDisplayPoseSupplier = displayPoseSupplier;
+    }
+
+    private static double tuned(String name, double defaultValue) {
+        SmartDashboard.setDefaultNumber(kHeldKey + name, defaultValue);
+        return SmartDashboard.getNumber(kHeldKey + name, defaultValue);
+    }
+
+    /**
+     * The balls inside the robot, drawn so you can see them: storage balls in a 3 by 3 grid, neck
+     * balls in a row above them. Move them live with Simulation/HeldBalls/StorageX, StorageY,
+     * StorageZ (the middle of the storage grid) and NeckX, NeckY, NeckZ (the first neck ball), in
+     * robot coordinates (+X forward, +Y left, +Z up, meters).
+     */
+    private Pose3d[] heldPoses() {
+        SwervePhysics chassis = mChassisSupplier.get();
+        Pose3d robot;
+        if (mDisplayPoseSupplier != null) {
+            robot = mDisplayPoseSupplier.get();
+        } else {
+            robot = new Pose3d(chassis == null ? new Pose2d() : chassis.getPose());
+        }
+        Pose3d[] poses = new Pose3d[mStorageCount + mNeckCount];
+        double diameter = 2 * FuelSimulationConstants.kRadiusMeters;
+        double storageX = tuned("StorageX", 0.0);
+        double storageY = tuned("StorageY", 0.0);
+        double storageZ = tuned("StorageZ", 0.2);
+        double neckX = tuned("NeckX", -0.1);
+        double neckY = tuned("NeckY", 0.0);
+        double neckZ = tuned("NeckZ", 0.5);
+        int index = 0;
+        for (int i = 0; i < mStorageCount; i++) {
+            double x = storageX + ((i % 3) - 1) * diameter;
+            double y = storageY + (((i / 3) % 3) - 1) * diameter;
+            double z = storageZ + (i / 9) * diameter;
+            poses[index++] = robot.transformBy(new Transform3d(new Translation3d(x, y, z), new Rotation3d()));
+        }
+        for (int i = 0; i < mNeckCount; i++) {
+            Translation3d at = new Translation3d(neckX + i * diameter, neckY, neckZ);
+            poses[index++] = robot.transformBy(new Transform3d(at, new Rotation3d()));
+        }
+        return poses;
+    }
+
+    /** Puts the robot back to its starting load (called each time the robot is enabled). */
+    public void reloadRobot() {
+        mStorageCount = FuelSimulationConstants.kStartingStorageCount;
+        mNeckCount = FuelSimulationConstants.kStartingNeckCount;
+        mNeedsPublish = true;
+    }
+
+    /** True while the neck holds at least one ball (the neck entrance switch reads it). */
+    public boolean isBallInNeck() {
+        return mNeckCount > 0;
     }
 
     /* For the standalone checks */

@@ -1,49 +1,42 @@
 package frc.robot.Subsystems;
-import org.junit.jupiter.api.AfterEach;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import edu.wpi.first.wpilibj.simulation.DIOSim;
-import frc.robot.RobotMap;
+import frc.robot.Subsystems.TestIO.FakeMotor;
+import frc.robot.Subsystems.TestIO.FakeSwitch;
 
 public class ShooterTest {
-    
+
     private Shooter shooter;
-    private DIOSim mBallDetectorSwitch;
+    private FakeSwitch mBallDetectorSwitch;
 
-    @BeforeEach    
-    void setup(){
-        shooter = new Shooter();
-        mBallDetectorSwitch = new  DIOSim(RobotMap.ShooterMap.kBallDetectorSwitchPort);
-
-        mBallDetectorSwitch.setValue(false);
-    }
-
-    @AfterEach
-    void shutdown(){
-        shooter.close();
+    @BeforeEach
+    void setup() {
+        mBallDetectorSwitch = new FakeSwitch();
+        shooter = new Shooter(new FakeMotor(), mBallDetectorSwitch);
     }
 
     @Test
-    void startEmptyTest(){
+    void startEmptyTest() {
         assert !shooter.isShooterLoaded();
-    } 
+    }
 
     @Test
-    void testBallDetection(){
+    void testBallDetection() {
         loadBall();
         assert shooter.isShooterLoaded();
-        unLoadBall(); 
+        unLoadBall();
         assert !shooter.isShooterLoaded();
     }
 
-
-    private void loadBall(){
-        mBallDetectorSwitch.setValue(true);
+    private void loadBall() {
+        mBallDetectorSwitch.value = true;
+        shooter.periodic();
     }
 
-    private void unLoadBall(){
-        mBallDetectorSwitch.setValue(false);
+    private void unLoadBall() {
+        mBallDetectorSwitch.value = false;
+        shooter.periodic();
     }
-
 }

@@ -1,58 +1,35 @@
 package frc.robot.Subsystems;
 
-import frc.robot.Constants.DashboardConstants.SimulationKeyConstants;
+import org.littletonrobotics.junction.Logger;
 
-import com.ctre.phoenix6.sim.ChassisReference;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.wpilibj.RobotBase;
-import frc.robot.Utils.Simulation.TalonMotorSimulation;
-import frc.robot.Constants.SimulationConstants.TurretSimulationConstants;
-import edu.wpi.first.wpilibj.simulation.DIOSim;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants.DashboardConstants;
+import frc.robot.Constants.SimulationConstants;
+import frc.robot.Constants.SimulationConstants.TurretSimulationConstants;
+import frc.robot.IO.MotorIO;
+import frc.robot.IO.MotorIOInputsAutoLogged;
+import frc.robot.IO.SwitchIO;
+import frc.robot.IO.SwitchIOInputsAutoLogged;
+import frc.robot.RobotMap;
 import frc.robot.Utils.Simulation.FuelSimulation.Collider;
 import frc.robot.Utils.Simulation.SubmodelPose;
 import frc.robot.Utils.Simulation.SubmodelPose.Axis;
-import edu.wpi.first.math.geometry.Translation3d;
 
-import java.io.Closeable;
+public class StaticTurret extends SubsystemBase {
 
-import com.ctre.phoenix6.controls.DutyCycleOut;
-import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
-import com.ctre.phoenix6.hardware.TalonFX;
-
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.DigitalInput;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.RobotMap;
-import frc.robot.Utils.NeutralModeUtils;
-import frc.robot.Constants.DashboardConstants;
-import frc.robot.Constants.StaticTurretConstants;
-
-public class StaticTurret extends SubsystemBase implements Closeable {
-
-    /* Simulation */
-    private TalonMotorSimulation mMotorSimulation;
-    private DIOSim mSwitchSimulation;
-
-    private TalonFX mMotor;
-    private DigitalInput mResetSwitch;
+    private final MotorIO mMotorIO;
+    private final SwitchIO mResetSwitchIO;
+    private final MotorIOInputsAutoLogged mMotorInputs = new MotorIOInputsAutoLogged();
+    private final SwitchIOInputsAutoLogged mResetSwitchInputs = new SwitchIOInputsAutoLogged();
     private boolean mLastAtBase;
 
-    public StaticTurret() {
-        mMotor = new TalonFX(RobotMap.TurretMap.kMotorPort);
-        NeutralModeUtils.setBrake(mMotor);
-        mResetSwitch = new DigitalInput(RobotMap.TurretMap.kResetSwitchPort);
-
-        mMotor.getConfigurator().apply(StaticTurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
-
-        mMotor.getConfigurator().apply(RobotMap.TurretMap.feedbackConfigs);
+    public StaticTurret(MotorIO motorIO, SwitchIO resetSwitchIO) {
+        mMotorIO = motorIO;
+        mResetSwitchIO = resetSwitchIO;
+        updateInputs();
         mLastAtBase = isAtBase();
-
-        if (RobotBase.isSimulation()) {
-            initializeSimulation();
-        }
     }
 
     public double manualPID(double speed) {
@@ -72,23 +49,21 @@ public class StaticTurret extends SubsystemBase implements Closeable {
     }
 
     public void rotateTurret(double speed) {
-        SmartDashboard.putNumber("Turret Speed:", speed);
-        SmartDashboard.putBoolean("IsAtBase:", isAtBase());
-        SmartDashboard.putNumber("Turret pos:", getPositionInDegrees());
-        mMotor.setControl(new DutyCycleOut(speed));
+        Logger.recordOutput("Turret/CommandedSpeed", speed);
+        mMotorIO.setDutyCycle(speed);
     }
 
     public void setTargetAngle(double targetAngle) {
         targetAngle = convertToValidAngle(targetAngle);
-        mMotor.setControl(new MotionMagicExpoDutyCycle(0).withPosition(targetAngle));
+        mMotorIO.setMotionMagicPosition(targetAngle);
     }
 
     public double getPositionInDegrees() {
-        return mMotor.getRotorPosition().getValueAsDouble() * 3;
+        return mMotorInputs.rotorPositionRotations * 3;
     }
 
     public boolean isAtBase() {
-        return mResetSwitch.get();
+        return mResetSwitchInputs.value;
     }
 
     static double convertToValidAngle(double angle) {
@@ -97,63 +72,38 @@ public class StaticTurret extends SubsystemBase implements Closeable {
     }
 
     public void setEncoderValue(double angle) {
-        mMotor.setPosition(angle);
+        mMotorIO.setPosition(angle);
     }
 
     public void resetEncoder() {
         setEncoderValue(0);
     }
 
+    private void updateInputs() {
+        mMotorIO.updateInputs(mMotorInputs);
+        mResetSwitchIO.updateInputs(mResetSwitchInputs);
+        Logger.processInputs("Turret/Motor", mMotorInputs);
+        Logger.processInputs("Turret/ResetSwitch", mResetSwitchInputs);
+    }
+
     @Override
     public void periodic() {
+        updateInputs();
         if (isAtBase() && !mLastAtBase) {
             resetEncoder();
         }
         mLastAtBase = isAtBase();
 
-        SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValueKey, getPositionInDegrees());
-        SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValueKey, mMotor.get());
-        SmartDashboard.putBoolean("IsAtBase:", isAtBase());
-    }
-
-    @Override
-    public void close() {
-        mMotor.close();
-        mResetSwitch.close();
+        Logger.recordOutput(DashboardConstants.TurretConstants.kEncoderValueKey, getPositionInDegrees());
+        Logger.recordOutput(DashboardConstants.TurretConstants.kMotorSpeedValueKey,
+                mMotorInputs.appliedVolts / SimulationConstants.kNominalVoltage);
     }
 
     /* ---------------------------- Simulation ---------------------------- */
 
-    /** Simulates the turret between its home position and its far hard stop. */
-    private void initializeSimulation() {
-        mMotorSimulation = new TalonMotorSimulation(mMotor, DCMotor.getFalcon500(1),
-                TurretSimulationConstants.kGearRatio, TurretSimulationConstants.kInertia,
-                TurretSimulationConstants.kCurrentLimitAmps,
-                TurretSimulationConstants.kMinimumAngleRadians, TurretSimulationConstants.kMaximumAngleRadians,
-                ChassisReference.CounterClockwise_Positive);
-        mSwitchSimulation = new DIOSim(mResetSwitch);
-        // Pivot values are published so they can be tuned live against the 3D model.
-        updateSimulationSwitch();
-    }
-
-    @Override
-    public void simulationPeriodic() {
-        if (mMotorSimulation == null) {
-            return;
-        }
-        mMotorSimulation.update();
-        updateSimulationSwitch();
-    }
-
-    /** The reset switch is pressed whenever the turret is (nearly) at home. */
-    private void updateSimulationSwitch() {
-        mSwitchSimulation
-                .setValue(mMotorSimulation.getPositionRadians() <= TurretSimulationConstants.kHomeToleranceRadians);
-    }
-
-    /** Battery current drawn by the simulated turret motor, in amps. */
-    public double getSimulationCurrentDraw() {
-        return mMotorSimulation != null ? mMotorSimulation.getSupplyCurrentAmps() : 0;
+    /** Battery current drawn by the turret motor, in amps. */
+    public double getSupplyCurrentAmps() {
+        return mMotorInputs.supplyCurrentAmps;
     }
 
     /**
@@ -162,7 +112,7 @@ public class StaticTurret extends SubsystemBase implements Closeable {
      * Both the 3D model and the direction shots leave in use it.
      */
     public double getSimulationAngleRadians() {
-        return mMotorSimulation != null ? -mMotorSimulation.getPositionRadians() : 0;
+        return -mMotorInputs.rotorPositionRotations / TurretSimulationConstants.kGearRatio * 2 * Math.PI;
     }
 
     /** Pose of the turret model: it turns about its pivot. See {@link SubmodelPose} to tune where. */
@@ -178,4 +128,5 @@ public class StaticTurret extends SubsystemBase implements Closeable {
                 getSimulationAngleRadians(), TurretSimulationConstants.kColliderMinHeight,
                 TurretSimulationConstants.kColliderMaxHeight);
     }
+
 }

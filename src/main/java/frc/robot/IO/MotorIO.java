@@ -1,0 +1,48 @@
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
+
+package frc.robot.IO;
+
+import org.littletonrobotics.junction.AutoLog;
+
+/**
+ * Hardware boundary for one motor. A subsystem only talks to this interface, so the
+ * same subsystem code runs on the robot, in the simulator and when replaying a log.
+ * The default methods do nothing, which is what the replay implementation is.
+ */
+public interface MotorIO {
+
+    @AutoLog
+    public static class MotorIOInputs {
+        public boolean connected = false;
+        /** Mechanism position in rotations (after the controller's sensor-to-mechanism ratio). */
+        public double positionRotations = 0.0;
+        /** Motor-side position in rotations. */
+        public double rotorPositionRotations = 0.0;
+        /** Motor-side velocity in rotations per second. */
+        public double velocityRps = 0.0;
+        public double appliedVolts = 0.0;
+        public double supplyCurrentAmps = 0.0;
+    }
+
+    /** Reads the sensors into {@code inputs}. */
+    default void updateInputs(MotorIOInputs inputs) {
+    }
+
+    /** Percent output, -1 to 1. */
+    default void setDutyCycle(double dutyCycle) {
+    }
+
+    /** Closed-loop motion-magic move to a mechanism position in rotations. */
+    default void setMotionMagicPosition(double rotations) {
+    }
+
+    /** Closed-loop velocity in rotor rotations per second, with a feed forward in volts. */
+    default void setVelocity(double rps, double feedForwardVolts) {
+    }
+
+    /** Overwrites the controller's position, e.g. when a limit switch re-zeroes it. */
+    default void setPosition(double rotations) {
+    }
+}

@@ -31,4 +31,11 @@ public final class NeutralModeUtils {
         motor.configure(new SparkMaxConfig().idleMode(IdleMode.kBrake), ResetMode.kNoResetSafeParameters,
                 PersistMode.kNoPersistParameters);
     }
+
+    /** True if the TalonFX is configured to coast (rather than brake) when its output is zero. */
+    public static boolean isCoast(TalonFX motor) {
+        MotorOutputConfigs configs = new MotorOutputConfigs();
+        motor.getConfigurator().refresh(configs);
+        return configs.NeutralMode == NeutralModeValue.Coast;
+    }
 }

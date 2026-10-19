@@ -1,46 +1,51 @@
 package frc.robot.Subsystems;
 
-import edu.wpi.first.wpilibj.simulation.DIOSim;
-import frc.robot.RobotMap.IntakeMap.intakeAxis;
-import frc.robot.Subsystems.intake.IntakeAxis;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import org.junit.jupiter.api.AfterEach;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import frc.robot.Subsystems.TestIO.FakeMotor;
+import frc.robot.Subsystems.TestIO.FakeSwitch;
+import frc.robot.Subsystems.intake.IntakeAxis;
+
 public class IntakeAxisTests {
     IntakeAxis mIntakeAxis;
-    DIOSim mIntakeFoldedMagnetSim;
+    FakeMotor mMotor;
+    FakeSwitch mFoldedMagnet;
 
     @BeforeEach
     void setup() {
-        mIntakeAxis = new IntakeAxis();
-        mIntakeFoldedMagnetSim = new DIOSim(intakeAxis.kMagnetSwitchPort);
-    }
-
-    @AfterEach
-    void shutdown() {
-        mIntakeAxis.close();
+        mMotor = new FakeMotor();
+        mFoldedMagnet = new FakeSwitch();
+        mIntakeAxis = new IntakeAxis(mMotor, mFoldedMagnet);
     }
 
     @Test
     void IsIntakeInPlace() {
-        mIntakeFoldedMagnetSim.setValue(false);
+        mFoldedMagnet.value = false; // active-low: false means folded
+        mIntakeAxis.periodic();
 
-        boolean isFolded = mIntakeAxis.isFolded();
-        double AxisPosition = mIntakeAxis.getIntakeAxisPosition();
-        assert isFolded;
-        assertEquals(0.0, AxisPosition);
+        assert mIntakeAxis.isFolded();
+        assertEquals(0.0, mIntakeAxis.getIntakeAxisPosition());
     }
 
     @Test
     void IsIntakeNotInPlace() {
-        mIntakeFoldedMagnetSim.setValue(true);
+        mFoldedMagnet.value = true;
+        mIntakeAxis.periodic();
 
-        boolean isFolded = mIntakeAxis.isFolded();
-        assert !isFolded;
-
+        assert !mIntakeAxis.isFolded();
     }
 
+    @Test
+    void FoldingZeroesTheEncoder() {
+        mFoldedMagnet.value = true;
+        mMotor.rotorPositionRotations = -3;
+        mIntakeAxis.periodic();
+        mFoldedMagnet.value = false;
+        mIntakeAxis.periodic();
+
+        assertEquals(0.0, mMotor.lastPositionReset);
+    }
 }

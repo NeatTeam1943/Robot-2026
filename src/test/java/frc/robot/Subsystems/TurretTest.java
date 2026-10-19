@@ -2,7 +2,6 @@ package frc.robot.Subsystems;
 
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -10,25 +9,19 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.wpilibj.simulation.DIOSim;
-import frc.robot.RobotMap;
+import frc.robot.Subsystems.TestIO.FakeMotor;
+import frc.robot.Subsystems.TestIO.FakeSwitch;
 import frc.robot.Commands.TurretCommands.Rotate;
 
 public class TurretTest {
 
     private StaticTurret mTurret;
-    private DIOSim mResetSwitchSim;
+    private FakeSwitch mResetSwitchSim;
 
     @BeforeEach
     public void setup() {
-        mTurret = new StaticTurret();
-        mResetSwitchSim = new DIOSim(RobotMap.TurretMap.kResetSwitchPort);
-        mResetSwitchSim.setValue(false);
-    }
-
-    @AfterEach
-    public void shutdown() {
-        mTurret.close();
+        mResetSwitchSim = new FakeSwitch();
+        mTurret = new StaticTurret(new FakeMotor(), mResetSwitchSim);
     }
 
     static Stream<Arguments> convertToValidAngleArguments() {
@@ -85,7 +78,8 @@ public class TurretTest {
     @Test
     public void testZeroTurret() {
         assert !mTurret.isAtBase();
-        mResetSwitchSim.setValue(true);
+        mResetSwitchSim.value = true;
+        mTurret.periodic();
         assert mTurret.isAtBase();
         assert mTurret.getPositionInDegrees() == 0;
     }

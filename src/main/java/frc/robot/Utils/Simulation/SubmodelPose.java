@@ -10,13 +10,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 /**
@@ -86,7 +85,6 @@ public final class SubmodelPose {
     private static final int kPathPoints = 24;
 
     private static Supplier<Pose2d> sRobotPoseSupplier = Pose2d::new;
-    private static final Map<String, StructArrayPublisher<Pose3d>> sPublishers = new HashMap<>();
 
     /**
      * Tells the debug lines where the robot is on the field. Call once at startup.
@@ -170,15 +168,12 @@ public final class SubmodelPose {
 
     /** Converts points in robot coordinates to field poses and publishes them. */
     private static void publish(String topic, List<Translation3d> robotPoints) {
-        StructArrayPublisher<Pose3d> publisher = sPublishers.computeIfAbsent(topic,
-                key -> NetworkTableInstance.getDefault()
-                        .getStructArrayTopic(kPrefix + key, Pose3d.struct).publish());
         Pose3d robot = new Pose3d(sRobotPoseSupplier.get());
         Pose3d[] poses = new Pose3d[robotPoints.size()];
         for (int i = 0; i < poses.length; i++) {
             Pose3d point = robot.transformBy(new Transform3d(robotPoints.get(i), new Rotation3d()));
             poses[i] = new Pose3d(point.getTranslation(), new Rotation3d());
         }
-        publisher.set(poses);
+        Logger.recordOutput(kPrefix + topic, poses);
     }
 }

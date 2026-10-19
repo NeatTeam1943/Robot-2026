@@ -4,71 +4,48 @@
 
 package frc.robot.Subsystems.intake;
 
-import com.ctre.phoenix6.sim.ChassisReference;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.wpilibj.RobotBase;
-import frc.robot.Utils.Simulation.TalonMotorSimulation;
-import frc.robot.Constants.SimulationConstants.FuelSimulationConstants;
-import frc.robot.Constants.SimulationConstants.SwerveSimulationConstants;
-import frc.robot.Constants.SimulationConstants.IntakeAxisSimulationConstants;
-import edu.wpi.first.wpilibj.simulation.DIOSim;
+import org.littletonrobotics.junction.Logger;
+
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants.DashboardConstants;
+import frc.robot.Constants.IntakeConstants;
+import frc.robot.Constants.SimulationConstants.FuelSimulationConstants;
+import frc.robot.Constants.SimulationConstants.IntakeAxisSimulationConstants;
+import frc.robot.Constants.SimulationConstants.SwerveSimulationConstants;
+import frc.robot.IO.MotorIO;
+import frc.robot.IO.MotorIOInputsAutoLogged;
+import frc.robot.IO.SwitchIO;
+import frc.robot.IO.SwitchIOInputsAutoLogged;
 import frc.robot.Utils.Simulation.FuelSimulation.Collider;
 import frc.robot.Utils.Simulation.SubmodelPose;
 import frc.robot.Utils.Simulation.SubmodelPose.Axis;
 
-import java.io.Closeable;
+public class IntakeAxis extends SubsystemBase {
 
-import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
-import com.ctre.phoenix6.hardware.TalonFX;
-import edu.wpi.first.wpilibj.DigitalInput;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.RobotMap;
-import frc.robot.Utils.NeutralModeUtils;
-import frc.robot.Constants.DashboardConstants;
-import frc.robot.Constants.IntakeConstants;
-
-public class IntakeAxis extends SubsystemBase implements Closeable {
-
-  /* Simulation */
-  private TalonMotorSimulation mMotorSimulation;
-  private DIOSim mSwitchSimulation;
-
-  private TalonFX mAxisMotor;
-
-  private DigitalInput mIntakeFoldedMagnetSwitch;
+  private final MotorIO mAxisMotorIO;
+  private final SwitchIO mFoldedMagnetSwitchIO;
+  private final MotorIOInputsAutoLogged mMotorInputs = new MotorIOInputsAutoLogged();
+  private final SwitchIOInputsAutoLogged mSwitchInputs = new SwitchIOInputsAutoLogged();
 
   boolean wasFolded = false;
 
-  public IntakeAxis() {
-
-    mAxisMotor = new TalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort);
-    NeutralModeUtils.setBrake(mAxisMotor);
-
-    mAxisMotor.getConfigurator()
-        .apply(IntakeConstants.IntakeAxisConstants.AxisMotorSlotConfigs.SlotConfigs.slot0Configs);
-
-    mAxisMotor.getConfigurator()
-        .apply(RobotMap.IntakeMap.intakeAxis.kIntakeAxisMotorFeedbackConfigs);
-
-    mIntakeFoldedMagnetSwitch = new DigitalInput(RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort);
-
-    if (RobotBase.isSimulation()) {
-      initializeSimulation();
-    }
+  public IntakeAxis(MotorIO axisMotorIO, SwitchIO foldedMagnetSwitchIO) {
+    mAxisMotorIO = axisMotorIO;
+    mFoldedMagnetSwitchIO = foldedMagnetSwitchIO;
+    updateInputs();
   }
 
   public void moveIntake(double speed) {
-    mAxisMotor.set(speed);
+    mAxisMotorIO.setDutyCycle(speed);
   }
 
   public void setTargetPosition(double position) {
-    mAxisMotor.setControl(new MotionMagicExpoDutyCycle(position));
+    mAxisMotorIO.setMotionMagicPosition(position);
   }
 
   public void stopAxis() {
-    mAxisMotor.set(0);
+    mAxisMotorIO.setDutyCycle(0);
   }
 
   public boolean isExtended() {
@@ -76,7 +53,7 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
   }
 
   private void setAxisEncoderValue(double position) {
-    mAxisMotor.setPosition(position);
+    mAxisMotorIO.setPosition(position);
   }
 
   private void resetAxisEncoder() {
@@ -84,73 +61,47 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
   }
 
   public double getIntakeAxisPosition() {
-    return mAxisMotor.getPosition().getValueAsDouble();
+    return mMotorInputs.positionRotations;
   }
 
   public boolean isFolded() {
-    return !mIntakeFoldedMagnetSwitch.get();
+    return !mSwitchInputs.value;
+  }
+
+  private void updateInputs() {
+    mAxisMotorIO.updateInputs(mMotorInputs);
+    mFoldedMagnetSwitchIO.updateInputs(mSwitchInputs);
+    Logger.processInputs("IntakeAxis/Motor", mMotorInputs);
+    Logger.processInputs("IntakeAxis/FoldedSwitch", mSwitchInputs);
   }
 
   @Override
   public void periodic() {
+    updateInputs();
     if (isFolded() && !wasFolded) {
       resetAxisEncoder();
       wasFolded = true;
     } else if (!isFolded()) {
       wasFolded = false;
     }
-    SmartDashboard.putNumber(DashboardConstants.IntakeConstants.kintakeencoder, getIntakeAxisPosition());
-    SmartDashboard.putBoolean(DashboardConstants.IntakeConstants.kMagnetPort,
-        mIntakeFoldedMagnetSwitch.get());
-  }
-
-  public void close() {
-    mAxisMotor.close();
-    mIntakeFoldedMagnetSwitch.close();
+    Logger.recordOutput(DashboardConstants.IntakeConstants.kintakeencoder, getIntakeAxisPosition());
   }
 
   /* ---------------------------- Simulation ---------------------------- */
 
-  /** Simulates the intake arm between its folded and extended hard stops. */
-  private void initializeSimulation() {
-    mMotorSimulation = new TalonMotorSimulation(mAxisMotor, DCMotor.getFalcon500(1),
-        IntakeAxisSimulationConstants.kGearRatio, IntakeAxisSimulationConstants.kInertia,
-        IntakeAxisSimulationConstants.kCurrentLimitAmps,
-        IntakeAxisSimulationConstants.kMinimumAngleRadians, IntakeAxisSimulationConstants.kMaximumAngleRadians,
-        ChassisReference.CounterClockwise_Positive);
-    mMotorSimulation.setHoldVoltage(IntakeAxisSimulationConstants.kHoldVoltage);
-    mSwitchSimulation = new DIOSim(mIntakeFoldedMagnetSwitch);
-    // Pivot values are published so they can be tuned live against the 3D model.
-    updateSimulationSwitch();
-  }
-
-  @Override
-  public void simulationPeriodic() {
-    if (mMotorSimulation == null) {
-      return;
-    }
-    mMotorSimulation.update();
-    updateSimulationSwitch();
-  }
-
-  /**
-   * The magnet switch is active-low: it reads false when the intake is folded.
-   */
-  private void updateSimulationSwitch() {
-    // Existing isFolded() reads this switch as active-low.
-    mSwitchSimulation
-        .setValue(mMotorSimulation.getPositionRadians() < -IntakeAxisSimulationConstants.kHomeToleranceRadians);
+  /** The arm angle in radians (0 is folded in, negative is out). */
+  private double getSimulationAngleRadians() {
+    return mMotorInputs.rotorPositionRotations / IntakeAxisSimulationConstants.kGearRatio * 2 * Math.PI;
   }
 
   /** True when the arm is folded out far enough to pick up fuel. */
   public boolean isSimulationExtended() {
-    return mMotorSimulation != null
-        && mMotorSimulation.getPositionRadians() < FuelSimulationConstants.kIntakeExtendedAngleRadians;
+    return getSimulationAngleRadians() < FuelSimulationConstants.kIntakeExtendedAngleRadians;
   }
 
-  /** Battery current drawn by the simulated intake arm, in amps. */
-  public double getSimulationCurrentDraw() {
-    return mMotorSimulation != null ? mMotorSimulation.getSupplyCurrentAmps() : 0;
+  /** Battery current drawn by the intake arm motor, in amps. */
+  public double getSupplyCurrentAmps() {
+    return mMotorInputs.supplyCurrentAmps;
   }
 
   /**
@@ -158,9 +109,8 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
    * to tune where.
    */
   public Pose3d getSimulationComponentPose() {
-    double angleRadians = mMotorSimulation != null ? mMotorSimulation.getPositionRadians() : 0;
     return SubmodelPose.rotating("Intake", IntakeAxisSimulationConstants.kZeroedPosition,
-        IntakeAxisSimulationConstants.kPivot, Axis.Y, angleRadians);
+        IntakeAxisSimulationConstants.kPivot, Axis.Y, getSimulationAngleRadians());
   }
 
   /**

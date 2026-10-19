@@ -17,6 +17,13 @@ public final class SimulationConstants {
     private SimulationConstants() {
     }
 
+    /**
+     * Simulator only: one gamepad (the driver's, port 0) drives and runs the mechanisms. The driver's A
+     * (zero heading) and B (auto aim) are left off so the mechanism buttons keep them, and the turret turns
+     * with the right stick Y. Set to false to use two controllers again.
+     */
+    public static final boolean kSingleController = false;
+
     /* Timing: each 20 ms robot loop is split into small physics steps */
     public static final double kLoopPeriodSeconds = 0.020;
     public static final int kSubstepCount = 20;
@@ -51,6 +58,8 @@ public final class SimulationConstants {
         public static final double kBumperThicknessMeters = 0.09; // estimate, on each side
         public static final double kCollisionLengthMeters = SwerveConstants.kRobotLength + 2 * kBumperThicknessMeters;
         public static final double kCollisionWidthMeters = SwerveConstants.kRobotWidth + 2 * kBumperThicknessMeters;
+        /** How tall the robot's walls are (from CAD): balls in the air below this height hit the body. */
+        public static final double kBodyHeightMeters = 0.55;
     }
 
     public static final class ShooterSimulationConstants {
@@ -203,8 +212,8 @@ public final class SimulationConstants {
          * Fuel the robot starts the match holding: some in the storage, some already in
          * the neck.
          */
-        public static final int kStartingStorageCount = 5;
-        public static final int kStartingNeckCount = 3;
+        public static final int kStartingStorageCount = 0;
+        public static final int kStartingNeckCount = 0;
         public static final int kStartingHeldCount = kStartingStorageCount + kStartingNeckCount;
         /** How many balls fit in the neck, ready to shoot. */
         public static final int kNeckCapacity = 3;

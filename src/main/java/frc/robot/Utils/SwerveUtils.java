@@ -1,6 +1,5 @@
 package frc.robot.Utils;
 
-import com.ctre.phoenix6.hardware.Pigeon2;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -8,11 +7,11 @@ import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.VisionConstants;
 
 public class SwerveUtils {
-        public static void megaTagPoseEstimator(SwerveDrivePoseEstimator poseEstimator, Pigeon2 gyro) {
+        public static void megaTagPoseEstimator(SwerveDrivePoseEstimator poseEstimator, double gyroYawDegrees) {
                 for (String llName : VisionConstants.kCameraNames) {
 
                         // 1. Feed orientation data into the Limelight instance
-                        LimelightHelpers.SetRobotOrientation(llName, gyro.getYaw().getValueAsDouble(), 0, 0, 0, 0, 0);
+                        LimelightHelpers.SetRobotOrientation(llName, gyroYawDegrees, 0, 0, 0, 0, 0);
 
                         // 2. Check if the camera sees any targets before processing a pose
                         if (LimelightHelpers.getTV(llName)) {

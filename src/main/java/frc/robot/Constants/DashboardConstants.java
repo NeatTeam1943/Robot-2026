@@ -86,6 +86,9 @@ public class DashboardConstants {
         public static final String kDriverLeftXKey = "Simulation/DriverLeftX";
         public static final String kDriverLeftYKey = "Simulation/DriverLeftY";
         public static final String kDriverRightXKey = "Simulation/DriverRightX";
+        public static final String kMechControllerConnectedKey = "Simulation/MechControllerConnected";
+        public static final String kMechLeftXKey = "Simulation/MechLeftX";
+        public static final String kMechLeftYKey = "Simulation/MechLeftY";
         public static final String kFuelHeldKey = "Simulation/FuelHeld";
         public static final String kFuelInStorageKey = "Simulation/FuelInStorage";
         public static final String kFuelInNeckKey = "Simulation/FuelInNeck";
@@ -93,6 +96,7 @@ public class DashboardConstants {
         public static final String kIntakeStatusKey = "Simulation/IntakeStatus";
         public static final String kFuelScoredKey = "Simulation/FuelScored";
         public static final String kFuelPosesKey = "Simulation/FuelPoses";
+        public static final String kFuelHeldPosesKey = "Simulation/FuelHeldPoses";
         public static final String kModuleKey = "Simulation/Module";
         public static final String kNeckHasBallKey = "Simulation/NeckHasBall";
         public static final String kOdometryErrorMetersKey = "Simulation/OdometryErrorMeters";

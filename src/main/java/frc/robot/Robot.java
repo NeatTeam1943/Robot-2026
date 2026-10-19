@@ -7,14 +7,14 @@ package frc.robot;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StructArrayPublisher;
-import edu.wpi.first.networktables.StructPublisher;
 import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.event.EventLoop;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.littletonrobotics.junction.LoggedRobot;
+import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.NT4Publisher;
+import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import frc.robot.Commands.TurretCommands.Rotate;
 
 /**
@@ -26,7 +26,7 @@ import frc.robot.Commands.TurretCommands.Rotate;
  * build.gradle file in the
  * project.
  */
-public class Robot extends TimedRobot {
+public class Robot extends LoggedRobot {
 
   private Command m_autonomousCommand;
 
@@ -34,32 +34,22 @@ public class Robot extends TimedRobot {
 
   private static EventLoop m_eventLoop = new EventLoop();
 
-  /*
-   * AdvantageScope calibration outputs (the NetworkTables equivalent of
-   * Logger.recordOutput; this project does not use the AdvantageKit library).
-   * Number of poses must match the number of components in the robot config.json.
-   */
+  /* Number of poses must match the number of components in the robot config.json. */
   private static final int kModelComponentCount = 3; // model_0 climber, model_1 turret, model_2 intake
-  private final StructPublisher<Pose2d> m_robotPosePublisher = NetworkTableInstance.getDefault()
-      .getStructTopic("RobotPose", Pose2d.struct).publish();
-  private final StructArrayPublisher<Pose3d> m_zeroedComponentPosesPublisher = NetworkTableInstance.getDefault()
-      .getStructArrayTopic("ZeroedComponentPoses", Pose3d.struct).publish();
-  private final StructArrayPublisher<Pose3d> m_finalComponentPosesPublisher = NetworkTableInstance.getDefault()
-      .getStructArrayTopic("FinalComponentPoses", Pose3d.struct).publish();
 
   /** Step 2/4 of the AdvantageScope calibration: zeroed robot pose and zeroed component poses. */
   private void publishCalibrationPoses() {
-    m_robotPosePublisher.set(new Pose2d());
+    Logger.recordOutput("RobotPose", new Pose2d());
 
     Pose3d[] zeroed = new Pose3d[kModelComponentCount];
     java.util.Arrays.fill(zeroed, new Pose3d());
-    m_zeroedComponentPosesPublisher.set(zeroed);
+    Logger.recordOutput("ZeroedComponentPoses", zeroed);
 
     // Step 6 demo: component 0 swings about its pivot so you can confirm the axis and origin.
     Pose3d[] finalPoses = new Pose3d[kModelComponentCount];
     java.util.Arrays.fill(finalPoses, new Pose3d());
     finalPoses[0] = new Pose3d(-0.238, 0.0, 0.298, new Rotation3d(0.0, Math.sin(Timer.getTimestamp()) - 1.0, 0.0));
-    m_finalComponentPosesPublisher.set(finalPoses);
+    Logger.recordOutput("FinalComponentPoses", finalPoses);
   }
 
   public static EventLoop getEventLoop() {
@@ -76,11 +66,13 @@ public class Robot extends TimedRobot {
     // Instantiate our RobotContainer. This will perform all our button bindings,
     // and put our
     // autonomous chooser on the dashboard.
-    if (isSimulation()) {
-      edu.wpi.first.wpilibj.DataLogManager.start("logs");
-      edu.wpi.first.wpilibj.DriverStation.startDataLog(
-          edu.wpi.first.wpilibj.DataLogManager.getLog(), true);
+    if (isReal()) {
+      Logger.addDataReceiver(new WPILOGWriter());
+    } else {
+      Logger.addDataReceiver(new WPILOGWriter("logs"));
     }
+    Logger.addDataReceiver(new NT4Publisher());
+    Logger.start();
     m_robotContainer = new RobotContainer();
 
   }
@@ -130,6 +122,7 @@ public class Robot extends TimedRobot {
 
   @Override
   public void autonomousInit() {
+    m_robotContainer.reloadSimulationFuel();
     m_autonomousCommand = m_robotContainer.getAutonomousCommand();
     m_robotContainer.resetAll().schedule();
 
@@ -150,6 +143,7 @@ public class Robot extends TimedRobot {
 
   @Override
   public void teleopInit() {
+    m_robotContainer.reloadSimulationFuel();
     m_robotContainer.resetAll().schedule();
 
     if (m_autonomousCommand != null) {
