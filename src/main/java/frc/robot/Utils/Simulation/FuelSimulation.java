@@ -6,6 +6,7 @@ package frc.robot.Utils.Simulation;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.DoubleConsumer;
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
@@ -20,6 +21,7 @@ import frc.robot.Constants.DashboardConstants.SimulationKeyConstants;
 import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.SimulationConstants;
 import frc.robot.Constants.SimulationConstants.FuelSimulationConstants;
+import frc.robot.Constants.SimulationConstants.ShooterSimulationConstants;
 import frc.robot.Constants.SimulationConstants.SwerveSimulationConstants;
 import frc.robot.Subsystems.Swerve.SwervePhysics;
 import frc.robot.Utils.Simulation.FieldObstacles.Box;
@@ -46,7 +48,7 @@ import frc.robot.Utils.Simulation.FieldObstacles.Box;
 public final class FuelSimulation {
 
     /** What the intake is doing, sampled once per robot loop. */
-    public record IntakeState(boolean armOut, boolean rollersPullingIn) {
+    public record IntakeState(boolean armOut, boolean rollersPullingIn, Translation3d roller) {
     }
 
     /**
@@ -60,9 +62,17 @@ public final class FuelSimulation {
      * @param yawRadians how far it is turned relative to the robot
      * @param minZ       its lowest point above the floor
      * @param maxZ       its highest point above the floor
+     * @param blocksInsideBalls true if it also stops the balls resting on the belts inside the robot (a solid
+     *                          part inside the body, such as the turret)
      */
     public record Collider(double x, double y, double halfLength, double halfWidth, double yawRadians, double minZ,
-            double maxZ) {
+            double maxZ, boolean blocksInsideBalls) {
+
+        /** A part that only affects balls outside the robot's body. */
+        public Collider(double x, double y, double halfLength, double halfWidth, double yawRadians, double minZ,
+                double maxZ) {
+            this(x, y, halfLength, halfWidth, yawRadians, minZ, maxZ, false);
+        }
     }
 
     /** What the shooter is doing, sampled once per robot loop. */
@@ -71,6 +81,45 @@ public final class FuelSimulation {
     }
 
     /* Collision grid: balls are sorted into square cells so only neighbours are compared */
+    /**
+     * The robot's body as walls (the bumpers) seen from above, each {centerX, centerY, halfLength, halfWidth} in
+     * the robot frame. The inside is empty, and the front wall has a gap where the intake opens.
+     */
+    private static final double[][] kBodyWalls = createBodyWalls();
+
+    private static double[][] createBodyWalls() {
+        double halfLength = SwerveSimulationConstants.kCollisionLengthMeters / 2;
+        double halfWidth = SwerveSimulationConstants.kCollisionWidthMeters / 2;
+        double thickness = SwerveSimulationConstants.kBumperThicknessMeters;
+        double gapLeft = FuelSimulationConstants.kIntakeCenterSideMeters + FuelSimulationConstants.kIntakeHalfWidthMeters;
+        double gapRight = FuelSimulationConstants.kIntakeCenterSideMeters - FuelSimulationConstants.kIntakeHalfWidthMeters;
+        double frontX = halfLength - thickness / 2;
+        return new double[][] {
+                // back, left and right walls
+                { -frontX, 0, thickness / 2, halfWidth },
+                { 0, halfWidth - thickness / 2, halfLength, thickness / 2 },
+                { 0, -(halfWidth - thickness / 2), halfLength, thickness / 2 },
+                // the front wall in two pieces, either side of the intake opening
+                { frontX, (gapLeft + halfWidth) / 2, thickness / 2, (halfWidth - gapLeft) / 2 },
+                { frontX, (-halfWidth + gapRight) / 2, thickness / 2, (gapRight + halfWidth) / 2 }
+        };
+    }
+
+    /** The body walls plus a retaining piece across the intake opening, so balls inside don't roll out of it. */
+    private static final double[][] kInsideWalls = createInsideWalls();
+
+    private static double[][] createInsideWalls() {
+        double halfLength = SwerveSimulationConstants.kCollisionLengthMeters / 2;
+        double thickness = SwerveSimulationConstants.kBumperThicknessMeters;
+        double gapLeft = FuelSimulationConstants.kIntakeCenterSideMeters + FuelSimulationConstants.kIntakeHalfWidthMeters;
+        double gapRight = FuelSimulationConstants.kIntakeCenterSideMeters - FuelSimulationConstants.kIntakeHalfWidthMeters;
+        double[][] walls = new double[kBodyWalls.length + 1][];
+        System.arraycopy(kBodyWalls, 0, walls, 0, kBodyWalls.length);
+        walls[kBodyWalls.length] = new double[] { halfLength - thickness / 2, (gapLeft + gapRight) / 2, thickness / 2,
+                (gapLeft - gapRight) / 2 };
+        return walls;
+    }
+
     private static final double kCellSizeMeters = 2 * FuelSimulationConstants.kRadiusMeters;
     private static final int kGridColumns = (int) Math.ceil(FieldConstants.kLengthMeters / kCellSizeMeters) + 1;
     private static final int kGridRows = (int) Math.ceil(FieldConstants.kWidthMeters / kCellSizeMeters) + 1;
@@ -79,6 +128,8 @@ public final class FuelSimulation {
     private final Supplier<IntakeState> mIntakeSupplier;
     private final Supplier<ShooterState> mShooterSupplier;
     private final Supplier<List<Collider>> mColliderSupplier;
+    private DoubleConsumer mShotListener = fraction -> {
+    };
     private final FieldObstacles mObstacles;
 
     /* Ball state, one entry per ball slot. A slot is free while its ball is not on the field. */
@@ -91,6 +142,7 @@ public final class FuelSimulation {
     private final double[] mVz;
     private final boolean[] mOnField;
     private final boolean[] mAirborne;
+    private final boolean[] mInRobot; // resting on the belts inside the robot
     private final double[] mLaunchGrace; // seconds after launch during which a ball ignores the moving parts
     private int mStorageCount = FuelSimulationConstants.kStartingStorageCount;
     private int mNeckCount = FuelSimulationConstants.kStartingNeckCount;
@@ -134,6 +186,7 @@ public final class FuelSimulation {
         mVz = new double[mBallCount];
         mOnField = new boolean[mBallCount];
         mAirborne = new boolean[mBallCount];
+        mInRobot = new boolean[mBallCount];
         mLaunchGrace = new double[mBallCount];
         mNextInCell = new int[mBallCount];
         placeStartingBalls();
@@ -171,6 +224,7 @@ public final class FuelSimulation {
         for (int ball = 0; ball < mBallCount; ball++) {
             mLaunchGrace[ball] = Math.max(0, mLaunchGrace[ball] - SimulationConstants.kLoopPeriodSeconds);
         }
+        mStorageCount = countBallsInside();
         int heldBefore = mStorageCount + mNeckCount;
         int scoredBefore = mScoredCount;
         transferBalls(SimulationConstants.kLoopPeriodSeconds);
@@ -181,10 +235,215 @@ public final class FuelSimulation {
             collideBalls();
             collideWithObstacles();
             collideWithRobot();
+            moveBallsInRobot(period);
         }
+        mStorageCount = countBallsInside();
         if (mStorageCount + mNeckCount != heldBefore || mScoredCount != scoredBefore) {
             mNeedsPublish = true;
         }
+    }
+
+    /** Half the inside of the robot, from the bumpers' inner edge (robot frame, meters). */
+    private static double getInteriorHalfLength() {
+        return SwerveSimulationConstants.kCollisionLengthMeters / 2 - SwerveSimulationConstants.kBumperThicknessMeters;
+    }
+
+    private static double getInteriorHalfWidth() {
+        return SwerveSimulationConstants.kCollisionWidthMeters / 2 - SwerveSimulationConstants.kBumperThicknessMeters;
+    }
+
+    /** True if a point given in the robot frame is inside the bumpers. */
+    private static boolean isInsideRobot(double localX, double localY) {
+        return Math.abs(localX) < getInteriorHalfLength() && Math.abs(localY) < getInteriorHalfWidth();
+    }
+
+    /** How many balls are on the floor inside the robot. */
+    private int countBallsInside() {
+        SwervePhysics chassis = mChassisSupplier.get();
+        if (chassis == null) {
+            return 0;
+        }
+        int count = 0;
+        for (int ball = 0; ball < mBallCount; ball++) {
+            if (mOnField[ball] && mInRobot[ball]) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private boolean isBallInsideRobot(int ball, Pose2d pose) {
+        double dx = mX[ball] - pose.getX();
+        double dy = mY[ball] - pose.getY();
+        double localX = dx * pose.getRotation().getCos() + dy * pose.getRotation().getSin();
+        double localY = -dx * pose.getRotation().getSin() + dy * pose.getRotation().getCos();
+        return isInsideRobot(localX, localY);
+    }
+
+    /**
+     * The balls inside the robot sit on the belts, stack on top of each other, and are held in by the
+     * walls, up to the walls' top. They fall under gravity, are carried along with the robot, and push
+     * each other apart in three dimensions, so they fill the space from the belts up.
+     */
+    private void moveBallsInRobot(double period) {
+        SwervePhysics chassis = mChassisSupplier.get();
+        if (chassis == null) {
+            return;
+        }
+        double radius = FuelSimulationConstants.kRadiusMeters;
+        double beltFloor = FuelSimulationConstants.kBeltHeightMeters + radius;
+        double robotVx = chassis.getFieldVelocityX();
+        double robotVy = chassis.getFieldVelocityY();
+        double drag = Math.exp(-FuelSimulationConstants.kBeltDragPerSecond * period);
+        for (int ball = 0; ball < mBallCount; ball++) {
+            if (!mOnField[ball] || !mInRobot[ball]) {
+                continue;
+            }
+            mNeedsPublish = true;
+            mVz[ball] -= FuelSimulationConstants.kGravityMetersPerSecondSquared * period;
+            // The belts carry a ball along with the robot, so its speed settles toward the robot's own.
+            mVx[ball] = robotVx + (mVx[ball] - robotVx) * drag;
+            mVy[ball] = robotVy + (mVy[ball] - robotVy) * drag;
+            mX[ball] += mVx[ball] * period;
+            mY[ball] += mVy[ball] * period;
+            mZ[ball] += mVz[ball] * period;
+            if (mZ[ball] < beltFloor) {
+                mZ[ball] = beltFloor;
+                mVz[ball] = mVz[ball] < -0.5 ? -mVz[ball] * FuelSimulationConstants.kInsideBallRestitution : 0;
+            }
+        }
+        // Balls push each other apart in three dimensions (two passes so stacks settle).
+        double diameter = 2 * radius;
+        for (int pass = 0; pass < 2; pass++) {
+            for (int first = 0; first < mBallCount; first++) {
+                if (!mOnField[first] || !mInRobot[first]) {
+                    continue;
+                }
+                for (int second = first + 1; second < mBallCount; second++) {
+                    if (!mOnField[second] || !mInRobot[second]) {
+                        continue;
+                    }
+                    double dx = mX[second] - mX[first];
+                    double dy = mY[second] - mY[first];
+                    double dz = mZ[second] - mZ[first];
+                    double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    if (distance >= diameter) {
+                        continue;
+                    }
+                    // Two balls at the same spot: separate them straight up.
+                    double nx = distance > 1e-9 ? dx / distance : 0;
+                    double ny = distance > 1e-9 ? dy / distance : 0;
+                    double nz = distance > 1e-9 ? dz / distance : 1;
+                    double overlap = diameter - distance;
+                    mX[first] -= nx * overlap / 2;
+                    mY[first] -= ny * overlap / 2;
+                    mZ[first] -= nz * overlap / 2;
+                    mX[second] += nx * overlap / 2;
+                    mY[second] += ny * overlap / 2;
+                    mZ[second] += nz * overlap / 2;
+                    double approach = (mVx[second] - mVx[first]) * nx + (mVy[second] - mVy[first]) * ny
+                            + (mVz[second] - mVz[first]) * nz;
+                    if (approach < 0) {
+                        double impulse = -(1 + FuelSimulationConstants.kInsideBallRestitution) * approach / 2;
+                        mVx[first] -= impulse * nx;
+                        mVy[first] -= impulse * ny;
+                        mVz[first] -= impulse * nz;
+                        mVx[second] += impulse * nx;
+                        mVy[second] += impulse * ny;
+                        mVz[second] += impulse * nz;
+                    }
+                }
+            }
+            for (int ball = 0; ball < mBallCount; ball++) {
+                if (mOnField[ball] && mInRobot[ball] && mZ[ball] < beltFloor) {
+                    mZ[ball] = beltFloor;
+                    mVz[ball] = Math.max(0, mVz[ball]);
+                }
+            }
+        }
+        // Solid parts inside the body (the turret) stop these balls too, and nothing can go under them.
+        List<Collider> colliders = mColliderSupplier.get();
+        for (int ball = 0; ball < mBallCount; ball++) {
+            if (!mOnField[ball] || !mInRobot[ball]) {
+                continue;
+            }
+            for (Collider collider : colliders) {
+                if (collider.blocksInsideBalls() && mZ[ball] - radius < collider.maxZ()
+                        && mZ[ball] + radius > collider.minZ()) {
+                    collideWithBox(ball, chassis, collider.x(), collider.y(), collider.yawRadians(),
+                            collider.halfLength(), collider.halfWidth());
+                }
+            }
+        }
+        // The walls hold the balls in, up to their top; a ball that gets over the top falls out.
+        Pose2d pose = chassis.getPose();
+        for (int ball = 0; ball < mBallCount; ball++) {
+            if (!mOnField[ball] || !mInRobot[ball]) {
+                continue;
+            }
+            if (mZ[ball] - radius < FuelSimulationConstants.kInsideWallTopMeters) {
+                for (double[] wall : kInsideWalls) {
+                    collideWithBox(ball, chassis, wall[0], wall[1], 0, wall[2], wall[3]);
+                }
+            }
+            if (!isBallInsideRobot(ball, pose)) {
+                mInRobot[ball] = false;
+                mAirborne[ball] = true;
+            }
+        }
+    }
+
+    /** Takes one ball off the floor inside the robot (it goes up into the neck). Returns false if none. */
+    private boolean removeOneBallInside() {
+        SwervePhysics chassis = mChassisSupplier.get();
+        if (chassis == null) {
+            return false;
+        }
+        // The ball closest to where the transport leaves the storage (the end of the ball path) goes first.
+        Pose2d pose = chassis.getPose();
+        Translation3d exit = FuelSimulationConstants.kBallPath[FuelSimulationConstants.kBallPath.length - 1];
+        int best = -1;
+        double bestDistance = Double.MAX_VALUE;
+        for (int ball = 0; ball < mBallCount; ball++) {
+            if (mOnField[ball] && mInRobot[ball]) {
+                double dx = mX[ball] - pose.getX();
+                double dy = mY[ball] - pose.getY();
+                double localX = dx * pose.getRotation().getCos() + dy * pose.getRotation().getSin();
+                double localY = -dx * pose.getRotation().getSin() + dy * pose.getRotation().getCos();
+                double distance = Math.hypot(localX - exit.getX(), localY - exit.getY());
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = ball;
+                }
+            }
+        }
+        if (best < 0) {
+            return false;
+        }
+        mOnField[best] = false;
+        mInRobot[best] = false;
+        return true;
+    }
+
+    /** Puts a ball just inside the front of the robot, moving inward, as if the roller pulled it in. */
+    private void pullBallIn(int ball, SwervePhysics chassis, double localY) {
+        Pose2d pose = chassis.getPose();
+        double cos = pose.getRotation().getCos();
+        double sin = pose.getRotation().getSin();
+        double radius = FuelSimulationConstants.kRadiusMeters;
+        double x = getInteriorHalfLength() - radius - 0.02;
+        double sideRoom = getInteriorHalfWidth() - radius;
+        double y = Math.max(-sideRoom, Math.min(sideRoom, localY));
+        mX[ball] = pose.getX() + x * cos - y * sin;
+        mY[ball] = pose.getY() + x * sin + y * cos;
+        // It drops onto the belts, which are higher than the floor.
+        mZ[ball] = FuelSimulationConstants.kBeltHeightMeters + radius + 0.03;
+        double speed = FuelSimulationConstants.kPullInSpeedMetersPerSecond;
+        mVx[ball] = chassis.getFieldVelocityX() - speed * cos;
+        mVy[ball] = chassis.getFieldVelocityY() - speed * sin;
+        mVz[ball] = 0;
+        mAirborne[ball] = false;
+        mInRobot[ball] = true;
     }
 
     /** While the storage transporter runs, it moves one ball at a time from the storage into the neck. */
@@ -198,8 +457,10 @@ public final class FuelSimulation {
         mSecondsSinceTransfer += period;
         if (mSecondsSinceTransfer >= FuelSimulationConstants.kTransferPeriodSeconds) {
             mSecondsSinceTransfer = 0;
-            mStorageCount--;
-            mNeckCount++;
+            if (removeOneBallInside()) {
+                mStorageCount--;
+                mNeckCount++;
+            }
         }
     }
 
@@ -254,6 +515,8 @@ public final class FuelSimulation {
         mVy[slot] = horizontalSpeed * Math.sin(heading) + chassis.getFieldVelocityY();
         mVz[slot] = exitSpeed * Math.sin(FuelSimulationConstants.kLaunchAngleRadians);
         mOnField[slot] = true;
+        mInRobot[slot] = false;
+        mShotListener.accept(ShooterSimulationConstants.kBallDragFraction);
         mLaunchGrace[slot] = FuelSimulationConstants.kLaunchGraceSeconds;
         mAirborne[slot] = true;
     }
@@ -275,7 +538,7 @@ public final class FuelSimulation {
         double deceleration = FuelSimulationConstants.kRollingDecelerationMetersPerSecondSquared * period;
         double radius = FuelSimulationConstants.kRadiusMeters;
         for (int ball = 0; ball < mBallCount; ball++) {
-            if (!mOnField[ball]) {
+            if (!mOnField[ball] || mInRobot[ball]) {
                 continue;
             }
             if (mAirborne[ball] || mVx[ball] != 0 || mVy[ball] != 0) {
@@ -314,7 +577,7 @@ public final class FuelSimulation {
     private void collideBalls() {
         Arrays.fill(mCellHead, -1);
         for (int ball = 0; ball < mBallCount; ball++) {
-            if (mOnField[ball] && !mAirborne[ball]) {
+            if (mOnField[ball] && !mAirborne[ball] && !mInRobot[ball]) {
                 int cell = getCell(mX[ball], mY[ball]);
                 mNextInCell[ball] = mCellHead[cell];
                 mCellHead[cell] = ball;
@@ -322,7 +585,7 @@ public final class FuelSimulation {
         }
         double diameter = 2 * FuelSimulationConstants.kRadiusMeters;
         for (int ball = 0; ball < mBallCount; ball++) {
-            if (!mOnField[ball] || mAirborne[ball]) {
+            if (!mOnField[ball] || mAirborne[ball] || mInRobot[ball]) {
                 continue;
             }
             int column = getColumn(mX[ball]);
@@ -373,7 +636,7 @@ public final class FuelSimulation {
     private void collideWithObstacles() {
         double radius = FuelSimulationConstants.kRadiusMeters;
         for (int ball = 0; ball < mBallCount; ball++) {
-            if (!mOnField[ball]) {
+            if (!mOnField[ball] || mInRobot[ball]) {
                 continue;
             }
             if (isScoringInHub(ball)) {
@@ -430,7 +693,7 @@ public final class FuelSimulation {
             mIntakeStatus = "Arm is not out";
         } else if (!intake.rollersPullingIn()) {
             mIntakeStatus = "Rollers are not pulling in";
-        } else if (mStorageCount + mNeckCount >= FuelSimulationConstants.kStorageCapacity) {
+        } else if (mStorageCount >= FuelSimulationConstants.kStorageCapacity) {
             mIntakeStatus = "Storage is full";
         } else {
             mIntakeStatus = "Picking up";
@@ -442,12 +705,16 @@ public final class FuelSimulation {
         // The intake faces this direction on the robot; its mouth is as wide as that side.
         double intakeCos = Math.cos(FuelSimulationConstants.kIntakeDirectionRadians);
         double intakeSin = Math.sin(FuelSimulationConstants.kIntakeDirectionRadians);
-        double intakeHalfDepth = Math.abs(intakeCos) * halfLength + Math.abs(intakeSin) * halfWidth;
-        double intakeHalfWidth = Math.abs(intakeCos) * halfWidth + Math.abs(intakeSin) * halfLength;
+        // Fuel is picked up when it is in front of the intake, between its sides, and has reached the roller,
+        // wherever the arm has carried the roller to (it is re-read every loop).
+        Translation3d roller = intake.roller();
+        double rollerForward = roller.getX() * intakeCos + roller.getY() * intakeSin;
+        double rollerSide = -roller.getX() * intakeSin + roller.getY() * intakeCos;
+        double intakePickupDepth = rollerForward + radius + FuelSimulationConstants.kIntakePickupReachMeters;
         List<Collider> colliders = mColliderSupplier.get();
 
         for (int ball = 0; ball < mBallCount; ball++) {
-            if (!mOnField[ball]) {
+            if (!mOnField[ball] || mInRobot[ball]) {
                 continue;
             }
             // Moving parts (turret, intake arm, ...) hit balls on the floor and in the air, except a
@@ -480,14 +747,19 @@ public final class FuelSimulation {
             // Intake: in front of the intake, within its width.
             double intakeX = localX * intakeCos + localY * intakeSin;
             double intakeY = -localX * intakeSin + localY * intakeCos;
-            if (intakeActive && intakeX > 0 && intakeX < intakeHalfDepth + FuelSimulationConstants.kIntakeDepthMeters
-                    && Math.abs(intakeY) < intakeHalfWidth) {
-                mOnField[ball] = false;
+            boolean alreadyInside = isInsideRobot(localX, localY);
+            if (intakeActive && !alreadyInside && intakeX > 0 && intakeX < intakePickupDepth
+                    && Math.abs(intakeY - rollerSide) < FuelSimulationConstants.kIntakeHalfWidthMeters) {
+                // The roller pulls the ball in: it ends up as a real ball inside the robot.
+                pullBallIn(ball, chassis, localY);
                 mStorageCount++;
                 continue;
             }
 
-            collideWithBox(ball, chassis, 0, 0, 0, halfLength, halfWidth);
+            // The body is hollow: only the bumper walls (with the intake opening in front) push balls.
+            for (double[] wall : kBodyWalls) {
+                collideWithBox(ball, chassis, wall[0], wall[1], 0, wall[2], wall[3]);
+            }
         }
     }
 
@@ -622,24 +894,22 @@ public final class FuelSimulation {
         Logger.recordOutput(SimulationKeyConstants.kIntakeStatusKey, mIntakeStatus);
     }
 
-    private static final String kHeldKey = "Simulation/HeldBalls/";
     private Supplier<Pose3d> mDisplayPoseSupplier;
 
     /** The pose the 3D robot is drawn at, so the balls inside it stay with the drawing. */
+    /** Called each time a ball is shot, with the fraction of the flywheel's speed the ball takes with it. */
+    public void setShotListener(DoubleConsumer shotListener) {
+        mShotListener = shotListener;
+    }
+
     public void setDisplayPoseSupplier(Supplier<Pose3d> displayPoseSupplier) {
         mDisplayPoseSupplier = displayPoseSupplier;
     }
 
-    private static double tuned(String name, double defaultValue) {
-        SmartDashboard.setDefaultNumber(kHeldKey + name, defaultValue);
-        return SmartDashboard.getNumber(kHeldKey + name, defaultValue);
-    }
-
     /**
-     * The balls inside the robot, drawn so you can see them: storage balls in a 3 by 3 grid, neck
-     * balls in a row above them. Move them live with Simulation/HeldBalls/StorageX, StorageY,
-     * StorageZ (the middle of the storage grid) and NeckX, NeckY, NeckZ (the first neck ball), in
-     * robot coordinates (+X forward, +Y left, +Z up, meters).
+     * The balls in the neck, drawn along the end of the path they travel (FuelSimulationConstants.kBallPath,
+     * which ends at the turret). The balls in the storage are real balls on the floor inside the robot, so
+     * they are part of the normal fuel poses.
      */
     private Pose3d[] heldPoses() {
         SwervePhysics chassis = mChassisSupplier.get();
@@ -649,32 +919,49 @@ public final class FuelSimulation {
         } else {
             robot = new Pose3d(chassis == null ? new Pose2d() : chassis.getPose());
         }
-        Pose3d[] poses = new Pose3d[mStorageCount + mNeckCount];
-        double diameter = 2 * FuelSimulationConstants.kRadiusMeters;
-        double storageX = tuned("StorageX", 0.0);
-        double storageY = tuned("StorageY", 0.0);
-        double storageZ = tuned("StorageZ", 0.2);
-        double neckX = tuned("NeckX", -0.1);
-        double neckY = tuned("NeckY", 0.0);
-        double neckZ = tuned("NeckZ", 0.5);
+        double spacing = FuelSimulationConstants.kBallSpacingMeters;
+        double pathLength = getPathLength();
+        int slots = (int) (pathLength / spacing);
+        int neckBalls = Math.min(mNeckCount, slots);
+        Pose3d[] poses = new Pose3d[neckBalls];
         int index = 0;
-        for (int i = 0; i < mStorageCount; i++) {
-            double x = storageX + ((i % 3) - 1) * diameter;
-            double y = storageY + (((i / 3) % 3) - 1) * diameter;
-            double z = storageZ + (i / 9) * diameter;
-            poses[index++] = robot.transformBy(new Transform3d(new Translation3d(x, y, z), new Rotation3d()));
-        }
-        for (int i = 0; i < mNeckCount; i++) {
-            Translation3d at = new Translation3d(neckX + i * diameter, neckY, neckZ);
+        for (int i = 0; i < neckBalls; i++) {
+            Translation3d at = pointAlongPath(pathLength - (i + 0.5) * spacing);
             poses[index++] = robot.transformBy(new Transform3d(at, new Rotation3d()));
         }
         return poses;
     }
 
+    /** Total length of the ball path in meters. */
+    private static double getPathLength() {
+        Translation3d[] path = FuelSimulationConstants.kBallPath;
+        double length = 0;
+        for (int i = 1; i < path.length; i++) {
+            length += path[i].getDistance(path[i - 1]);
+        }
+        return length;
+    }
+
+    /** The point this far along the ball path (meters from the intake end), in robot coordinates. */
+    private static Translation3d pointAlongPath(double distance) {
+        Translation3d[] path = FuelSimulationConstants.kBallPath;
+        for (int i = 1; i < path.length; i++) {
+            double segment = path[i].getDistance(path[i - 1]);
+            if (distance <= segment || i == path.length - 1) {
+                double fraction = segment > 0 ? Math.min(1, distance / segment) : 1;
+                return path[i - 1].plus(path[i].minus(path[i - 1]).times(fraction));
+            }
+            distance -= segment;
+        }
+        return path[path.length - 1];
+    }
+
     /** Puts the robot back to its starting load (called each time the robot is enabled). */
     public void reloadRobot() {
-        mStorageCount = FuelSimulationConstants.kStartingStorageCount;
-        mNeckCount = FuelSimulationConstants.kStartingNeckCount;
+        while (removeOneBallInside()) {
+            // Take out every ball that is inside the robot.
+        }
+        loadBalls(FuelSimulationConstants.kStartingStorageCount, FuelSimulationConstants.kStartingNeckCount);
         mNeedsPublish = true;
     }
 
@@ -685,8 +972,78 @@ public final class FuelSimulation {
 
     /* For the standalone checks */
 
+    /** Puts this many balls on the floor inside the robot and this many in the neck. */
+    void loadBalls(int storage, int neck) {
+        // Start from an empty robot.
+        for (int ball = 0; ball < mBallCount; ball++) {
+            if (mInRobot[ball]) {
+                mOnField[ball] = false;
+                mInRobot[ball] = false;
+            }
+        }
+        mNeckCount = neck;
+        SwervePhysics chassis = mChassisSupplier.get();
+        if (chassis != null) {
+            Pose2d pose = chassis.getPose();
+            double spacing = FuelSimulationConstants.kBallSpacingMeters;
+            int placed = 0;
+            for (int ball = 0; ball < mBallCount && placed < storage; ball++) {
+                if (mOnField[ball]) {
+                    continue;
+                }
+                // Layers of a 4 by 3 grid of balls on the belts, each layer a little higher than the last.
+                int layer = placed / 12;
+                int inLayer = placed % 12;
+                double x = 0.2 - (inLayer / 4) * spacing;
+                double y = ((inLayer % 4) - 1.5) * spacing;
+                mX[ball] = pose.getX() + x * pose.getRotation().getCos() - y * pose.getRotation().getSin();
+                mY[ball] = pose.getY() + x * pose.getRotation().getSin() + y * pose.getRotation().getCos();
+                mZ[ball] = FuelSimulationConstants.kBeltHeightMeters + FuelSimulationConstants.kRadiusMeters
+                        + layer * 0.9 * spacing;
+                mInRobot[ball] = true;
+                mVx[ball] = 0;
+                mVy[ball] = 0;
+                mVz[ball] = 0;
+                mAirborne[ball] = false;
+                mOnField[ball] = true;
+                placed++;
+            }
+        }
+        mStorageCount = countBallsInside();
+    }
+
     int getHeldCount() {
         return mStorageCount + mNeckCount;
+    }
+
+    /** Height of the highest (or lowest) ball inside the robot. */
+    double getInsideBallHeight(boolean highest) {
+        double result = highest ? -1e9 : 1e9;
+        for (int ball = 0; ball < mBallCount; ball++) {
+            if (mOnField[ball] && mInRobot[ball]) {
+                result = highest ? Math.max(result, mZ[ball]) : Math.min(result, mZ[ball]);
+            }
+        }
+        return result;
+    }
+
+    /** How many balls inside the robot have their center inside a box given in the robot frame. */
+    int countBallsInRobotFrameBox(double centerX, double centerY, double halfLength, double halfWidth) {
+        SwervePhysics chassis = mChassisSupplier.get();
+        Pose2d pose = chassis.getPose();
+        int count = 0;
+        for (int ball = 0; ball < mBallCount; ball++) {
+            if (mOnField[ball] && mInRobot[ball]) {
+                double dx = mX[ball] - pose.getX();
+                double dy = mY[ball] - pose.getY();
+                double localX = dx * pose.getRotation().getCos() + dy * pose.getRotation().getSin();
+                double localY = -dx * pose.getRotation().getSin() + dy * pose.getRotation().getCos();
+                if (Math.abs(localX - centerX) < halfLength && Math.abs(localY - centerY) < halfWidth) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
     int getScoredCount() {

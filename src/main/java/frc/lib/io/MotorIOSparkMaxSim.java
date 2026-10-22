@@ -2,16 +2,16 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package frc.robot.IO;
+package frc.lib.io;
 
 import com.revrobotics.sim.SparkMaxSim;
 import com.revrobotics.spark.SparkMax;
 
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.RobotController;
-import frc.robot.Constants.SimulationConstants;
-import frc.robot.Utils.Simulation.mechanisms.MechanismSimulation;
+import frc.lib.sim.mechanisms.MechanismSimulation;
 
 /** A simulated SPARK MAX driving a WPILib {@link MechanismSimulation}. */
 public class MotorIOSparkMaxSim extends MotorIOSparkMax {
@@ -37,10 +37,10 @@ public class MotorIOSparkMaxSim extends MotorIOSparkMax {
         // Voltage = the controller's output fraction times the battery voltage (0 when disabled).
         mAppliedVolts = DriverStation.isEnabled() ? mSimState.getAppliedOutput() * batteryVoltage : 0;
         mMechanism.setInputVoltage(mAppliedVolts);
-        mMechanism.updateMotor(SimulationConstants.kLoopPeriodSeconds);
+        mMechanism.updateMotor(TimedRobot.kDefaultPeriod);
         double rotorRps = mMechanism.getMechanismVelocityAnglesPerSecond().getRadians() * mGearRatio / (2 * Math.PI);
         // SparkMaxSim wants the velocity in RPM.
-        mSimState.iterate(rotorRps * kSecondsPerMinute, batteryVoltage, SimulationConstants.kLoopPeriodSeconds);
+        mSimState.iterate(rotorRps * kSecondsPerMinute, batteryVoltage, TimedRobot.kDefaultPeriod);
         super.updateInputs(inputs);
         inputs.appliedVolts = mAppliedVolts;
         inputs.supplyCurrentAmps = mMechanism.getCurrentDrawAmps();

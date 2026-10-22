@@ -9,12 +9,14 @@ import frc.robot.Utils.Simulation.FuelSimulation;
 import frc.robot.Utils.Simulation.FuelSimulation.Collider;
 import frc.robot.Utils.Simulation.FuelSimulation.IntakeState;
 import frc.robot.Utils.Simulation.FuelSimulation.ShooterState;
+import edu.wpi.first.math.geometry.Translation3d;
+import frc.robot.Constants.SimulationConstants;
+import frc.robot.Constants.SimulationConstants.FuelSimulationConstants;
 import frc.robot.Constants.SimulationConstants.TurretSimulationConstants;
-import frc.robot.Utils.Simulation.SimulationManager;
-import frc.robot.Utils.Simulation.SubmodelPose;
+import frc.lib.sim.SimulationManager;
+import frc.lib.sim.SubmodelPose;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.DoubleSupplier;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -101,9 +103,12 @@ public class RobotContainer {
 		}
 	}
 
-	/** True in the simulator when one gamepad both drives and runs the mechanisms. */
+	/**
+	 * True in the simulator when one gamepad both drives and runs the mechanisms.
+	 */
 	private static boolean isSingleController() {
-		return RobotMode.kCurrentMode == RobotMode.Mode.SIM && frc.robot.Constants.SimulationConstants.kSingleController;
+		return RobotMode.kCurrentMode == RobotMode.Mode.SIM
+				&& frc.robot.Constants.SimulationConstants.kSingleController;
 	}
 
 	private CommandXboxController mDriverController;
@@ -146,8 +151,13 @@ public class RobotContainer {
 		// the intake).
 		mTurret.setDefaultCommand(Rotate.rotate(
 				() -> {
-					// With one controller the left stick drives, so the turret uses the right stick Y.
-					double axis = isSingleController() ? -mMechController.getRightY() : mMechController.getLeftX();
+					// With one controller the left stick drives, so the turret uses the right stick
+					// Y.
+					// TEMP: in the sim the turret is on joystick 0 (driver) right stick Y for
+					// testing.
+					double axis = (isSingleController() || RobotMode.kCurrentMode == RobotMode.Mode.SIM)
+							? -mDriverController.getRightY()
+							: mMechController.getLeftX();
 					return Math.abs(axis) > ControllerConstants.kDeadbandReset ? axis : 0;
 				},
 				mTurret));
@@ -231,33 +241,47 @@ public class RobotContainer {
 		configureButtonBindings();
 		if (RobotMode.kCurrentMode == RobotMode.Mode.SIM) {
 			mFuelSimulation = new FuelSimulation(mSwerve::getSimulationChassis,
-					() -> new IntakeState(mIntakeAxis.isSimulationExtended(), mIntake.isRunning()),
-					() -> new ShooterState(mShooter.getCurrentRps(), mTurret.getSimulationAngleRadians(),
-							TurretSimulationConstants.kPivot, mNeckTransport.isSimulationFeedingShooter(),
+					() -> {
+						Translation3d roller = mIntakeAxis.getSimulationRollerPosition();
+						// The roller reaches the fuel while it is low, as drawn.
+						return new IntakeState(roller.getZ() < FuelSimulationConstants.kIntakePickupHeightMeters,
+								mIntake.isRunning(), roller);
+					},
+					() -> new ShooterState(mShooter.getCurrentRps(), mTurret.getSimulationShotHeadingRadians(),
+							mTurret.getSimulationShotStart(), mNeckTransport.isSimulationFeedingShooter(),
 							mStorageTransporter.isSimulationFeedingNeck()),
 					() -> getSimulationColliders(),
 					FieldObstacles.createField());
 			// Draw the balls inside the robot at the same pose as the 3D robot.
 			mFuelSimulation.setDisplayPoseSupplier(mSwerve::getDisplayPose3d);
-			mSimulationManager = new SimulationManager(
-					new DoubleSupplier[] {
-							mSwerve::getSupplyCurrentAmps,
-							mShooter::getSupplyCurrentAmps,
-							mTurret::getSupplyCurrentAmps,
-							mIntakeAxis::getSupplyCurrentAmps,
-							mClimber::getSupplyCurrentAmps,
-							mIntake::getSupplyCurrentAmps,
-							mStorageTransporter::getSupplyCurrentAmps,
-							mNeckTransport::getSupplyCurrentAmps
-					}, mClimber::getSimulationComponentPose, mTurret::getSimulationComponentPose,
-					mIntakeAxis::getSimulationComponentPose,
-					mFuelSimulation);
+			// Each ball that leaves the shooter takes some of the flywheel's speed with it.
+			mFuelSimulation.setShotListener(mShooter::applySimulationBallDrag);
+			// Register every subsystem here. The component poses must be in model_N.glb order.
+			mSimulationManager = new SimulationManager()
+					.withMinimumBatteryVoltage(SimulationConstants.kMinimumBatteryVoltage)
+					.addCurrentDraw(mSwerve::getSupplyCurrentAmps)
+					.addCurrentDraw(mShooter::getSupplyCurrentAmps)
+					.addCurrentDraw(mTurret::getSupplyCurrentAmps)
+					.addCurrentDraw(mIntakeAxis::getSupplyCurrentAmps)
+					.addCurrentDraw(mClimber::getSupplyCurrentAmps)
+					.addCurrentDraw(mIntake::getSupplyCurrentAmps)
+					.addCurrentDraw(mStorageTransporter::getSupplyCurrentAmps)
+					.addCurrentDraw(mNeckTransport::getSupplyCurrentAmps)
+					.addComponentPose(mClimber::getSimulationComponentPose) // model_0.glb
+					.addComponentPose(mTurret::getSimulationComponentPose) // model_1.glb
+					.addComponentPose(mIntakeAxis::getSimulationComponentPose) // model_2.glb
+					.addComponentPose(() -> mIntake.getSimulationRollerPose(mIntakeAxis.getSimulationAngleRadians(),
+							mIntakeAxis.getSimulationPivot())) // model_3.glb
+					.addUpdatable(mFuelSimulation::update);
 			SubmodelPose.setRobotPoseSupplier(mSwerve::getPose);
 			configureSimulationControls();
 		}
 	}
 
-	/** Simulator only: reloads the robot's starting balls. Called each time the robot is enabled. */
+	/**
+	 * Simulator only: reloads the robot's starting balls. Called each time the
+	 * robot is enabled.
+	 */
 	public void reloadSimulationFuel() {
 		if (mFuelSimulation != null) {
 			mFuelSimulation.reloadRobot();
@@ -299,68 +323,79 @@ public class RobotContainer {
 		if (!isSingleController()) {
 			mDriverController.a().onTrue(Commands.runOnce(() -> mSwerve.zeroHeading()));
 
-			mDriverController.b().whileTrue(
-					AutoAimCommand.autoAim(mSwerve, () -> mSwerve.getPose().getTranslation(), mDriverController));
+			// mDriverController.b().whileTrue(
+			// AutoAimCommand.autoAim(mSwerve, () -> mSwerve.getPose().getTranslation(),
+			// mDriverController));
 		}
 		/* Mechanic Controller Buttons */
 
 		SmartDashboard.putNumber("RPS", 0);
-		mMechController.a().whileTrue(Commands.parallel(
+		mDriverController.x().whileTrue(Commands.parallel(
 				new TransportStorage(mStorageTransporter),
 				new NeckEndToEndShooter(mNeckTransport),
-				Commands.runOnce(() -> SmartDashboard.putNumber("KrpsTurret", ShooterConstants.RpsClass
-						.kRpsFormula(
-								SmartDashboard.getNumber(DashboardConstants.SwerveKeyConstants.kDistanceFromHub, 0)))),
+				Commands.runOnce(() -> SmartDashboard.putNumber("KrpsTurret",
+						ShooterConstants.RpsClass
+								.kRpsFormula(
+										SmartDashboard.getNumber(DashboardConstants.SwerveKeyConstants.kDistanceFromHub,
+												0)))),
 				Commands.either(
-						Commands.run(() -> mShooter.setVelocityRps(SmartDashboard.getNumber("RPS", 0)), mShooter),
+						Commands.run(() -> mShooter.setVelocityRps(SmartDashboard.getNumber("RPS",
+								0)), mShooter),
 						SpinShooter
 								.dutyCycleOutspeedSupllierRotation(mShooter,
 										() -> Math.abs(mMechController.getRightY()) > ControllerConstants.kDeadbandReset
 												? -mMechController.getRightY()
 												: 0),
 						() -> !SmartDashboard
-								.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup, false))));
+								.getBoolean(DashboardConstants.BackupKeybindConstants.kShooterBackup,
+										false))));
 
-		mMechController.y().whileTrue(
+		// mDriverController.x().whileTrue(Commands.parallel(
+		// new TransportStorage(mStorageTransporter),
+		// new NeckEndToEndShooter(mNeckTransport),
+		// SpinShooter.dutyCycleOutspeedSupllierRotation(mShooter,
+		// () -> 1)));
+
+		mDriverController.y().whileTrue(
 				new TransportStorage(mStorageTransporter).alongWith(new NeckEndToEndShooter(mNeckTransport)));
 
-		mMechController.b().onTrue(IntakeToggle.openCloseSelection(mIntakeAxis));
+		mDriverController.b().onTrue(IntakeToggle.openCloseSelection(mIntakeAxis));
 
-		mMechController.povDown()
+		mDriverController.povDown()
 				.onTrue(new ExtendIntakeAxisCommand(mIntakeAxis,
 						IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed));
-		mMechController.povUp().onTrue(new FoldIntakeAxisCommand(mIntakeAxis));
+		mDriverController.povUp().onTrue(new FoldIntakeAxisCommand(mIntakeAxis));
 
-		mMechController.povRight()
+		mDriverController.povRight()
 				.onTrue(Commands.run(() -> mClimber.climb(ClimberConstants.kClimbSpeed), mClimber)
 						.until(() -> mClimber.getClimberLimitSwitch()));
 
-		mMechController.povLeft()
+		mDriverController.povLeft()
 				.onTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations));
 
-		mMechController.leftTrigger().whileTrue(
+		mDriverController.leftTrigger().whileTrue(
 				new IntakeCommand(mIntake, () -> IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
 						.alongWith(new TransportStorage(mStorageTransporter)));
 
-		mMechController.leftBumper().whileTrue(
+		mDriverController.leftBumper().whileTrue(
 				new IntakeCommand(mIntake, () -> -IntakeConstants.IntakeMotorConstants.IntakeMotorSpeeds.kIntakeSpeed)
 						.alongWith(new ReverseTransportStorage(mStorageTransporter)));
 
-		mMechController.x().whileTrue(new ReverseNeckTransport(mNeckTransport));
+		// mDriverController.x().whileTrue(new ReverseNeckTransport(mNeckTransport));
 
-		mMechController.start().onTrue(Rotate.zeroTurret(mTurret));
+		mDriverController.start().onTrue(Rotate.zeroTurret(mTurret));
 
 		if (RobotMode.kCurrentMode == RobotMode.Mode.SIM) {
 			// The Sim GUI's mapped gamepad does not pass the d-pad through (the logs show
 			// zero POVs),
 			// so these buttons repeat the d-pad actions in the simulator only.
-			mMechController.back().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis,
+			mDriverController.back().onTrue(new ExtendIntakeAxisCommand(mIntakeAxis,
 					IntakeConstants.IntakeAxisConstants.IntakeAxisSpeeds.kIntakeExtensionSpeed)); // d-pad down
-			mMechController.rightBumper().onTrue(new FoldIntakeAxisCommand(mIntakeAxis)); // d-pad up
-			mMechController.rightStick()
+			mDriverController.rightBumper().onTrue(new FoldIntakeAxisCommand(mIntakeAxis)); // d-pad up
+			mDriverController.rightStick()
 					.onTrue(Commands.run(() -> mClimber.climb(ClimberConstants.kClimbSpeed), mClimber)
 							.until(() -> mClimber.getClimberLimitSwitch())); // d-pad right
-			mMechController.leftStick()
+			mDriverController.leftStick()
 					.onTrue(new Climb(mClimber, ClimberConstants.kOpenedRotations)); // d-pad left
 		}
 	}

@@ -9,8 +9,14 @@ import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.SimulationConstants;
 import frc.robot.Constants.SimulationConstants.FuelSimulationConstants;
-import frc.robot.IO.MotorIO;
-import frc.robot.IO.MotorIOInputsAutoLogged;
+import frc.robot.Constants.SimulationConstants.IntakeRollerSimulationConstants;
+import frc.robot.Constants.SimulationConstants.RollerSimulationConstants;
+import frc.lib.sim.SubmodelPose;
+import frc.lib.sim.SubmodelPose.Axis;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Translation3d;
+import frc.lib.io.MotorIO;
+import frc.lib.io.MotorIOInputsAutoLogged;
 
 public class Intake extends SubsystemBase {
 
@@ -40,5 +46,18 @@ public class Intake extends SubsystemBase {
   /** Battery current drawn by the rollers, in amps. */
   public double getSupplyCurrentAmps() {
     return mMotorInputs.supplyCurrentAmps;
+  }
+
+  /**
+   * Pose of the roller on the end of the intake arm: it spins with the roller motor and is carried
+   * round as the arm swings.
+   *
+   * @param armAngleRadians how far the arm has swung
+   * @param armPivot        the point the arm swings about
+   */
+  public Pose3d getSimulationRollerPose(double armAngleRadians, Translation3d armPivot) {
+    double spinRadians = mMotorInputs.rotorPositionRotations / RollerSimulationConstants.kGearRatio * 2 * Math.PI;
+    return SubmodelPose.spinningOnCarrier("IntakeRoller", IntakeRollerSimulationConstants.kZeroedPosition,
+        IntakeRollerSimulationConstants.kPivot, Axis.Y, spinRadians, armPivot, Axis.Y, armAngleRadians);
   }
 }

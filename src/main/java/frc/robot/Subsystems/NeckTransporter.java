@@ -9,10 +9,10 @@ import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.SimulationConstants;
 import frc.robot.Constants.SimulationConstants.FuelSimulationConstants;
-import frc.robot.IO.MotorIO;
-import frc.robot.IO.MotorIOInputsAutoLogged;
-import frc.robot.IO.SwitchIO;
-import frc.robot.IO.SwitchIOInputsAutoLogged;
+import frc.lib.io.MotorIO;
+import frc.lib.io.MotorIOInputsAutoLogged;
+import frc.lib.io.SwitchIO;
+import frc.lib.io.SwitchIOInputsAutoLogged;
 
 public class NeckTransporter extends SubsystemBase {
 

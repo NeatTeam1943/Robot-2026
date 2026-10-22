@@ -3,7 +3,22 @@
   "isFTC": false,
   "rotations": [{ "axis": "x", "degrees": 90 }],
   "position": [0, 0, 0],
-  "cameras": [],
+  "cameras": [
+    {
+      "name": "limelight-front",
+      "rotations": [{ "axis": "y", "degrees": -20 }],
+      "position": [0.30, 0, 0.50],
+      "resolution": [1280, 800],
+      "fov": 82
+    },
+    {
+      "name": "limelight-right",
+      "rotations": [{ "axis": "z", "degrees": -90 }, { "axis": "y", "degrees": -20 }],
+      "position": [0, -0.30, 0.50],
+      "resolution": [320, 240],
+      "fov": 62.5
+    }
+  ],
   "components": [
     {
       "zeroedRotations": [{ "axis": "x", "degrees": 90 },

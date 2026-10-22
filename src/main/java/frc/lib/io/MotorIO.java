@@ -2,7 +2,7 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package frc.robot.IO;
+package frc.lib.io;
 
 import org.littletonrobotics.junction.AutoLog;
 
@@ -44,5 +44,9 @@ public interface MotorIO {
 
     /** Overwrites the controller's position, e.g. when a limit switch re-zeroes it. */
     default void setPosition(double rotations) {
+    }
+
+    /** Simulation only: slows the motor by this fraction of its speed (e.g. a game piece leaving a flywheel takes speed with it). */
+    default void applySimulatedSpeedLoss(double fraction) {
     }
 }

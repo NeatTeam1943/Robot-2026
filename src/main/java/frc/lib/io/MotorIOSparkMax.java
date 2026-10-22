@@ -2,11 +2,11 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package frc.robot.IO;
+package frc.lib.io;
 
 import com.revrobotics.spark.SparkMax;
 
-/** A SPARK MAX that has already been configured by {@link frc.robot.RobotIO}. */
+/** A SPARK MAX that has already been configured by the robot's IO factory. */
 public class MotorIOSparkMax implements MotorIO {
 
     private static final double kSecondsPerMinute = 60.0;

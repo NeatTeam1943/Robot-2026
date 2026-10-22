@@ -2,7 +2,7 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package frc.robot.Utils.Simulation;
+package frc.lib.sim;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -106,14 +106,7 @@ public final class SubmodelPose {
      */
     public static Pose3d rotating(String name, Translation3d zeroedPosition, Translation3d pivot, Axis axis,
             double angleRadians) {
-        // The pivot can be changed live; the value passed in is what the dashboard starts with.
-        String pivotKey = kPrefix + name + "/Pivot";
-        SmartDashboard.setDefaultNumber(pivotKey + "X", pivot.getX());
-        SmartDashboard.setDefaultNumber(pivotKey + "Y", pivot.getY());
-        SmartDashboard.setDefaultNumber(pivotKey + "Z", pivot.getZ());
-        Translation3d livePivot = new Translation3d(SmartDashboard.getNumber(pivotKey + "X", pivot.getX()),
-                SmartDashboard.getNumber(pivotKey + "Y", pivot.getY()),
-                SmartDashboard.getNumber(pivotKey + "Z", pivot.getZ()));
+        Translation3d livePivot = getLivePivot(name, pivot);
 
         // AdvantageScope spins the part about the zeroedPosition. Shifting the part by
         // (offset - rotated offset) makes it spin about the pivot instead.
@@ -121,6 +114,52 @@ public final class SubmodelPose {
         Rotation3d rotation = axis.rotation(angleRadians);
         publishDebugLines(name, zeroedPosition, offset, axis, angleRadians);
         return new Pose3d(shiftFor(offset, rotation), rotation);
+    }
+
+    /**
+     * The pivot of a part, as set live on the dashboard
+     * (Simulation/Submodels/&lt;name&gt;/PivotX, PivotY, PivotZ). The value passed in is what the
+     * dashboard starts with.
+     */
+    public static Translation3d getLivePivot(String name, Translation3d pivot) {
+        String pivotKey = kPrefix + name + "/Pivot";
+        SmartDashboard.setDefaultNumber(pivotKey + "X", pivot.getX());
+        SmartDashboard.setDefaultNumber(pivotKey + "Y", pivot.getY());
+        SmartDashboard.setDefaultNumber(pivotKey + "Z", pivot.getZ());
+        return new Translation3d(SmartDashboard.getNumber(pivotKey + "X", pivot.getX()),
+                SmartDashboard.getNumber(pivotKey + "Y", pivot.getY()),
+                SmartDashboard.getNumber(pivotKey + "Z", pivot.getZ()));
+    }
+
+    /**
+     * A part that spins on its own axis while another part carries it round, such as an intake roller
+     * on the end of a swinging arm.
+     *
+     * @param name           the part's name (its pivot can be tuned live like any other part)
+     * @param zeroedPosition the part's zeroedPosition in the AdvantageScope config
+     * @param pivot          the point the part's own axis goes through, in robot coordinates with the
+     *                       carrying part at angle 0
+     * @param axis           the axis the part spins about
+     * @param angleRadians   how far the part has spun
+     * @param carrierPivot   the point the carrying part swings about
+     * @param carrierAxis    the axis the carrying part swings about
+     * @param carrierAngle   how far the carrying part has swung
+     */
+    public static Pose3d spinningOnCarrier(String name, Translation3d zeroedPosition, Translation3d pivot,
+            Axis axis, double angleRadians, Translation3d carrierPivot, Axis carrierAxis, double carrierAngle) {
+        Translation3d livePivot = getLivePivot(name, pivot);
+        Rotation3d spin = axis.rotation(angleRadians);
+        Rotation3d swing = carrierAxis.rotation(carrierAngle);
+        Rotation3d rotation = spin.rotateBy(swing);
+
+        // A point p of the part ends up at: carrierPivot + swing * (pivot + spin * (p - pivot) - carrierPivot).
+        Translation3d axisPoint = carrierPivot.plus(livePivot.minus(carrierPivot).rotateBy(swing));
+        Translation3d shift = axisPoint.minus(livePivot.rotateBy(rotation));
+        // In AdvantageScope's form the part is turned about its zeroedPosition and then moved by the pose's
+        // translation, so subtract what that turning already does.
+        Translation3d translation = shift.minus(zeroedPosition).plus(zeroedPosition.rotateBy(rotation));
+        publish(name + "/SpinPointTarget", cross(axisPoint));
+        return new Pose3d(translation, rotation);
     }
 
 

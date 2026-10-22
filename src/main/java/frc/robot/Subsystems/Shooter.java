@@ -10,10 +10,10 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.MathConstants;
 import frc.robot.Constants.ShooterConstants;
-import frc.robot.IO.MotorIO;
-import frc.robot.IO.MotorIOInputsAutoLogged;
-import frc.robot.IO.SwitchIO;
-import frc.robot.IO.SwitchIOInputsAutoLogged;
+import frc.lib.io.MotorIO;
+import frc.lib.io.MotorIOInputsAutoLogged;
+import frc.lib.io.SwitchIO;
+import frc.lib.io.SwitchIOInputsAutoLogged;
 
 public class Shooter extends SubsystemBase {
 
@@ -39,6 +39,11 @@ public class Shooter extends SubsystemBase {
 
   public void stopFlywheel() {
     mMotorIO.setDutyCycle(0);
+  }
+
+  /** Simulation only: a ball just left the flywheel, which slows it by this fraction of its speed. */
+  public void applySimulationBallDrag(double fraction) {
+    mMotorIO.applySimulatedSpeedLoss(fraction);
   }
 
   public boolean isShooterLoaded() {

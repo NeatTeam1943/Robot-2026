@@ -8,6 +8,7 @@ import com.pathplanner.lib.config.ModuleConfig;
 import com.pathplanner.lib.config.RobotConfig;
 
 import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.wpilibj.TimedRobot;
 
 /**
  * Simulation estimates only. Replace inertias, tire stiffness and pivots with
@@ -18,14 +19,16 @@ public final class SimulationConstants {
     }
 
     /**
-     * Simulator only: one gamepad (the driver's, port 0) drives and runs the mechanisms. The driver's A
-     * (zero heading) and B (auto aim) are left off so the mechanism buttons keep them, and the turret turns
+     * Simulator only: one gamepad (the driver's, port 0) drives and runs the
+     * mechanisms. The driver's A
+     * (zero heading) and B (auto aim) are left off so the mechanism buttons keep
+     * them, and the turret turns
      * with the right stick Y. Set to false to use two controllers again.
      */
     public static final boolean kSingleController = false;
 
     /* Timing: each 20 ms robot loop is split into small physics steps */
-    public static final double kLoopPeriodSeconds = 0.020;
+    public static final double kLoopPeriodSeconds = TimedRobot.kDefaultPeriod;
     public static final int kSubstepCount = 20;
     public static final double kSubstepPeriodSeconds = kLoopPeriodSeconds / kSubstepCount;
 
@@ -58,15 +61,41 @@ public final class SimulationConstants {
         public static final double kBumperThicknessMeters = 0.09; // estimate, on each side
         public static final double kCollisionLengthMeters = SwerveConstants.kRobotLength + 2 * kBumperThicknessMeters;
         public static final double kCollisionWidthMeters = SwerveConstants.kRobotWidth + 2 * kBumperThicknessMeters;
-        /** How tall the robot's walls are (from CAD): balls in the air below this height hit the body. */
+        /**
+         * How tall the robot's walls are (from CAD): balls in the air below this height
+         * hit the body.
+         */
         public static final double kBodyHeightMeters = 0.55;
     }
 
     public static final class ShooterSimulationConstants {
+        /**
+         * The fraction of the flywheel's speed each ball takes with it when it is shot
+         * (it then speeds up again).
+         */
+        public static final double kBallDragFraction = 0.1;
         public static final double kInertia = 0.008; // kg*m^2
         public static final double kCurrentLimitAmps = 80.0;
         /** Master and follower together act as one stronger motor. */
         public static final int kMotorCount = 2;
+    }
+
+    /**
+     * The roller on the end of the intake arm (model_3 in the AdvantageScope
+     * config).
+     */
+    public static final class IntakeRollerSimulationConstants {
+        /**
+         * The roller's zeroedPosition in the AdvantageScope config.json (meters, robot
+         * frame).
+         */
+        public static final Translation3d kZeroedPosition = new Translation3d(0, 0, 0);
+        /**
+         * The point the roller's axle goes through, with the arm folded (meters, robot
+         * frame). Read from
+         * the middle of model_3's geometry, so tune it if the roller wobbles.
+         */
+        public static final Translation3d kPivot = new Translation3d(0.554, -0.009, 0.116);
     }
 
     public static final class RollerSimulationConstants {
@@ -89,7 +118,7 @@ public final class SimulationConstants {
          * The turret's zeroedPosition in the AdvantageScope config.json (meters, robot
          * frame).
          */
-        public static final Translation3d kZeroedPosition = new Translation3d(-0.175, 1.0, 0.215);
+        public static final Translation3d kZeroedPosition = new Translation3d(-0.185, -0.19, 0.4);
         /**
          * The point the turret really spins about, and where shots leave the robot.
          * Tune it
@@ -97,18 +126,58 @@ public final class SimulationConstants {
          * its own centre, then copy the numbers here.
          */
         public static final Translation3d kPivot = kZeroedPosition.plus(new Translation3d(-0.185, -0.176, 0));
-        /** The turret and shooter as a box that balls bounce off (estimates, meters). */
-        public static final double kColliderHalfLength = 0.25;
-        public static final double kColliderHalfWidth = 0.2;
-        public static final double kColliderMinHeight = 0.2;
-        public static final double kColliderMaxHeight = 0.7;
+        /**
+         * The turret and shooter as a box that balls bounce off (estimates, meters).
+         */
+        /*
+         * The turret model (model_1) is 0.256 m long and 0.319 m wide, centered 0.03 m
+         * to the left of its
+         * axle, and its top is at 0.551 m (the top of the walls). It is solid all the
+         * way down to the floor,
+         * so no ball can get under it.
+         */
+        /**
+         * Which way the turret's front (the end the balls leave from) points when the
+         * turret is at angle 0,
+         * measured counter-clockwise from the robot's front (radians). The model is
+         * longest from side to side,
+         * and the balls leave toward the robot's right, so this is -90 degrees. Use +PI
+         * / 2 for the left.
+         */
+        public static final double kFrontDirectionRadians = -Math.PI / 2;
+        /**
+         * The turret model reaches this far in front of its axle (the muzzle end) and
+         * 0.191 m behind it.
+         */
+        public static final double kFrontReachMeters = 0.128;
+        public static final double kColliderHalfLength = 0.1595; // front to back
+        public static final double kColliderHalfWidth = 0.128; // side to side
+        /**
+         * The middle of the model is this far in front of the axle (negative: behind
+         * it).
+         */
+        public static final double kColliderCenterForwardMeters = -0.0315;
+        public static final double kColliderMinHeight = 0;
+        public static final double kColliderMaxHeight = 0.551;
+        /**
+         * Shots start this far inside the front end of the turret model, so they travel
+         * out of it (meters).
+         */
+        public static final double kShotStartInsideMeters = 0.03;
+        /**
+         * Height above the floor that shots start at (about the middle of the turret
+         * model, meters).
+         */
+        public static final double kShotHeightMeters = 0.45;
     }
 
     public static final class IntakeAxisSimulationConstants {
         public static final double kInertia = 0.15; // kg*m^2, gravity is not modeled.
         /**
-         * The arm is strong and holds itself up: voltages smaller than this (such as the
-         * 0.01 duty stall command that only fights gravity on the robot) do not move it.
+         * The arm is strong and holds itself up: voltages smaller than this (such as
+         * the
+         * 0.01 duty stall command that only fights gravity on the robot) do not move
+         * it.
          */
         public static final double kHoldVoltage = 0.5;
         public static final double kGearRatio = 30.0;
@@ -122,7 +191,7 @@ public final class SimulationConstants {
          * The intake's zeroedPosition in the AdvantageScope config.json (meters, robot
          * frame).
          */
-        public static final Translation3d kZeroedPosition = new Translation3d(-0.025, 0, 0.025);
+        public static final Translation3d kZeroedPosition = new Translation3d(0.056, 0, -0.045);
         /**
          * The point the intake arm really swings about (for example the centre of its
          * bolt). Tune it live with Simulation/Submodels/Intake/PivotX/Y/Z until the arm
@@ -223,20 +292,85 @@ public final class SimulationConstants {
         public static final double kTransportOutputThreshold = 0.05;
 
         /* Intake: balls inside this area in front of the robot are picked up */
-        public static final double kIntakeDepthMeters = 0.3;
-        /** Which side of the robot the intake is on: 0 = front (+X), PI / 2 = left, PI = back, -PI / 2 = right. */
+        /*
+         * The intake, measured from the robot model (model_2): a frame that sticks out
+         * past the front bumper.
+         * All distances are in the intake's own direction (kIntakeDirectionRadians),
+         * from the robot's center.
+         */
+        public static final double kIntakeBackMeters = 0.26; // where the intake frame starts
+        public static final double kIntakeFrontMeters = 0.592; // where it ends (the roller is at the end)
+        public static final double kIntakeCenterSideMeters = -0.009; // sideways offset of its middle
+        public static final double kIntakeHalfWidthMeters = 0.314;
+        public static final double kIntakeHeightMeters = 0.33;
+        public static final double kIntakeBottomMeters = -0.014;
+        /**
+         * The roller picks up fuel while its axle is lower than this (so it reaches the
+         * fuel on the floor).
+         */
+        public static final double kIntakePickupHeightMeters = 0.2;
+        /**
+         * Fuel whose center gets this close to the roller (past the intake's front) is
+         * picked up.
+         */
+        public static final double kIntakePickupReachMeters = 0.05;
+        /**
+         * Which side of the robot the intake is on: 0 = front (+X), PI / 2 = left, PI =
+         * back, -PI / 2 = right.
+         */
         public static final double kIntakeDirectionRadians = 0;
+        /**
+         * The path the balls travel inside the robot, from the intake mouth (front of
+         * the robot) up through
+         * the storage and neck to the turret (robot frame: +X forward, +Y left, +Z up,
+         * meters). Read off a
+         * top-down picture of the robot, so heights and exact positions are estimates.
+         */
+        public static final Translation3d[] kBallPath = {
+                new Translation3d(0.62, 0.03, 0.15), new Translation3d(0.25, 0.09, 0.25),
+                new Translation3d(-0.03, 0.12, 0.35), new Translation3d(-0.17, 0.105, 0.40),
+                new Translation3d(-0.27, -0.09, 0.45), new Translation3d(-0.28, -0.29, 0.50)
+        };
+        /** Gap between balls drawn along the path. */
+        public static final double kBallSpacingMeters = 0.17;
         /**
          * The intake arm must be folded out past this angle (radians, negative is out)
          * to pick up.
          */
         public static final double kIntakeExtendedAngleRadians = Math.toRadians(-90);
+        /** The most balls the robot may hold inside it. */
         public static final int kStorageCapacity = 40;
-        /** A ball just shot out of the turret ignores the moving parts for this long (it starts inside them). */
+        /**
+         * The top of the robot's inner walls (meters above the floor). Balls inside
+         * stack up to here.
+         */
+        public static final double kInsideWallTopMeters = 0.55;
+        /**
+         * The belts the balls sit on are this far below the top of the walls (meters):
+         * 0.16824691 m above the floor.
+         */
+        public static final double kBeltDepthBelowWallTopMeters = 0.38175309;
+        public static final double kBeltHeightMeters = kInsideWallTopMeters - kBeltDepthBelowWallTopMeters;
+        /**
+         * How fast a ball resting on the belts is dragged along with the robot (per
+         * second).
+         */
+        public static final double kBeltDragPerSecond = 4.0;
+        /**
+         * How much of its speed a ball keeps when it bounces off another ball inside
+         * the robot.
+         */
+        public static final double kInsideBallRestitution = 0.1;
+        /**
+         * Speed a ball is pulled into the robot at when the roller takes it (meters per
+         * second).
+         */
+        public static final double kPullInSpeedMetersPerSecond = 0.8;
+        /**
+         * A ball just shot out of the turret ignores the moving parts for this long (it
+         * starts inside them).
+         */
         public static final double kLaunchGraceSeconds = 0.25;
-        /** The intake arm, when out, is a bar across the end of the mouth; it is this thick (meters). */
-        public static final double kIntakeBarHalfThicknessMeters = 0.02;
-        public static final double kIntakeBarHeightMeters = 0.25;
 
         /* Shooting */
         /** Launch angle above the floor (the shooter is fixed). */

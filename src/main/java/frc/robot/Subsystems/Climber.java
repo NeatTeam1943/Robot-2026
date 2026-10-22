@@ -12,10 +12,10 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SimulationConstants.ClimberSimulationConstants;
-import frc.robot.IO.MotorIO;
-import frc.robot.IO.MotorIOInputsAutoLogged;
-import frc.robot.IO.SwitchIO;
-import frc.robot.IO.SwitchIOInputsAutoLogged;
+import frc.lib.io.MotorIO;
+import frc.lib.io.MotorIOInputsAutoLogged;
+import frc.lib.io.SwitchIO;
+import frc.lib.io.SwitchIOInputsAutoLogged;
 
 public class Climber extends SubsystemBase {
 

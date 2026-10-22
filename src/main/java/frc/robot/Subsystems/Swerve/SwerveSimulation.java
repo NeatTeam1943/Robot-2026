@@ -24,7 +24,7 @@ import frc.robot.Constants.SimulationConstants.SwerveSimulationConstants;
 import frc.robot.Constants.SwerveConstants;
 import frc.robot.Utils.NeutralModeUtils;
 import frc.robot.Utils.Simulation.FieldObstacles;
-import frc.robot.Utils.Simulation.mechanisms.SimpleMotorSimulation;
+import frc.lib.sim.mechanisms.SimpleMotorSimulation;
 
 /**
  * Drivetrain-only simulation world, owned and stepped by the Swerve subsystem.

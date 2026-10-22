@@ -65,7 +65,9 @@ public final class SimulationPhysicsChecks {
     private static FuelSimulation driveIntoFuel(boolean intakeOn) {
         SwervePhysics robot = run(0, new double[4], 0);
         robot.resetPose(new Pose2d(6, 4.03, new Rotation2d()));
-        FuelSimulation fuel = new FuelSimulation(() -> robot, () -> new FuelSimulation.IntakeState(intakeOn, intakeOn), () -> null, () -> List.of(), new FieldObstacles(List.of(
+        FuelSimulation fuel = new FuelSimulation(() -> robot, () -> new FuelSimulation.IntakeState(intakeOn, intakeOn, new Translation3d(0.59, 0, 0.1)), () -> null,
+                () -> List.of(new FuelSimulation.Collider(0.426, -0.009, 0.166, 0.314, 0, -0.014, 0.33)),
+                new FieldObstacles(List.of(
                 new Box(-1, -1, 0, 9), new Box(16.54, -1, 17.54, 9), new Box(-1, -1, 17.54, 0),
                 new Box(-1, 8.07, 17.54, 9)), List.of()));
         double[] volts = { 6, 6, 6, 6 };
@@ -182,7 +184,7 @@ public final class SimulationPhysicsChecks {
         SwervePhysics barRobot = run(0, new double[4], 0);
         barRobot.resetPose(new Pose2d(6, 4.03, new Rotation2d()));
         FuelSimulation withBar = new FuelSimulation(() -> barRobot,
-                () -> new FuelSimulation.IntakeState(false, false), () -> null,
+                () -> new FuelSimulation.IntakeState(false, false, new Translation3d(0.59, 0, 0.1)), () -> null,
                 () -> List.of(new FuelSimulation.Collider(1.0, 0, 0.05, 1.0, 0, 0, 0.3)),
                 new FieldObstacles(List.of(new Box(-1, -1, 0, 9), new Box(16.54, -1, 17.54, 9),
                         new Box(-1, -1, 17.54, 0), new Box(-1, 8.07, 17.54, 9)), List.of()));
@@ -197,25 +199,83 @@ public final class SimulationPhysicsChecks {
         check(barRobot.getPose().getX() + bodyFront < withBar.getBallX(15 * 12) - 0.3,
                 "The robot's body reached the fuel before the bar did");
 
+        // Hollow body: balls on the floor inside the robot stay inside as it accelerates, turns and brakes.
+        SwervePhysics carrier = run(0, new double[4], 0);
+        carrier.resetPose(new Pose2d(2, 2, new Rotation2d()));
+        FuelSimulation carried = new FuelSimulation(() -> carrier,
+                () -> new FuelSimulation.IntakeState(false, false, new Translation3d(0.59, 0, 0.1)), () -> null,
+                () -> List.of(new FuelSimulation.Collider(0.426, -0.009, 0.166, 0.314, 0, -0.014, 0.33)),
+                new FieldObstacles(List.of(new Box(-1, -1, 0, 9), new Box(16.54, -1, 17.54, 9),
+                        new Box(-1, -1, 17.54, 0), new Box(-1, 8.07, 17.54, 9)), List.of()));
+        carried.loadBalls(5, 0);
+        check(carried.getHeldCount() == 5, "Balls were not placed inside the robot");
+        for (int tick = 0; tick < 100; tick++) {
+            double[] volts = tick < 50 ? new double[] { 6, 6, 6, 6 } : new double[] { 0, 0, 0, 0 };
+            for (int step = 0; step < kStepsPerTick; step++) {
+                carrier.update(volts, new double[4], kStepSeconds);
+            }
+            carried.updatePhysics();
+        }
+        check(carried.getHeldCount() == 5, "Balls inside the robot fell out of it");
+
+        // Stacking: 30 balls dropped inside settle on the belts in layers and stay below the wall top plus a ball.
+        carried.loadBalls(30, 0);
+        for (int tick = 0; tick < 150; tick++) {
+            for (int step = 0; step < kStepsPerTick; step++) {
+                carrier.update(new double[4], new double[4], kStepSeconds);
+            }
+            carried.updatePhysics();
+        }
+        double belt = FuelSimulationConstants.kBeltHeightMeters + FuelSimulationConstants.kRadiusMeters;
+        check(carried.getHeldCount() == 30, "Balls were lost or escaped while stacking");
+        check(carried.getInsideBallHeight(false) < belt + 0.02, "The lowest ball is not resting on the belts");
+        check(carried.getInsideBallHeight(true) > belt + 0.1, "The balls did not stack above the first layer");
+        check(carried.getInsideBallHeight(true) < FuelSimulationConstants.kInsideWallTopMeters + 0.3,
+                "Balls stacked above the walls instead of being held in");
+
+        // A solid part inside the body (like the turret) cannot be entered, and nothing goes under it.
+        SwervePhysics turretRobot = run(0, new double[4], 0);
+        turretRobot.resetPose(new Pose2d(2, 2, new Rotation2d()));
+        FuelSimulation withTurret = new FuelSimulation(() -> turretRobot,
+                () -> new FuelSimulation.IntakeState(false, false, new Translation3d(0.59, 0, 0.1)), () -> null,
+                () -> List.of(new FuelSimulation.Collider(-0.1, 0, 0.12, 0.12, 0, 0, 0.551, true)),
+                new FieldObstacles(List.of(new Box(-1, -1, 0, 9), new Box(16.54, -1, 17.54, 9),
+                        new Box(-1, -1, 17.54, 0), new Box(-1, 8.07, 17.54, 9)), List.of()));
+        withTurret.loadBalls(24, 0);
+        for (int tick = 0; tick < 200; tick++) {
+            for (int step = 0; step < kStepsPerTick; step++) {
+                turretRobot.update(new double[4], new double[4], kStepSeconds);
+            }
+            withTurret.updatePhysics();
+        }
+        check(withTurret.getHeldCount() == 24, "Balls were lost around the solid part");
+        check(withTurret.countBallsInRobotFrameBox(-0.1, 0, 0.12 - 0.01, 0.12 - 0.01) == 0,
+                "A ball got inside or under the solid part");
+
         // Shooting: the robot is 2.5 m from the hub, facing it, with the flywheel at speed while the neck feeds.
         // The ball should leave the robot, fly, and drop into the hub.
         Box hubBox = Box.centered(4.62, 4.03, 0.595, 0.595, 1.83);
         FieldObstacles hubField = new FieldObstacles(List.of(hubBox), List.of(), List.of(hubBox));
         SwervePhysics shooterRobot = run(0, new double[4], 0);
         shooterRobot.resetPose(new Pose2d(4.62 - 2.5, 4.03, new Rotation2d()));
-        FuelSimulation shooting = new FuelSimulation(() -> shooterRobot, () -> new FuelSimulation.IntakeState(false, false),
+        FuelSimulation shooting = new FuelSimulation(() -> shooterRobot, () -> new FuelSimulation.IntakeState(false, false, new Translation3d(0.59, 0, 0.1)),
                 () -> new FuelSimulation.ShooterState(62, 0, new Translation3d(0, 0, 0.5), true, false), () -> List.of(), hubField);
+        double[] dragTaken = { 0 };
+        shooting.setShotListener(fraction -> dragTaken[0] += fraction);
+        shooting.loadBalls(5, 3);
         int heldAtStart = shooting.getHeldCount();
         shooting.updatePhysics();
         check(shooting.getHeldCount() == heldAtStart - 1, "Feeding the shooter did not launch a ball");
         check(shooting.isAnyBallAirborne(), "The launched ball is not flying");
+        check(dragTaken[0] > 0, "Shooting a ball did not slow the flywheel");
         for (int tick = 0; tick < 150; tick++) {
             shooting.updatePhysics();
         }
         check(shooting.getScoredCount() > 0, "Shots at the hub from 2.5 m never scored");
         // A flywheel that is not spinning launches nothing.
-        FuelSimulation idleShooter = new FuelSimulation(() -> shooterRobot, () -> new FuelSimulation.IntakeState(false, false),
+        FuelSimulation idleShooter = new FuelSimulation(() -> shooterRobot, () -> new FuelSimulation.IntakeState(false, false, new Translation3d(0.59, 0, 0.1)),
                 () -> new FuelSimulation.ShooterState(0, 0, new Translation3d(0, 0, 0.5), true, false), () -> List.of(), hubField);
+        idleShooter.loadBalls(5, 3);
         idleShooter.updatePhysics();
         check(idleShooter.getHeldCount() == heldAtStart, "A stopped flywheel launched a ball");
 

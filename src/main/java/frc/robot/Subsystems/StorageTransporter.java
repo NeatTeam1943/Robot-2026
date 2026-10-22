@@ -9,8 +9,8 @@ import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.SimulationConstants;
 import frc.robot.Constants.SimulationConstants.FuelSimulationConstants;
-import frc.robot.IO.MotorIO;
-import frc.robot.IO.MotorIOInputsAutoLogged;
+import frc.lib.io.MotorIO;
+import frc.lib.io.MotorIOInputsAutoLogged;
 
 public class StorageTransporter extends SubsystemBase {
 

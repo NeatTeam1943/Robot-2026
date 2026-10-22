@@ -1,7 +1,7 @@
 package frc.robot.Subsystems;
 
-import frc.robot.IO.MotorIO;
-import frc.robot.IO.SwitchIO;
+import frc.lib.io.MotorIO;
+import frc.lib.io.SwitchIO;
 
 /** Hand-driven IO for unit tests: no hardware, no HAL. */
 final class TestIO {

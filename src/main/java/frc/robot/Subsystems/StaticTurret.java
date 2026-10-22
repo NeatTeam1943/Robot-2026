@@ -1,21 +1,23 @@
 package frc.robot.Subsystems;
 
+import edu.wpi.first.math.geometry.Translation3d;
 import org.littletonrobotics.junction.Logger;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SimulationConstants;
 import frc.robot.Constants.SimulationConstants.TurretSimulationConstants;
-import frc.robot.IO.MotorIO;
-import frc.robot.IO.MotorIOInputsAutoLogged;
-import frc.robot.IO.SwitchIO;
-import frc.robot.IO.SwitchIOInputsAutoLogged;
+import frc.lib.io.MotorIO;
+import frc.lib.io.MotorIOInputsAutoLogged;
+import frc.lib.io.SwitchIO;
+import frc.lib.io.SwitchIOInputsAutoLogged;
 import frc.robot.RobotMap;
 import frc.robot.Utils.Simulation.FuelSimulation.Collider;
-import frc.robot.Utils.Simulation.SubmodelPose;
-import frc.robot.Utils.Simulation.SubmodelPose.Axis;
+import frc.lib.sim.SubmodelPose;
+import frc.lib.sim.SubmodelPose.Axis;
 
 public class StaticTurret extends SubsystemBase {
 
@@ -94,6 +96,8 @@ public class StaticTurret extends SubsystemBase {
         }
         mLastAtBase = isAtBase();
 
+        Logger.recordOutput("Turret/SimShotHeadingDegrees", Math.toDegrees(getSimulationShotHeadingRadians()));
+        Logger.recordOutput("Turret/SimShotStart", getSimulationShotStart());
         Logger.recordOutput(DashboardConstants.TurretConstants.kEncoderValueKey, getPositionInDegrees());
         Logger.recordOutput(DashboardConstants.TurretConstants.kMotorSpeedValueKey,
                 mMotorInputs.appliedVolts / SimulationConstants.kNominalVoltage);
@@ -121,12 +125,51 @@ public class StaticTurret extends SubsystemBase {
                 TurretSimulationConstants.kPivot, Axis.Z, getSimulationAngleRadians());
     }
 
-    /** The turret and shooter as a box that fuel bounces off. It turns with the turret. */
+    /** The pivot the 3D model really spins about, which can be tuned live; shots and the collider use it too. */
+    private Translation3d getLivePivot() {
+        return SubmodelPose.getLivePivot("Turret", TurretSimulationConstants.kPivot);
+    }
+
+    /**
+     * The direction the turret's front points, counter-clockwise from the robot's front (radians). It is
+     * the turret's own front direction at angle 0 plus how far the turret has turned. Shots leave this way.
+     */
+    public double getSimulationShotHeadingRadians() {
+        return TurretSimulationConstants.kFrontDirectionRadians + getSimulationAngleRadians();
+    }
+
+    /**
+     * Where a shot starts, in the robot frame: just inside the front end of the turret model, at the height
+     * of the shooter. It turns with the turret, so the ball then travels out through the front of the model
+     * in the direction the turret points.
+     */
+    public Translation3d getSimulationShotStart() {
+        double heading = getSimulationShotHeadingRadians();
+        // Tunable live (Simulation/Submodels/Turret/ShotReachMeters): how far the shot starts from the pivot.
+        String reachKey = "Simulation/Submodels/Turret/ShotReachMeters";
+        double defaultReach = TurretSimulationConstants.kFrontReachMeters
+                - TurretSimulationConstants.kShotStartInsideMeters;
+        SmartDashboard.setDefaultNumber(reachKey, defaultReach);
+        double reach = SmartDashboard.getNumber(reachKey, defaultReach);
+        Translation3d pivot = getLivePivot();
+        return new Translation3d(pivot.getX() + reach * Math.cos(heading),
+                pivot.getY() + reach * Math.sin(heading),
+                TurretSimulationConstants.kShotHeightMeters);
+    }
+
+    /**
+     * The turret and shooter as a solid box that fuel cannot enter, from the axle up to the top of the turret and
+     * all the way down to the floor, so no ball can get inside it or under it. It turns with the turret. This is
+     * what stops the balls resting on the belts inside the robot too.
+     */
     public Collider getSimulationCollider() {
-        return new Collider(TurretSimulationConstants.kPivot.getX(), TurretSimulationConstants.kPivot.getY(),
-                TurretSimulationConstants.kColliderHalfLength, TurretSimulationConstants.kColliderHalfWidth,
-                getSimulationAngleRadians(), TurretSimulationConstants.kColliderMinHeight,
-                TurretSimulationConstants.kColliderMaxHeight);
+        double heading = getSimulationShotHeadingRadians();
+        double forward = TurretSimulationConstants.kColliderCenterForwardMeters;
+        Translation3d pivot = getLivePivot();
+        return new Collider(pivot.getX() + forward * Math.cos(heading),
+                pivot.getY() + forward * Math.sin(heading),
+                TurretSimulationConstants.kColliderHalfLength, TurretSimulationConstants.kColliderHalfWidth, heading,
+                TurretSimulationConstants.kColliderMinHeight, TurretSimulationConstants.kColliderMaxHeight, true);
     }
 
 }

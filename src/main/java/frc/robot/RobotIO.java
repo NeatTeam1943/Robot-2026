@@ -28,14 +28,14 @@ import frc.robot.Constants.SimulationConstants.RollerSimulationConstants;
 import frc.robot.Constants.SimulationConstants.ShooterSimulationConstants;
 import frc.robot.Constants.SimulationConstants.TurretSimulationConstants;
 import frc.robot.Constants.StaticTurretConstants;
-import frc.robot.IO.MotorIO;
-import frc.robot.IO.MotorIOSparkMax;
-import frc.robot.IO.MotorIOSparkMaxSim;
-import frc.robot.IO.MotorIOTalonFX;
-import frc.robot.IO.MotorIOTalonFXSim;
-import frc.robot.IO.SwitchIO;
-import frc.robot.IO.SwitchIODigital;
-import frc.robot.IO.SwitchIOSim;
+import frc.lib.io.MotorIO;
+import frc.lib.io.MotorIOSparkMax;
+import frc.lib.io.MotorIOSparkMaxSim;
+import frc.lib.io.MotorIOTalonFX;
+import frc.lib.io.MotorIOTalonFXSim;
+import frc.lib.io.SwitchIO;
+import frc.lib.io.SwitchIODigital;
+import frc.lib.io.SwitchIOSim;
 import frc.robot.Subsystems.Climber;
 import frc.robot.Subsystems.NeckTransporter;
 import frc.robot.Subsystems.Shooter;
@@ -50,8 +50,8 @@ import frc.robot.Subsystems.Swerve.SwerveSimulation;
 import frc.robot.Subsystems.intake.Intake;
 import frc.robot.Subsystems.intake.IntakeAxis;
 import frc.robot.Utils.NeutralModeUtils;
-import frc.robot.Utils.Simulation.mechanisms.SimpleMotorSimulation;
-import frc.robot.Utils.Simulation.mechanisms.SingleJointedArmSimulation;
+import frc.lib.sim.mechanisms.SimpleMotorSimulation;
+import frc.lib.sim.mechanisms.SingleJointedArmSimulation;
 
 /**
  * The one place that decides which hardware (or simulated hardware) each subsystem gets.

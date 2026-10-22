@@ -73,14 +73,11 @@ public class DashboardConstants {
 
     /** Shared NetworkTables keys for desktop simulation and 3D telemetry. */
     public static final class SimulationKeyConstants {
-        public static final String kComponentPosesKey = "Robot/ComponentPoses";
         public static final String kPoseKey = "Robot/Pose";
         public static final String kSwerveDesiredStatesKey = "Robot/Swerve/DesiredStates";
         public static final String kSwerveMeasuredStatesKey = "Robot/Swerve/MeasuredStates";
-        public static final String kZeroComponentPosesKey = "Robot/ZeroComponentPoses";
         public static final String kZeroPoseKey = "Robot/ZeroPose";
         public static final String kActualPoseKey = "Simulation/ActualPose";
-        public static final String kBatteryVoltsKey = "Simulation/BatteryVolts";
         public static final String kDriveTestEnabledKey = "Simulation/DriveTestEnabled";
         public static final String kDriverControllerConnectedKey = "Simulation/DriverControllerConnected";
         public static final String kDriverLeftXKey = "Simulation/DriverLeftX";
@@ -108,7 +105,5 @@ public class DashboardConstants {
         public static final String kTestOmegaRadiansPerSecondKey = "Simulation/TestOmegaRadiansPerSecond";
         public static final String kTestVxMetersPerSecondKey = "Simulation/TestVxMetersPerSecond";
         public static final String kTestVyMetersPerSecondKey = "Simulation/TestVyMetersPerSecond";
-        public static final String kTotalCurrentAmpsKey = "Simulation/TotalCurrentAmps";
-        public static final String kZeroComponentsKey = "Simulation/ZeroComponents";
     }
 }

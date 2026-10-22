@@ -9,7 +9,9 @@ import frc.robot.RobotMap;
 // import frc.robot.Utils.SwerveUtils;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SwerveConstants;
+import frc.robot.Constants.VisionConstants;
 import frc.robot.Utils.SwerveUtils;
+import frc.lib.sim.VisionSimulation;
 import frc.robot.Utils.Math.Field.FieldMath;
 import frc.robot.Utils.SpeedCalculators.SpeedByTagSupplier;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -33,6 +35,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 public class Swerve extends SubsystemBase {
 
         private final SwerveSimulation mSimulation; // null unless running the desktop simulator
+        private final VisionSimulation mVisionSimulation; // null unless running the desktop simulator
         private final GyroIO mGyroIO;
         private final GyroIOInputsAutoLogged mGyroInputs = new GyroIOInputsAutoLogged();
         private SwerveDrivePoseEstimator swervePoseEstimator;
@@ -63,6 +66,12 @@ public class Swerve extends SubsystemBase {
                 swervePoseEstimator = new SwerveDrivePoseEstimator(SwerveConstants.kSwerveKinematics, getGyroYaw(),
                                 getModulePositions(), new Pose2d());
                 mSpeedByTagSupplier = new SpeedByTagSupplier(() -> getPose());
+                // Stands in for the Limelights, which do not exist in the simulator.
+                mVisionSimulation = simulation == null ? null
+                                : new VisionSimulation(VisionConstants.kSimCameras, VisionConstants.kSimConfig,
+                                                () -> simulation.getChassisPhysics().getPose(),
+                                                () -> simulation.getDisplayPose(simulation.getChassisPhysics().getPose()),
+                                                swervePoseEstimator);
         }
 
         public void drive(Translation2d translation, double rotation, boolean fieldRelative) {
@@ -230,6 +239,8 @@ public class Swerve extends SubsystemBase {
                 SmartDashboard.putNumber(DashboardConstants.SwerveKeyConstants.kDistanceFromHub, distance);
                 if (RobotBase.isReal()) {
                         SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, mGyroInputs.yawDegrees);
+                } else if (mVisionSimulation != null) {
+                        mVisionSimulation.update();
                 }
                 swervePoseEstimator.update(getGyroYaw(), getModulePositions());
                 field2d.setRobotPose(getPose());

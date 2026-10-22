@@ -2,7 +2,7 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package frc.robot.IO;
+package frc.lib.io;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,9 +12,9 @@ import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.RobotController;
-import frc.robot.Constants.SimulationConstants;
-import frc.robot.Utils.Simulation.mechanisms.MechanismSimulation;
+import frc.lib.sim.mechanisms.MechanismSimulation;
 
 /**
  * A simulated TalonFX. The Phoenix control loops still run on the (simulated) TalonFX, and a
@@ -60,7 +60,7 @@ public class MotorIOTalonFXSim extends MotorIOTalonFX {
         // A disabled robot applies no voltage.
         mAppliedVolts = DriverStation.isEnabled() ? mSimState.getMotorVoltage() : 0;
         mMechanism.setInputVoltage(mAppliedVolts);
-        mMechanism.updateMotor(SimulationConstants.kLoopPeriodSeconds);
+        mMechanism.updateMotor(TimedRobot.kDefaultPeriod);
         writeSensors();
         super.updateInputs(inputs);
         inputs.connected = true;
@@ -78,6 +78,11 @@ public class MotorIOTalonFXSim extends MotorIOTalonFX {
             follower.setRawRotorPosition(rotorPosition);
             follower.setRotorVelocity(rotorVelocity);
         }
+    }
+
+    @Override
+    public void applySimulatedSpeedLoss(double fraction) {
+        mMechanism.loseSpeed(fraction);
     }
 
     /** Mechanism position in radians, for simulated switches and 3D poses. */

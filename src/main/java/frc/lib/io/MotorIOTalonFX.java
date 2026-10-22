@@ -2,7 +2,7 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package frc.robot.IO;
+package frc.lib.io;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
@@ -16,7 +16,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 
-/** A TalonFX that has already been configured by {@link frc.robot.RobotIO}. */
+/** A TalonFX that has already been configured by the robot's IO factory. */
 public class MotorIOTalonFX implements MotorIO {
 
     private static final double kSignalFrequencyHz = 50.0;

@@ -1,7 +1,7 @@
 // Adapted from GreenBlitz 4590's 2026 robot code (https://github.com/GreenBlitz/Reeeebuilt2026-RobotCode),
 // which is released under the WPILib BSD license.
 
-package frc.robot.Utils.Simulation.mechanisms;
+package frc.lib.sim.mechanisms;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
