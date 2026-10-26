@@ -4,6 +4,18 @@
 
 package frc.robot.Subsystems;
 
+import frc.robot.Constants.SimulationConstants.RollerSimulationConstants;
+import java.util.function.BooleanSupplier;
+import frc.lib.sim.mechanisms.SimpleMotorSimulation;
+import frc.lib.io.SwitchIOSim;
+import frc.lib.io.SwitchIODigital;
+import edu.wpi.first.math.system.plant.DCMotor;
+import frc.lib.io.MotorIOSparkMax;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import frc.robot.Utils.NeutralModeUtils;
+import frc.robot.RobotMap;
+import frc.robot.Constants.RobotMode;
 import org.littletonrobotics.junction.Logger;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -56,5 +68,24 @@ public class NeckTransporter extends SubsystemBase {
   /** Battery current drawn by the neck roller, in amps. */
   public double getSupplyCurrentAmps() {
     return mMotorInputs.supplyCurrentAmps;
+  }
+
+  public static NeckTransporter create(BooleanSupplier simulatedBallAtEntrance) {
+    MotorIO motorIO = MotorIO.kNone;
+    SwitchIO ballSwitchIO = SwitchIO.kNone;
+    if (!RobotMode.isReplay()) {
+      SparkMax motor = new SparkMax(RobotMap.NeckTransportMap.kMotorPort, MotorType.kBrushless);
+      NeutralModeUtils.setBrake(motor);
+      if (RobotMode.isReal()) {
+        motorIO = new MotorIOSparkMax(motor);
+        ballSwitchIO = new SwitchIODigital(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort);
+      } else {
+        motorIO = new MotorIOSparkMax(motor).withSimulation(DCMotor.getNEO(1),
+            new SimpleMotorSimulation(DCMotor.getNEO(1), RollerSimulationConstants.kGearRatio,
+                RollerSimulationConstants.kInertia));
+        ballSwitchIO = new SwitchIOSim(simulatedBallAtEntrance);
+      }
+    }
+    return new NeckTransporter(motorIO, ballSwitchIO);
   }
 }

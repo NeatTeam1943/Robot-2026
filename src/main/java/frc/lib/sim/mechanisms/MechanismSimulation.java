@@ -3,31 +3,39 @@
 
 package frc.lib.sim.mechanisms;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-
 /**
- * A motor driving a mechanism, simulated with a WPILib physics model. Positions and velocities are given for both the
- * mechanism (after the gearbox) and the rotor (the motor itself, which is what motor controllers' sim states expect).
+ * A motor driving a mechanism, simulated with a WPILib physics model. To add a new kind of mechanism
+ * (an elevator, a flywheel with a different model, ...) implement the five abstract methods; everything
+ * else, including the rotor values a motor controller's sim state wants, is derived from them.
  */
 public interface MechanismSimulation {
 
-	Rotation2d getRotorPosition();
+    /** Motor rotations per mechanism rotation. */
+    double getGearRatio();
 
-	Rotation2d getRotorVelocityAnglesPerSecond();
+    /** Mechanism position (after the gearbox) in radians. */
+    double getPositionRadians();
 
-	Rotation2d getMechanismPosition();
+    /** Mechanism velocity (after the gearbox) in radians per second. */
+    double getVelocityRadPerSec();
 
-	Rotation2d getMechanismVelocityAnglesPerSecond();
+    /** Current drawn by the motor during the last update, in amps. */
+    double getCurrentDrawAmps();
 
-	/** Current drawn by the motor during the last update, in amps. */
-	double getCurrentDrawAmps();
+    /** Applies this voltage to the motor for one time step. */
+    void update(double volts, double periodSeconds);
 
-	void setInputVoltage(double voltage);
+    /** Slows the mechanism by this fraction of its speed right now (a ball leaving a flywheel takes speed with it). */
+    default void loseSpeed(double fraction) {
+    }
 
-	/** Slows the mechanism by this fraction of its speed right now (a ball leaving a flywheel takes speed with it). */
-	default void loseSpeed(double fraction) {
-	}
+    /** Motor-side position in rotations. */
+    default double getRotorPositionRotations() {
+        return getPositionRadians() * getGearRatio() / (2 * Math.PI);
+    }
 
-	void updateMotor(double periodSeconds);
-
+    /** Motor-side velocity in rotations per second. */
+    default double getRotorVelocityRps() {
+        return getVelocityRadPerSec() * getGearRatio() / (2 * Math.PI);
+    }
 }

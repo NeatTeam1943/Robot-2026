@@ -1,5 +1,15 @@
 package frc.robot.Subsystems;
 
+import frc.lib.io.SwitchIODigital;
+import frc.robot.Constants.StaticTurretConstants;
+import frc.lib.sim.mechanisms.SingleJointedArmSimulation;
+import frc.lib.io.SwitchIOSim;
+import edu.wpi.first.math.system.plant.DCMotor;
+import com.ctre.phoenix6.sim.ChassisReference;
+import frc.lib.io.MotorIOTalonFX;
+import com.ctre.phoenix6.hardware.TalonFX;
+import frc.robot.Utils.NeutralModeUtils;
+import frc.robot.Constants.RobotMode;
 import edu.wpi.first.math.geometry.Translation3d;
 import org.littletonrobotics.junction.Logger;
 
@@ -172,4 +182,32 @@ public class StaticTurret extends SubsystemBase {
                 TurretSimulationConstants.kColliderMinHeight, TurretSimulationConstants.kColliderMaxHeight, true);
     }
 
+    public static StaticTurret create() {
+        MotorIO motorIO = MotorIO.kNone;
+        SwitchIO resetSwitchIO = SwitchIO.kNone;
+        if (!RobotMode.isReplay()) {
+            TalonFX motor = new TalonFX(RobotMap.TurretMap.kMotorPort);
+            NeutralModeUtils.setBrake(motor);
+            motor.getConfigurator()
+                    .apply(StaticTurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
+            motor.getConfigurator().apply(RobotMap.TurretMap.feedbackConfigs);
+
+            if (RobotMode.isReal()) {
+                motorIO = new MotorIOTalonFX(motor);
+                resetSwitchIO = new SwitchIODigital(RobotMap.TurretMap.kResetSwitchPort);
+            } else {
+                MotorIOTalonFX simMotor = new MotorIOTalonFX(motor).withSimulation(
+                        new SingleJointedArmSimulation(DCMotor.getFalcon500(1), TurretSimulationConstants.kGearRatio,
+                                TurretSimulationConstants.kInertia, TurretSimulationConstants.kMinimumAngleRadians,
+                                TurretSimulationConstants.kMaximumAngleRadians,
+                                TurretSimulationConstants.kMinimumAngleRadians),
+                        ChassisReference.CounterClockwise_Positive);
+                motorIO = simMotor;
+                // The reset switch is pressed whenever the turret is (nearly) at home.
+                resetSwitchIO = new SwitchIOSim(
+                        () -> simMotor.getPositionRadians() <= TurretSimulationConstants.kHomeToleranceRadians);
+            }
+        }
+        return new StaticTurret(motorIO, resetSwitchIO);
+    }
 }

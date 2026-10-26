@@ -1,5 +1,6 @@
 package frc.robot.Subsystems.Swerve;
 
+import frc.robot.Constants.RobotMode;
 import frc.robot.Constants.DashboardConstants.SimulationKeyConstants;
 
 import org.littletonrobotics.junction.Logger;
@@ -284,5 +285,36 @@ public class Swerve extends SubsystemBase {
                         totalCurrent += mod.getDriveSupplyCurrentAmps();
                 }
                 return totalCurrent;
+        }
+
+        public static Swerve create() {
+            if (RobotMode.isReplay()) {
+                ModuleIO[] emptyModules = { new ModuleIO() {
+                }, new ModuleIO() {
+                }, new ModuleIO() {
+                }, new ModuleIO() {
+                } };
+                return new Swerve(new GyroIO() {
+                }, emptyModules, null);
+            }
+
+            GyroIOPigeon2 gyroIO = new GyroIOPigeon2();
+            ModuleIOTalonFX[] moduleIOs = {
+                    new ModuleIOTalonFX(RobotMap.SwerveMap.FrontLeftModule.kConstants),
+                    new ModuleIOTalonFX(RobotMap.SwerveMap.FrontRightModule.kConstants),
+                    new ModuleIOTalonFX(RobotMap.SwerveMap.BackLeftModule.kConstants),
+                    new ModuleIOTalonFX(RobotMap.SwerveMap.BackRightModule.kConstants)
+            };
+            if (RobotMode.isReal()) {
+                return new Swerve(gyroIO, moduleIOs, null);
+            }
+
+            // The simulation compares its true pose with the robot's own estimate, which only exists
+            // once the Swerve subsystem has been built.
+            Swerve[] swerve = new Swerve[1];
+            SwerveSimulation simulation = new SwerveSimulation(moduleIOs, gyroIO,
+                    () -> swerve[0] != null ? swerve[0].getPose() : new Pose2d());
+            swerve[0] = new Swerve(gyroIO, moduleIOs, simulation);
+            return swerve[0];
         }
 }

@@ -9,6 +9,10 @@ import org.littletonrobotics.junction.AutoLog;
 /** Hardware boundary for one digital switch (limit switch, photo switch, magnet switch). */
 public interface SwitchIO {
 
+    /** Empty IO, used when replaying a log (the inputs come from the log instead). */
+    SwitchIO kNone = new SwitchIO() {
+    };
+
     @AutoLog
     public static class SwitchIOInputs {
         /** The raw reading of the digital input. */

@@ -4,6 +4,16 @@
 
 package frc.robot.Subsystems;
 
+import frc.lib.sim.mechanisms.SingleJointedArmSimulation;
+import frc.lib.io.SwitchIOSim;
+import frc.lib.io.SwitchIODigital;
+import edu.wpi.first.math.system.plant.DCMotor;
+import com.ctre.phoenix6.sim.ChassisReference;
+import frc.lib.io.MotorIOTalonFX;
+import com.ctre.phoenix6.hardware.TalonFX;
+import frc.robot.Utils.NeutralModeUtils;
+import frc.robot.RobotMap;
+import frc.robot.Constants.RobotMode;
 import org.littletonrobotics.junction.Logger;
 
 import edu.wpi.first.math.geometry.Pose3d;
@@ -72,5 +82,31 @@ public class Climber extends SubsystemBase {
   public Pose3d getSimulationComponentPose() {
     double openedFraction = getClimberPosition() / ClimberConstants.kOpenedRotations;
     return new Pose3d(0, 0, openedFraction * ClimberSimulationConstants.kTravelMeters, new Rotation3d());
+  }
+
+  public static Climber create() {
+    MotorIO motorIO = MotorIO.kNone;
+    SwitchIO limitSwitchIO = SwitchIO.kNone;
+    if (!RobotMode.isReplay()) {
+      TalonFX motor = new TalonFX(RobotMap.ClimbMap.kMotorPort);
+      NeutralModeUtils.setBrake(motor);
+
+      if (RobotMode.isReal()) {
+        motorIO = new MotorIOTalonFX(motor);
+        limitSwitchIO = new SwitchIODigital(RobotMap.ClimbMap.kSwitchPort);
+      } else {
+        MotorIOTalonFX simMotor = new MotorIOTalonFX(motor).withSimulation(
+            new SingleJointedArmSimulation(DCMotor.getFalcon500(1), ClimberSimulationConstants.kGearRatio,
+                ClimberSimulationConstants.kInertia, ClimberSimulationConstants.kMinimumAngleRadians,
+                ClimberSimulationConstants.kMaximumAngleRadians,
+                ClimberSimulationConstants.kMinimumAngleRadians),
+            ChassisReference.CounterClockwise_Positive);
+        motorIO = simMotor;
+        // The limit switch is pressed whenever the climber is (nearly) fully closed.
+        limitSwitchIO = new SwitchIOSim(() -> simMotor
+            .getRotorPositionRotations() <= ClimberSimulationConstants.kHomeToleranceRotations);
+      }
+    }
+    return new Climber(motorIO, limitSwitchIO);
   }
 }

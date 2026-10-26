@@ -8,10 +8,15 @@ import org.littletonrobotics.junction.AutoLog;
 
 /**
  * Hardware boundary for one motor. A subsystem only talks to this interface, so the
- * same subsystem code runs on the robot, in the simulator and when replaying a log.
- * The default methods do nothing, which is what the replay implementation is.
+ * same subsystem code runs on the robot, in the simulator, when replaying a log and against a
+ * hand-driven fake in unit tests. The default methods do nothing, which is what the replay
+ * implementation is (see {@link #kNone}).
  */
 public interface MotorIO {
+
+    /** Empty IO, used when replaying a log (the inputs come from the log instead). */
+    MotorIO kNone = new MotorIO() {
+    };
 
     @AutoLog
     public static class MotorIOInputs {

@@ -4,6 +4,16 @@
 
 package frc.robot.Subsystems.intake;
 
+import frc.lib.sim.mechanisms.SingleJointedArmSimulation;
+import frc.lib.io.SwitchIOSim;
+import frc.lib.io.SwitchIODigital;
+import edu.wpi.first.math.system.plant.DCMotor;
+import com.ctre.phoenix6.sim.ChassisReference;
+import frc.lib.io.MotorIOTalonFX;
+import com.ctre.phoenix6.hardware.TalonFX;
+import frc.robot.Utils.NeutralModeUtils;
+import frc.robot.RobotMap;
+import frc.robot.Constants.RobotMode;
 import org.littletonrobotics.junction.Logger;
 
 import edu.wpi.first.math.geometry.Pose3d;
@@ -15,7 +25,6 @@ import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.SimulationConstants.FuelSimulationConstants;
 import frc.robot.Constants.SimulationConstants.IntakeAxisSimulationConstants;
 import frc.robot.Constants.SimulationConstants.IntakeRollerSimulationConstants;
-import frc.robot.Constants.SimulationConstants.SwerveSimulationConstants;
 import frc.lib.io.MotorIO;
 import frc.lib.io.MotorIOInputsAutoLogged;
 import frc.lib.io.SwitchIO;
@@ -111,7 +120,10 @@ public class IntakeAxis extends SubsystemBase {
    * Pose of the intake model: it swings about its pivot. See {@link SubmodelPose}
    * to tune where.
    */
-  /** The point the arm swings about, including any live change made on the dashboard. */
+  /**
+   * The point the arm swings about, including any live change made on the
+   * dashboard.
+   */
   public Translation3d getSimulationPivot() {
     return SubmodelPose.getLivePivot("Intake", IntakeAxisSimulationConstants.kPivot);
   }
@@ -122,8 +134,10 @@ public class IntakeAxis extends SubsystemBase {
   }
 
   /**
-   * The intake frame (and the roller on its end) as a box that fuel bounces off, from the robot model's
-   * measurements. It is turned about the arm's pivot by the same angle the 3D model is drawn at, and is
+   * The intake frame (and the roller on its end) as a box that fuel bounces off,
+   * from the robot model's
+   * measurements. It is turned about the arm's pivot by the same angle the 3D
+   * model is drawn at, and is
    * re-read every loop, so it always sits where the drawn intake is.
    */
   public Collider getSimulationCollider() {
@@ -140,7 +154,8 @@ public class IntakeAxis extends SubsystemBase {
     for (double forward : forwards) {
       for (double side : sides) {
         for (double height : heights) {
-          // The corner in the robot frame (the intake's own forward/sideways turned by its direction),
+          // The corner in the robot frame (the intake's own forward/sideways turned by
+          // its direction),
           // then carried round by the arm's swing.
           Translation3d corner = new Translation3d(
               forward * Math.cos(direction) - side * Math.sin(direction),
@@ -158,11 +173,44 @@ public class IntakeAxis extends SubsystemBase {
     return new Collider((minX + maxX) / 2, (minY + maxY) / 2, (maxX - minX) / 2, (maxY - minY) / 2, 0, minZ, maxZ);
   }
 
-  /** Where the roller's axle is in the robot frame, carried round by the arm like the drawn model. */
+  /**
+   * Where the roller's axle is in the robot frame, carried round by the arm like
+   * the drawn model.
+   */
   public Translation3d getSimulationRollerPosition() {
     Translation3d pivot = getSimulationPivot();
     Translation3d roller = SubmodelPose.getLivePivot("IntakeRoller",
         IntakeRollerSimulationConstants.kPivot);
     return pivot.plus(roller.minus(pivot).rotateBy(new Rotation3d(0, getSimulationAngleRadians(), 0)));
+  }
+
+  public static IntakeAxis create() {
+    MotorIO motorIO = MotorIO.kNone;
+    SwitchIO foldedSwitchIO = SwitchIO.kNone;
+    if (!RobotMode.isReplay()) {
+      TalonFX motor = new TalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort);
+      NeutralModeUtils.setBrake(motor);
+      motor.getConfigurator()
+          .apply(IntakeConstants.IntakeAxisConstants.AxisMotorSlotConfigs.SlotConfigs.slot0Configs);
+      motor.getConfigurator().apply(RobotMap.IntakeMap.intakeAxis.kIntakeAxisMotorFeedbackConfigs);
+
+      if (RobotMode.isReal()) {
+        motorIO = new MotorIOTalonFX(motor);
+        foldedSwitchIO = new SwitchIODigital(RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort);
+      } else {
+        MotorIOTalonFX simMotor = new MotorIOTalonFX(motor).withSimulation(
+            new SingleJointedArmSimulation(DCMotor.getFalcon500(1), IntakeAxisSimulationConstants.kGearRatio,
+                IntakeAxisSimulationConstants.kInertia,
+                IntakeAxisSimulationConstants.kMinimumAngleRadians,
+                IntakeAxisSimulationConstants.kMaximumAngleRadians,
+                IntakeAxisSimulationConstants.kMaximumAngleRadians),
+            ChassisReference.CounterClockwise_Positive);
+        motorIO = simMotor;
+        // The magnet switch is active-low: it reads false when the intake is folded.
+        foldedSwitchIO = new SwitchIOSim(
+            () -> simMotor.getPositionRadians() < -IntakeAxisSimulationConstants.kHomeToleranceRadians);
+      }
+    }
+    return new IntakeAxis(motorIO, foldedSwitchIO);
   }
 }

@@ -3,62 +3,52 @@
 
 package frc.lib.sim.mechanisms;
 
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 
-/** A motor that turns freely, with no hard stops (rollers, wheels). */
-public class SimpleMotorSimulation implements WPILibMechanismSimulation {
+/** A motor that turns freely, with no hard stops (rollers, wheels, flywheels). */
+public class SimpleMotorSimulation implements MechanismSimulation {
 
-	private final DCMotorSim motorSimulation;
+    private final DCMotorSim mSimulation;
 
-	public SimpleMotorSimulation(DCMotorSim motorSimulation) {
-		this.motorSimulation = motorSimulation;
-	}
+    /**
+     * @param gearbox   the motor type, already multiplied by the motor count
+     * @param gearRatio motor rotations per mechanism rotation
+     * @param inertia   mechanism inertia in kg*m^2
+     */
+    public SimpleMotorSimulation(DCMotor gearbox, double gearRatio, double inertia) {
+        mSimulation = new DCMotorSim(LinearSystemId.createDCMotorSystem(gearbox, inertia, gearRatio), gearbox);
+    }
 
-	/**
-	 * @param gearbox   the motor type, already multiplied by the motor count
-	 * @param gearRatio motor rotations per mechanism rotation
-	 * @param inertia   mechanism inertia in kg*m^2
-	 */
-	public SimpleMotorSimulation(DCMotor gearbox, double gearRatio, double inertia) {
-		this(new DCMotorSim(LinearSystemId.createDCMotorSystem(gearbox, inertia, gearRatio), gearbox));
-	}
+    @Override
+    public double getGearRatio() {
+        return mSimulation.getGearing();
+    }
 
-	@Override
-	public Rotation2d getMechanismPosition() {
-		return Rotation2d.fromRadians(motorSimulation.getAngularPositionRad());
-	}
+    @Override
+    public double getPositionRadians() {
+        return mSimulation.getAngularPositionRad();
+    }
 
-	@Override
-	public Rotation2d getMechanismVelocityAnglesPerSecond() {
-		return Rotation2d.fromRadians(motorSimulation.getAngularVelocityRadPerSec());
-	}
+    @Override
+    public double getVelocityRadPerSec() {
+        return mSimulation.getAngularVelocityRadPerSec();
+    }
 
-	@Override
-	public double getCurrentDrawAmps() {
-		return motorSimulation.getCurrentDrawAmps();
-	}
+    @Override
+    public double getCurrentDrawAmps() {
+        return mSimulation.getCurrentDrawAmps();
+    }
 
-	@Override
-	public void setInputVoltage(double voltage) {
-		motorSimulation.setInputVoltage(voltage);
-	}
+    @Override
+    public void update(double volts, double periodSeconds) {
+        mSimulation.setInputVoltage(volts);
+        mSimulation.update(periodSeconds);
+    }
 
-	@Override
-	public void updateMotor(double periodSeconds) {
-		motorSimulation.update(periodSeconds);
-	}
-
-	@Override
-	public void loseSpeed(double fraction) {
-		motorSimulation.setAngularVelocity(motorSimulation.getAngularVelocityRadPerSec() * (1 - fraction));
-	}
-
-	@Override
-	public double getGearRatio() {
-		return motorSimulation.getGearing();
-	}
-
+    @Override
+    public void loseSpeed(double fraction) {
+        mSimulation.setAngularVelocity(mSimulation.getAngularVelocityRadPerSec() * (1 - fraction));
+    }
 }

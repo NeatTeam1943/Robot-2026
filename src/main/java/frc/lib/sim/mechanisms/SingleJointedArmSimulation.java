@@ -3,69 +3,55 @@
 
 package frc.lib.sim.mechanisms;
 
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 
 /** A mechanism that swings between two hard stops (turret, intake arm, climber). */
-public class SingleJointedArmSimulation implements WPILibMechanismSimulation {
+public class SingleJointedArmSimulation implements MechanismSimulation {
 
-	private final SingleJointedArmSim singleJointedArmSimulation;
-	private final double gearRatio;
+    /** Gravity is not simulated, so the arm length does not matter. */
+    private static final double kArmLengthMeters = 1.0;
 
-	public SingleJointedArmSimulation(SingleJointedArmSim singleJointedArmSimulation, double gearRatio) {
-		this.singleJointedArmSimulation = singleJointedArmSimulation;
-		this.gearRatio = gearRatio;
-	}
+    private final SingleJointedArmSim mSimulation;
+    private final double mGearRatio;
 
-	/**
-	 * Gravity is not simulated, so the arm length does not matter.
-	 *
-	 * @param gearRatio       motor rotations per mechanism rotation
-	 * @param inertia         mechanism inertia in kg*m^2
-	 * @param minimumRadians  lower hard stop
-	 * @param maximumRadians  upper hard stop
-	 * @param startingRadians where the mechanism starts
-	 */
-	public SingleJointedArmSimulation(
-		DCMotor gearbox,
-		double gearRatio,
-		double inertia,
-		double minimumRadians,
-		double maximumRadians,
-		double startingRadians
-	) {
-		this(new SingleJointedArmSim(gearbox, gearRatio, inertia, 1.0, minimumRadians, maximumRadians, false, startingRadians), gearRatio);
-	}
+    /**
+     * @param gearRatio       motor rotations per mechanism rotation
+     * @param inertia         mechanism inertia in kg*m^2
+     * @param minimumRadians  lower hard stop
+     * @param maximumRadians  upper hard stop
+     * @param startingRadians where the mechanism starts
+     */
+    public SingleJointedArmSimulation(DCMotor gearbox, double gearRatio, double inertia, double minimumRadians,
+            double maximumRadians, double startingRadians) {
+        mSimulation = new SingleJointedArmSim(gearbox, gearRatio, inertia, kArmLengthMeters, minimumRadians,
+                maximumRadians, false, startingRadians);
+        mGearRatio = gearRatio;
+    }
 
-	@Override
-	public Rotation2d getMechanismPosition() {
-		return Rotation2d.fromRadians(singleJointedArmSimulation.getAngleRads());
-	}
+    @Override
+    public double getGearRatio() {
+        return mGearRatio;
+    }
 
-	@Override
-	public Rotation2d getMechanismVelocityAnglesPerSecond() {
-		return Rotation2d.fromRadians(singleJointedArmSimulation.getVelocityRadPerSec());
-	}
+    @Override
+    public double getPositionRadians() {
+        return mSimulation.getAngleRads();
+    }
 
-	@Override
-	public double getCurrentDrawAmps() {
-		return singleJointedArmSimulation.getCurrentDrawAmps();
-	}
+    @Override
+    public double getVelocityRadPerSec() {
+        return mSimulation.getVelocityRadPerSec();
+    }
 
-	@Override
-	public void setInputVoltage(double voltage) {
-		singleJointedArmSimulation.setInputVoltage(voltage);
-	}
+    @Override
+    public double getCurrentDrawAmps() {
+        return mSimulation.getCurrentDrawAmps();
+    }
 
-	@Override
-	public void updateMotor(double periodSeconds) {
-		singleJointedArmSimulation.update(periodSeconds);
-	}
-
-	@Override
-	public double getGearRatio() {
-		return gearRatio;
-	}
-
+    @Override
+    public void update(double volts, double periodSeconds) {
+        mSimulation.setInputVoltage(volts);
+        mSimulation.update(periodSeconds);
+    }
 }

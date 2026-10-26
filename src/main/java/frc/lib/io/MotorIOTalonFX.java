@@ -4,19 +4,31 @@
 
 package frc.lib.io;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.sim.ChassisReference;
+import com.ctre.phoenix6.sim.TalonFXSimState;
 
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.TimedRobot;
+import frc.lib.sim.mechanisms.MechanismSimulation;
 
-/** A TalonFX that has already been configured by the robot's IO factory. */
+/**
+ * A TalonFX that has already been configured by the robot's IO factory. Call
+ * {@link #withSimulation} to run it against a physics model in the simulator.
+ */
 public class MotorIOTalonFX implements MotorIO {
 
     private static final double kSignalFrequencyHz = 50.0;
@@ -33,6 +45,12 @@ public class MotorIOTalonFX implements MotorIO {
     private final MotionMagicExpoDutyCycle mMotionMagic = new MotionMagicExpoDutyCycle(0);
     private final VelocityVoltage mVelocityControl = new VelocityVoltage(0);
 
+    // Simulation only; mMechanism stays null on the real robot.
+    private TalonFXSimState mSimState;
+    private MechanismSimulation mMechanism;
+    private final List<TalonFXSimState> mFollowers = new ArrayList<>();
+    private double mSimAppliedVolts;
+
     public MotorIOTalonFX(TalonFX motor) {
         mMotor = motor;
         mPosition = motor.getPosition();
@@ -44,8 +62,42 @@ public class MotorIOTalonFX implements MotorIO {
                 mAppliedVolts, mSupplyCurrent);
     }
 
+    /**
+     * Simulates this motor: the Phoenix control loops still run on the (simulated)
+     * TalonFX, and a
+     * WPILib {@link MechanismSimulation} turns the voltage they apply into motion,
+     * which is written
+     * back into the TalonFX's sim state before the sensors are read.
+     *
+     * @param mechanism   the physics of what it drives (it also knows the gear
+     *                    ratio)
+     * @param orientation which direction of rotation counts as positive
+     */
+    public MotorIOTalonFX withSimulation(MechanismSimulation mechanism, ChassisReference orientation) {
+        mSimState = mMotor.getSimState();
+        mSimState.Orientation = orientation;
+        mMechanism = mechanism;
+        writeSensors();
+        return this;
+    }
+
+    /**
+     * Simulation only: mirrors this motor's motion onto a follower TalonFX (e.g. an
+     * opposed shooter motor).
+     */
+    public MotorIOTalonFX withFollower(TalonFX follower, ChassisReference orientation) {
+        TalonFXSimState followerState = follower.getSimState();
+        followerState.Orientation = orientation;
+        mFollowers.add(followerState);
+        writeSensors();
+        return this;
+    }
+
     @Override
     public void updateInputs(MotorIOInputs inputs) {
+        if (mMechanism != null) {
+            stepSimulation();
+        }
         inputs.connected = BaseStatusSignal
                 .refreshAll(mPosition, mRotorPosition, mVelocity, mAppliedVolts, mSupplyCurrent).isOK();
         inputs.positionRotations = mPosition.getValueAsDouble();
@@ -53,6 +105,57 @@ public class MotorIOTalonFX implements MotorIO {
         inputs.velocityRps = mVelocity.getValueAsDouble();
         inputs.appliedVolts = mAppliedVolts.getValueAsDouble();
         inputs.supplyCurrentAmps = mSupplyCurrent.getValueAsDouble();
+        if (mMechanism != null) {
+            // The simulated motor has no real status signals to be unhealthy, and its load
+            // is the model's.
+            inputs.connected = true;
+            inputs.appliedVolts = mSimAppliedVolts;
+            inputs.supplyCurrentAmps = mMechanism.getCurrentDrawAmps();
+        }
+    }
+
+    /**
+     * Feeds the voltage the (simulated) TalonFX applies into the physics model and
+     * writes the result back.
+     */
+    private void stepSimulation() {
+        mSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
+        // A disabled robot applies no voltage.
+        mSimAppliedVolts = DriverStation.isEnabled() ? mSimState.getMotorVoltage() : 0;
+        mMechanism.update(mSimAppliedVolts, TimedRobot.kDefaultPeriod);
+        writeSensors();
+    }
+
+    private void writeSensors() {
+        double rotorPosition = mMechanism.getRotorPositionRotations();
+        double rotorVelocity = mMechanism.getRotorVelocityRps();
+        mSimState.setRawRotorPosition(rotorPosition);
+        mSimState.setRotorVelocity(rotorVelocity);
+        for (TalonFXSimState follower : mFollowers) {
+            follower.setSupplyVoltage(RobotController.getBatteryVoltage());
+            follower.setRawRotorPosition(rotorPosition);
+            follower.setRotorVelocity(rotorVelocity);
+        }
+    }
+
+    @Override
+    public void applySimulatedSpeedLoss(double fraction) {
+        if (mMechanism != null) {
+            mMechanism.loseSpeed(fraction);
+        }
+    }
+
+    /**
+     * Simulation only: mechanism position in radians, for simulated switches and 3D
+     * poses.
+     */
+    public double getPositionRadians() {
+        return mMechanism.getPositionRadians();
+    }
+
+    /** Simulation only: motor-side position in rotations. */
+    public double getRotorPositionRotations() {
+        return mMechanism.getRotorPositionRotations();
     }
 
     @Override

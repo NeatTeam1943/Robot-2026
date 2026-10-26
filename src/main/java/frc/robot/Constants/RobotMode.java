@@ -24,4 +24,16 @@ public final class RobotMode {
     public static final boolean kReplay = false;
 
     public static final Mode kCurrentMode = RobotBase.isReal() ? Mode.REAL : (kReplay ? Mode.REPLAY : Mode.SIM);
+
+    public static boolean isReal() {
+        return kCurrentMode == Mode.REAL;
+    }
+
+    public static boolean isSim() {
+        return kCurrentMode == Mode.SIM;
+    }
+
+    public static boolean isReplay() {
+        return kCurrentMode == Mode.REPLAY;
+    }
 }

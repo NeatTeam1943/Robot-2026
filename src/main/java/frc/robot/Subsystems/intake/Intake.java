@@ -4,6 +4,14 @@
 
 package frc.robot.Subsystems.intake;
 
+import frc.lib.sim.mechanisms.SimpleMotorSimulation;
+import edu.wpi.first.math.system.plant.DCMotor;
+import com.ctre.phoenix6.sim.ChassisReference;
+import frc.lib.io.MotorIOTalonFX;
+import com.ctre.phoenix6.hardware.TalonFX;
+import frc.robot.Utils.NeutralModeUtils;
+import frc.robot.RobotMap;
+import frc.robot.Constants.RobotMode;
 import org.littletonrobotics.junction.Logger;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -59,5 +67,20 @@ public class Intake extends SubsystemBase {
     double spinRadians = mMotorInputs.rotorPositionRotations / RollerSimulationConstants.kGearRatio * 2 * Math.PI;
     return SubmodelPose.spinningOnCarrier("IntakeRoller", IntakeRollerSimulationConstants.kZeroedPosition,
         IntakeRollerSimulationConstants.kPivot, Axis.Y, spinRadians, armPivot, Axis.Y, armAngleRadians);
+  }
+
+  public static Intake create() {
+    MotorIO motorIO = MotorIO.kNone;
+    if (!RobotMode.isReplay()) {
+      TalonFX motor = new TalonFX(RobotMap.IntakeMap.intake.kMotorPort);
+      NeutralModeUtils.setBrake(motor);
+      MotorIOTalonFX talon = new MotorIOTalonFX(motor);
+      if (RobotMode.isSim()) {
+        talon.withSimulation(new SimpleMotorSimulation(DCMotor.getFalcon500(1), RollerSimulationConstants.kGearRatio,
+            RollerSimulationConstants.kInertia), ChassisReference.CounterClockwise_Positive);
+      }
+      motorIO = talon;
+    }
+    return new Intake(motorIO);
   }
 }

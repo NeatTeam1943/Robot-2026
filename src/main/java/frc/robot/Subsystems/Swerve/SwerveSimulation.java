@@ -131,9 +131,8 @@ public final class SwerveSimulation {
         for (int step = 0; step < SimulationConstants.kSubstepCount; step++) {
             for (int moduleIndex = 0; moduleIndex < mModules.length; moduleIndex++) {
                 SimpleMotorSimulation steeringSimulation = mSteeringSimulations[moduleIndex];
-                steeringSimulation.setInputVoltage(mSteeringVoltages[moduleIndex]);
-                steeringSimulation.updateMotor(SimulationConstants.kSubstepPeriodSeconds);
-                mSteeringAngles[moduleIndex] = steeringSimulation.getMechanismPosition().getRadians();
+                steeringSimulation.update(mSteeringVoltages[moduleIndex], SimulationConstants.kSubstepPeriodSeconds);
+                mSteeringAngles[moduleIndex] = steeringSimulation.getPositionRadians();
             }
             // The chassis moves according to the wheels' current voltage and direction.
             mChassisPhysics.update(mDriveVoltages, mSteeringAngles,
@@ -145,11 +144,11 @@ public final class SwerveSimulation {
     private void updateSensors() {
         for (int moduleIndex = 0; moduleIndex < mModules.length; moduleIndex++) {
             SimpleMotorSimulation steeringSimulation = mSteeringSimulations[moduleIndex];
-            double steeringRotations = steeringSimulation.getMechanismPosition().getRadians() / (2 * Math.PI);
-            double steeringRps = steeringSimulation.getMechanismVelocityAnglesPerSecond().getRadians() / (2 * Math.PI);
+            double steeringRotations = steeringSimulation.getPositionRadians() / (2 * Math.PI);
+            double steeringRps = steeringSimulation.getVelocityRadPerSec() / (2 * Math.PI);
 
-            mSteeringSimStates[moduleIndex].setRawRotorPosition(steeringRotations * SwerveConstants.kAngleGearRatio);
-            mSteeringSimStates[moduleIndex].setRotorVelocity(steeringRps * SwerveConstants.kAngleGearRatio);
+            mSteeringSimStates[moduleIndex].setRawRotorPosition(steeringSimulation.getRotorPositionRotations());
+            mSteeringSimStates[moduleIndex].setRotorVelocity(steeringSimulation.getRotorVelocityRps());
 
             // Wheel position/velocity -> drive motor rotor values (through the gearbox).
             mDriveSimStates[moduleIndex].setRawRotorPosition(
