@@ -21,32 +21,32 @@ import frc.robot.Constants.SimulationConstants.FuelSimulationConstants;
 
 public class StorageTransporter extends SubsystemBase {
 
-  private final MotorIOTalonFX mMotorIO;
+  private final MotorIOTalonFX mMotor;
 
   public StorageTransporter(MotorIOTalonFX motorIO) {
-    mMotorIO = motorIO;
+    mMotor = motorIO;
   }
 
   public void transportStorage(double speed) {
-    mMotorIO.setDutyCycle(speed);
+    mMotor.setDutyCycle(speed);
   }
 
   @Override
   public void periodic() {
-    mMotorIO.update();
-    mMotorIO.log("StorageTransporter/Motor");
+    mMotor.update();
+    mMotor.log("StorageTransporter/Motor");
   }
 
   /** True while the storage transporter is driving balls toward the neck. */
   public boolean isSimulationFeedingNeck() {
     // The storage transporter drives toward the neck with a negative output (StorageTransportConstants.kSpeed).
-    return mMotorIO.getAppliedVolts() < -FuelSimulationConstants.kTransportOutputThreshold
+    return mMotor.getAppliedVolts() < -FuelSimulationConstants.kTransportOutputThreshold
         * SimulationConstants.kNominalVoltage;
   }
 
   /** Battery current drawn by the storage roller, in amps. */
   public double getSupplyCurrentAmps() {
-    return mMotorIO.getSupplyCurrentAmps();
+    return mMotor.getSupplyCurrentAmps();
   }
 
   public static StorageTransporter create() {

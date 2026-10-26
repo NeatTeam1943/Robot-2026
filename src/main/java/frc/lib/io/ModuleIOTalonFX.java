@@ -2,8 +2,9 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package frc.robot.Subsystems.Swerve;
+package frc.lib.io;
 
+import frc.robot.Subsystems.Swerve.SwerveCTREConfigs;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.PositionVoltage;
@@ -114,16 +115,16 @@ public class ModuleIOTalonFX implements ModuleIO {
 
     /* ---- For SwerveSimulation, which writes simulated sensor values into these devices ---- */
 
-    TalonFX getDriveMotor() {
+    public TalonFX getDriveMotor() {
         return mDriveMotor;
     }
 
-    TalonFX getAngleMotor() {
+    public TalonFX getAngleMotor() {
         return mAngleMotor;
     }
 
     /** Sensor offset matches the calibrated real CANcoder mounting offset. */
-    void writeSimCANcoder(double angleRotations, double velocityRps) {
+    public void writeSimCANcoder(double angleRotations, double velocityRps) {
         var sim = mAngleEncoder.getSimState();
         sim.setSupplyVoltage(RobotController.getBatteryVoltage());
         sim.setRawPosition(angleRotations + mAngleOffset.getRotations());

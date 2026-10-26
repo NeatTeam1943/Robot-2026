@@ -26,31 +26,31 @@ import edu.wpi.first.math.geometry.Translation3d;
 
 public class Intake extends SubsystemBase {
 
-  private final MotorIOTalonFX mIntakeMotorIO;
+  private final MotorIOTalonFX mIntakeMotor;
 
   public Intake(MotorIOTalonFX intakeMotorIO) {
-    mIntakeMotorIO = intakeMotorIO;
+    mIntakeMotor = intakeMotorIO;
   }
 
   public void intake(double speed) {
-    mIntakeMotorIO.setDutyCycle(speed);
+    mIntakeMotor.setDutyCycle(speed);
   }
 
   @Override
   public void periodic() {
-    mIntakeMotorIO.update();
-    mIntakeMotorIO.log("Intake/Motor");
+    mIntakeMotor.update();
+    mIntakeMotor.log("Intake/Motor");
   }
 
   /** True while the rollers are pulling balls in (a positive output; reversing pushes them out). */
   public boolean isRunning() {
-    return mIntakeMotorIO.getAppliedVolts() > FuelSimulationConstants.kTransportOutputThreshold
+    return mIntakeMotor.getAppliedVolts() > FuelSimulationConstants.kTransportOutputThreshold
         * SimulationConstants.kNominalVoltage;
   }
 
   /** Battery current drawn by the rollers, in amps. */
   public double getSupplyCurrentAmps() {
-    return mIntakeMotorIO.getSupplyCurrentAmps();
+    return mIntakeMotor.getSupplyCurrentAmps();
   }
 
   /**
@@ -61,7 +61,7 @@ public class Intake extends SubsystemBase {
    * @param armPivot        the point the arm swings about
    */
   public Pose3d getSimulationRollerPose(double armAngleRadians, Translation3d armPivot) {
-    double spinRadians = mIntakeMotorIO.getRotorPositionRotations() / RollerSimulationConstants.kGearRatio * 2 * Math.PI;
+    double spinRadians = mIntakeMotor.getRotorPositionRotations() / RollerSimulationConstants.kGearRatio * 2 * Math.PI;
     return SubmodelPose.spinningOnCarrier("IntakeRoller", IntakeRollerSimulationConstants.kZeroedPosition,
         IntakeRollerSimulationConstants.kPivot, Axis.Y, spinRadians, armPivot, Axis.Y, armAngleRadians);
   }

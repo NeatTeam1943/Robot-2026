@@ -1,5 +1,11 @@
 package frc.robot.Subsystems.Swerve;
 
+
+import frc.lib.io.GyroIOInputsAutoLogged;
+import frc.lib.io.GyroIO;
+import frc.lib.io.GyroIOPigeon2;
+import frc.lib.io.ModuleIO;
+import frc.lib.io.ModuleIOTalonFX;
 import frc.robot.Constants.RobotMode;
 import frc.robot.Constants.DashboardConstants.SimulationKeyConstants;
 
@@ -288,7 +294,7 @@ public class Swerve extends SubsystemBase {
         }
 
         public static Swerve create() {
-            GyroIOPigeon2 gyroIO = new GyroIOPigeon2();
+            GyroIOPigeon2 gyroIO = new GyroIOPigeon2(RobotMap.SwerveMap.kPigeonID, SwerveConstants.kPigeonMountingAngle);
             ModuleIOTalonFX[] moduleIOs = {
                     new ModuleIOTalonFX(RobotMap.SwerveMap.FrontLeftModule.kConstants),
                     new ModuleIOTalonFX(RobotMap.SwerveMap.FrontRightModule.kConstants),

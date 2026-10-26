@@ -4,6 +4,11 @@
 
 package frc.robot.Subsystems.Swerve;
 
+
+import frc.lib.io.GyroIO;
+import frc.lib.io.GyroIOPigeon2;
+import frc.lib.io.ModuleIO;
+import frc.lib.io.ModuleIOTalonFX;
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;

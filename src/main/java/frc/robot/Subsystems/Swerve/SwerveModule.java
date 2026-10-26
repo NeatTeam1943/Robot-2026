@@ -1,5 +1,8 @@
 package frc.robot.Subsystems.Swerve;
 
+
+import frc.lib.io.ModuleIOInputsAutoLogged;
+import frc.lib.io.ModuleIO;
 import org.littletonrobotics.junction.Logger;
 
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;

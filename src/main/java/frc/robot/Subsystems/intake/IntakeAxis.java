@@ -30,27 +30,27 @@ import frc.lib.sim.SubmodelPose.Axis;
 
 public class IntakeAxis extends SubsystemBase {
 
-  private final MotorIOTalonFX mAxisMotorIO;
-  private final SwitchIO mFoldedMagnetSwitchIO;
+  private final MotorIOTalonFX mAxisMotor;
+  private final SwitchIO mIntakeFoldedMagnetSwitch;
 
   boolean wasFolded = false;
 
   public IntakeAxis(MotorIOTalonFX axisMotorIO, SwitchIO foldedMagnetSwitchIO) {
-    mAxisMotorIO = axisMotorIO;
-    mFoldedMagnetSwitchIO = foldedMagnetSwitchIO;
+    mAxisMotor = axisMotorIO;
+    mIntakeFoldedMagnetSwitch = foldedMagnetSwitchIO;
     updateIO();
   }
 
   public void moveIntake(double speed) {
-    mAxisMotorIO.setDutyCycle(speed);
+    mAxisMotor.setDutyCycle(speed);
   }
 
   public void setTargetPosition(double position) {
-    mAxisMotorIO.setMotionMagicPosition(position);
+    mAxisMotor.setMotionMagicPosition(position);
   }
 
   public void stopAxis() {
-    mAxisMotorIO.setDutyCycle(0);
+    mAxisMotor.setDutyCycle(0);
   }
 
   public boolean isExtended() {
@@ -58,7 +58,7 @@ public class IntakeAxis extends SubsystemBase {
   }
 
   private void setAxisEncoderValue(double position) {
-    mAxisMotorIO.setPosition(position);
+    mAxisMotor.setPosition(position);
   }
 
   private void resetAxisEncoder() {
@@ -66,17 +66,17 @@ public class IntakeAxis extends SubsystemBase {
   }
 
   public double getIntakeAxisPosition() {
-    return mAxisMotorIO.getPositionRotations();
+    return mAxisMotor.getPositionRotations();
   }
 
   public boolean isFolded() {
-    return !mFoldedMagnetSwitchIO.get();
+    return !mIntakeFoldedMagnetSwitch.get();
   }
 
   private void updateIO() {
-    mAxisMotorIO.update();
-    mAxisMotorIO.log("IntakeAxis/Motor");
-    mFoldedMagnetSwitchIO.log("IntakeAxis/FoldedSwitch");
+    mAxisMotor.update();
+    mAxisMotor.log("IntakeAxis/Motor");
+    mIntakeFoldedMagnetSwitch.log("IntakeAxis/FoldedSwitch");
   }
 
   @Override
@@ -95,7 +95,7 @@ public class IntakeAxis extends SubsystemBase {
 
   /** The arm angle in radians (0 is folded in, negative is out). */
   public double getSimulationAngleRadians() {
-    return mAxisMotorIO.getRotorPositionRotations() / IntakeAxisSimulationConstants.kGearRatio * 2 * Math.PI;
+    return mAxisMotor.getRotorPositionRotations() / IntakeAxisSimulationConstants.kGearRatio * 2 * Math.PI;
   }
 
   /** True when the arm is folded out far enough to pick up fuel. */
@@ -105,7 +105,7 @@ public class IntakeAxis extends SubsystemBase {
 
   /** Battery current drawn by the intake arm motor, in amps. */
   public double getSupplyCurrentAmps() {
-    return mAxisMotorIO.getSupplyCurrentAmps();
+    return mAxisMotor.getSupplyCurrentAmps();
   }
 
   /**

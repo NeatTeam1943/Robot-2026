@@ -24,37 +24,37 @@ import frc.lib.io.SwitchIO;
 
 public class Climber extends SubsystemBase {
 
-  private final MotorIOTalonFX mMotorIO;
-  private final SwitchIO mLimitSwitchIO;
+  private final MotorIOTalonFX mMotor;
+  private final SwitchIO mLimitSwitch;
 
   /** Creates a new Climb. */
   public Climber(MotorIOTalonFX motorIO, SwitchIO limitSwitchIO) {
-    mMotorIO = motorIO;
-    mLimitSwitchIO = limitSwitchIO;
+    mMotor = motorIO;
+    mLimitSwitch = limitSwitchIO;
     resetClimberPosition();
     updateIO();
   }
 
   public void climb(double speed) {
-    mMotorIO.setDutyCycle(speed);
+    mMotor.setDutyCycle(speed);
   }
 
   public double getClimberPosition() {
-    return mMotorIO.getRotorPositionRotations();
+    return mMotor.getRotorPositionRotations();
   }
 
   public void resetClimberPosition() {
-    mMotorIO.setPosition(0);
+    mMotor.setPosition(0);
   }
 
   public boolean getClimberLimitSwitch() {
-    return mLimitSwitchIO.get();
+    return mLimitSwitch.get();
   }
 
   private void updateIO() {
-    mMotorIO.update();
-    mMotorIO.log("Climber/Motor");
-    mLimitSwitchIO.log("Climber/LimitSwitch");
+    mMotor.update();
+    mMotor.log("Climber/Motor");
+    mLimitSwitch.log("Climber/LimitSwitch");
   }
 
   @Override
@@ -67,7 +67,7 @@ public class Climber extends SubsystemBase {
 
   /** Battery current drawn by the climber motor, in amps. */
   public double getSupplyCurrentAmps() {
-    return mMotorIO.getSupplyCurrentAmps();
+    return mMotor.getSupplyCurrentAmps();
   }
 
   /** Robot-relative pose: the climber model raised by how far it has opened. */

@@ -26,13 +26,13 @@ import frc.lib.sim.SubmodelPose.Axis;
 
 public class StaticTurret extends SubsystemBase {
 
-    private final MotorIOTalonFX mMotorIO;
-    private final SwitchIO mResetSwitchIO;
+    private final MotorIOTalonFX mMotor;
+    private final SwitchIO mResetSwitch;
     private boolean mLastAtBase;
 
     public StaticTurret(MotorIOTalonFX motorIO, SwitchIO resetSwitchIO) {
-        mMotorIO = motorIO;
-        mResetSwitchIO = resetSwitchIO;
+        mMotor = motorIO;
+        mResetSwitch = resetSwitchIO;
         updateIO();
         mLastAtBase = isAtBase();
     }
@@ -55,20 +55,20 @@ public class StaticTurret extends SubsystemBase {
 
     public void rotateTurret(double speed) {
         Logger.recordOutput("Turret/CommandedSpeed", speed);
-        mMotorIO.setDutyCycle(speed);
+        mMotor.setDutyCycle(speed);
     }
 
     public void setTargetAngle(double targetAngle) {
         targetAngle = convertToValidAngle(targetAngle);
-        mMotorIO.setMotionMagicPosition(targetAngle);
+        mMotor.setMotionMagicPosition(targetAngle);
     }
 
     public double getPositionInDegrees() {
-        return mMotorIO.getRotorPositionRotations() * 3;
+        return mMotor.getRotorPositionRotations() * 3;
     }
 
     public boolean isAtBase() {
-        return mResetSwitchIO.get();
+        return mResetSwitch.get();
     }
 
     static double convertToValidAngle(double angle) {
@@ -77,7 +77,7 @@ public class StaticTurret extends SubsystemBase {
     }
 
     public void setEncoderValue(double angle) {
-        mMotorIO.setPosition(angle);
+        mMotor.setPosition(angle);
     }
 
     public void resetEncoder() {
@@ -85,9 +85,9 @@ public class StaticTurret extends SubsystemBase {
     }
 
     private void updateIO() {
-        mMotorIO.update();
-        mMotorIO.log("Turret/Motor");
-        mResetSwitchIO.log("Turret/ResetSwitch");
+        mMotor.update();
+        mMotor.log("Turret/Motor");
+        mResetSwitch.log("Turret/ResetSwitch");
     }
 
     @Override
@@ -102,14 +102,14 @@ public class StaticTurret extends SubsystemBase {
         Logger.recordOutput("Turret/SimShotStart", getSimulationShotStart());
         Logger.recordOutput(DashboardConstants.TurretConstants.kEncoderValueKey, getPositionInDegrees());
         Logger.recordOutput(DashboardConstants.TurretConstants.kMotorSpeedValueKey,
-                mMotorIO.getAppliedVolts() / SimulationConstants.kNominalVoltage);
+                mMotor.getAppliedVolts() / SimulationConstants.kNominalVoltage);
     }
 
     /* ---------------------------- Simulation ---------------------------- */
 
     /** Battery current drawn by the turret motor, in amps. */
     public double getSupplyCurrentAmps() {
-        return mMotorIO.getSupplyCurrentAmps();
+        return mMotor.getSupplyCurrentAmps();
     }
 
     /**
@@ -118,7 +118,7 @@ public class StaticTurret extends SubsystemBase {
      * Both the 3D model and the direction shots leave in use it.
      */
     public double getSimulationAngleRadians() {
-        return -mMotorIO.getRotorPositionRotations() / TurretSimulationConstants.kGearRatio * 2 * Math.PI;
+        return -mMotor.getRotorPositionRotations() / TurretSimulationConstants.kGearRatio * 2 * Math.PI;
     }
 
     /** Pose of the turret model: it turns about its pivot. See {@link SubmodelPose} to tune where. */

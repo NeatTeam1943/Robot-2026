@@ -27,26 +27,26 @@ import frc.lib.io.SwitchIO;
 
 public class Shooter extends SubsystemBase {
 
-  private final MotorIOTalonFX mMotorIO;
-  private final SwitchIO mBallDetectorIO;
+  private final MotorIOTalonFX mShooterMaster;
+  private final SwitchIO mBallDetectorSwitch;
 
   public Shooter(MotorIOTalonFX motorIO, SwitchIO ballDetectorIO) {
-    mMotorIO = motorIO;
-    mBallDetectorIO = ballDetectorIO;
+    mShooterMaster = motorIO;
+    mBallDetectorSwitch = ballDetectorIO;
     updateIO();
   }
 
   public void shoot(double speed) {
-    mMotorIO.setDutyCycle(speed);
+    mShooterMaster.setDutyCycle(speed);
   }
 
   /** Closed-loop flywheel speed, with the velocity feed forward added. */
   public void setVelocityRps(double rps) {
-    mMotorIO.setVelocity(rps, ShooterConstants.VelocityConfigs.kVelocityKV * rps);
+    mShooterMaster.setVelocity(rps, ShooterConstants.VelocityConfigs.kVelocityKV * rps);
   }
 
   public void stopFlywheel() {
-    mMotorIO.setDutyCycle(0);
+    mShooterMaster.setDutyCycle(0);
   }
 
   /**
@@ -54,30 +54,30 @@ public class Shooter extends SubsystemBase {
    * fraction of its speed.
    */
   public void applySimulationBallDrag(double fraction) {
-    mMotorIO.applySimulatedSpeedLoss(fraction);
+    mShooterMaster.applySimulatedSpeedLoss(fraction);
   }
 
   public boolean isShooterLoaded() {
-    return mBallDetectorIO.get();
+    return mBallDetectorSwitch.get();
   }
 
   public double getCurrentRps() {
-    return mMotorIO.getVelocityRps();
+    return mShooterMaster.getVelocityRps();
   }
 
   public double getCurrentRpm() {
-    return mMotorIO.getVelocityRps() * MathConstants.kRpsToRpm;
+    return mShooterMaster.getVelocityRps() * MathConstants.kRpsToRpm;
   }
 
   /** Battery current drawn by the flywheel motors, in amps. */
   public double getSupplyCurrentAmps() {
-    return mMotorIO.getSupplyCurrentAmps();
+    return mShooterMaster.getSupplyCurrentAmps();
   }
 
   private void updateIO() {
-    mMotorIO.update();
-    mMotorIO.log("Shooter/Motor");
-    mBallDetectorIO.log("Shooter/BallDetector");
+    mShooterMaster.update();
+    mShooterMaster.log("Shooter/Motor");
+    mBallDetectorSwitch.log("Shooter/BallDetector");
   }
 
   @Override

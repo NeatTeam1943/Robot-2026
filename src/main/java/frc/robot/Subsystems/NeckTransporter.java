@@ -23,27 +23,27 @@ import frc.lib.io.SwitchIO;
 
 public class NeckTransporter extends SubsystemBase {
 
-  private final MotorIOSparkMax mMotorIO;
-  private final SwitchIO mBallSwitchIO;
+  private final MotorIOSparkMax mMotor;
+  private final SwitchIO mBallInEntranceToShooterSwitch;
 
   public NeckTransporter(MotorIOSparkMax motorIO, SwitchIO ballSwitchIO) {
-    mMotorIO = motorIO;
-    mBallSwitchIO = ballSwitchIO;
+    mMotor = motorIO;
+    mBallInEntranceToShooterSwitch = ballSwitchIO;
     updateIO();
   }
 
   public void transport(double speed) {
-    mMotorIO.setDutyCycle(speed);
+    mMotor.setDutyCycle(speed);
   }
 
   public boolean isBallInEntranceToShooter() {
-    return mBallSwitchIO.get();
+    return mBallInEntranceToShooterSwitch.get();
   }
 
   private void updateIO() {
-    mMotorIO.update();
-    mMotorIO.log("Neck/Motor");
-    mBallSwitchIO.log("Neck/BallSwitch");
+    mMotor.update();
+    mMotor.log("Neck/Motor");
+    mBallInEntranceToShooterSwitch.log("Neck/BallSwitch");
   }
 
   @Override
@@ -53,13 +53,13 @@ public class NeckTransporter extends SubsystemBase {
 
   /** True while the neck is driving balls toward the shooter. */
   public boolean isSimulationFeedingShooter() {
-    return mMotorIO.getAppliedVolts() / SimulationConstants.kNominalVoltage
+    return mMotor.getAppliedVolts() / SimulationConstants.kNominalVoltage
         < FuelSimulationConstants.kFeedOutputThreshold;
   }
 
   /** Battery current drawn by the neck roller, in amps. */
   public double getSupplyCurrentAmps() {
-    return mMotorIO.getSupplyCurrentAmps();
+    return mMotor.getSupplyCurrentAmps();
   }
 
   public static NeckTransporter create(BooleanSupplier simulatedBallAtEntrance) {
