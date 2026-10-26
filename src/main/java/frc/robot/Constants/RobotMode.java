@@ -15,15 +15,10 @@ public final class RobotMode {
         /** Running on a real roboRIO. */
         REAL,
         /** Running the desktop simulator. */
-        SIM,
-        /** Replaying a log file (all IO is empty; inputs come from the log). */
-        REPLAY
+        SIM
     }
 
-    /** Set to true to replay a log in the desktop simulator instead of simulating physics. */
-    public static final boolean kReplay = false;
-
-    public static final Mode kCurrentMode = RobotBase.isReal() ? Mode.REAL : (kReplay ? Mode.REPLAY : Mode.SIM);
+    public static final Mode kCurrentMode = RobotBase.isReal() ? Mode.REAL : Mode.SIM;
 
     public static boolean isReal() {
         return kCurrentMode == Mode.REAL;
@@ -31,9 +26,5 @@ public final class RobotMode {
 
     public static boolean isSim() {
         return kCurrentMode == Mode.SIM;
-    }
-
-    public static boolean isReplay() {
-        return kCurrentMode == Mode.REPLAY;
     }
 }

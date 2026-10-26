@@ -1,9 +1,7 @@
 package frc.robot.Subsystems;
 
-import frc.lib.io.SwitchIODigital;
 import frc.robot.Constants.StaticTurretConstants;
 import frc.lib.sim.mechanisms.SingleJointedArmSimulation;
-import frc.lib.io.SwitchIOSim;
 import edu.wpi.first.math.system.plant.DCMotor;
 import com.ctre.phoenix6.sim.ChassisReference;
 import frc.lib.io.MotorIOTalonFX;
@@ -20,10 +18,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SimulationConstants;
 import frc.robot.Constants.SimulationConstants.TurretSimulationConstants;
-import frc.lib.io.MotorIO;
-import frc.lib.io.MotorIOInputsAutoLogged;
 import frc.lib.io.SwitchIO;
-import frc.lib.io.SwitchIOInputsAutoLogged;
 import frc.robot.RobotMap;
 import frc.robot.Utils.Simulation.FuelSimulation.Collider;
 import frc.lib.sim.SubmodelPose;
@@ -31,16 +26,14 @@ import frc.lib.sim.SubmodelPose.Axis;
 
 public class StaticTurret extends SubsystemBase {
 
-    private final MotorIO mMotorIO;
+    private final MotorIOTalonFX mMotorIO;
     private final SwitchIO mResetSwitchIO;
-    private final MotorIOInputsAutoLogged mMotorInputs = new MotorIOInputsAutoLogged();
-    private final SwitchIOInputsAutoLogged mResetSwitchInputs = new SwitchIOInputsAutoLogged();
     private boolean mLastAtBase;
 
-    public StaticTurret(MotorIO motorIO, SwitchIO resetSwitchIO) {
+    public StaticTurret(MotorIOTalonFX motorIO, SwitchIO resetSwitchIO) {
         mMotorIO = motorIO;
         mResetSwitchIO = resetSwitchIO;
-        updateInputs();
+        updateIO();
         mLastAtBase = isAtBase();
     }
 
@@ -71,11 +64,11 @@ public class StaticTurret extends SubsystemBase {
     }
 
     public double getPositionInDegrees() {
-        return mMotorInputs.rotorPositionRotations * 3;
+        return mMotorIO.getRotorPositionRotations() * 3;
     }
 
     public boolean isAtBase() {
-        return mResetSwitchInputs.value;
+        return mResetSwitchIO.get();
     }
 
     static double convertToValidAngle(double angle) {
@@ -91,16 +84,15 @@ public class StaticTurret extends SubsystemBase {
         setEncoderValue(0);
     }
 
-    private void updateInputs() {
-        mMotorIO.updateInputs(mMotorInputs);
-        mResetSwitchIO.updateInputs(mResetSwitchInputs);
-        Logger.processInputs("Turret/Motor", mMotorInputs);
-        Logger.processInputs("Turret/ResetSwitch", mResetSwitchInputs);
+    private void updateIO() {
+        mMotorIO.update();
+        mMotorIO.log("Turret/Motor");
+        mResetSwitchIO.log("Turret/ResetSwitch");
     }
 
     @Override
     public void periodic() {
-        updateInputs();
+        updateIO();
         if (isAtBase() && !mLastAtBase) {
             resetEncoder();
         }
@@ -110,14 +102,14 @@ public class StaticTurret extends SubsystemBase {
         Logger.recordOutput("Turret/SimShotStart", getSimulationShotStart());
         Logger.recordOutput(DashboardConstants.TurretConstants.kEncoderValueKey, getPositionInDegrees());
         Logger.recordOutput(DashboardConstants.TurretConstants.kMotorSpeedValueKey,
-                mMotorInputs.appliedVolts / SimulationConstants.kNominalVoltage);
+                mMotorIO.getAppliedVolts() / SimulationConstants.kNominalVoltage);
     }
 
     /* ---------------------------- Simulation ---------------------------- */
 
     /** Battery current drawn by the turret motor, in amps. */
     public double getSupplyCurrentAmps() {
-        return mMotorInputs.supplyCurrentAmps;
+        return mMotorIO.getSupplyCurrentAmps();
     }
 
     /**
@@ -126,7 +118,7 @@ public class StaticTurret extends SubsystemBase {
      * Both the 3D model and the direction shots leave in use it.
      */
     public double getSimulationAngleRadians() {
-        return -mMotorInputs.rotorPositionRotations / TurretSimulationConstants.kGearRatio * 2 * Math.PI;
+        return -mMotorIO.getRotorPositionRotations() / TurretSimulationConstants.kGearRatio * 2 * Math.PI;
     }
 
     /** Pose of the turret model: it turns about its pivot. See {@link SubmodelPose} to tune where. */
@@ -183,30 +175,28 @@ public class StaticTurret extends SubsystemBase {
     }
 
     public static StaticTurret create() {
-        MotorIO motorIO = MotorIO.kNone;
-        SwitchIO resetSwitchIO = SwitchIO.kNone;
-        if (!RobotMode.isReplay()) {
-            TalonFX motor = new TalonFX(RobotMap.TurretMap.kMotorPort);
-            NeutralModeUtils.setBrake(motor);
-            motor.getConfigurator()
-                    .apply(StaticTurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
-            motor.getConfigurator().apply(RobotMap.TurretMap.feedbackConfigs);
+        MotorIOTalonFX motorIO;
+        SwitchIO resetSwitchIO;
+        TalonFX motor = new TalonFX(RobotMap.TurretMap.kMotorPort);
+        NeutralModeUtils.setBrake(motor);
+        motor.getConfigurator()
+                .apply(StaticTurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
+        motor.getConfigurator().apply(RobotMap.TurretMap.feedbackConfigs);
 
-            if (RobotMode.isReal()) {
-                motorIO = new MotorIOTalonFX(motor);
-                resetSwitchIO = new SwitchIODigital(RobotMap.TurretMap.kResetSwitchPort);
-            } else {
-                MotorIOTalonFX simMotor = new MotorIOTalonFX(motor).withSimulation(
-                        new SingleJointedArmSimulation(DCMotor.getFalcon500(1), TurretSimulationConstants.kGearRatio,
-                                TurretSimulationConstants.kInertia, TurretSimulationConstants.kMinimumAngleRadians,
-                                TurretSimulationConstants.kMaximumAngleRadians,
-                                TurretSimulationConstants.kMinimumAngleRadians),
-                        ChassisReference.CounterClockwise_Positive);
-                motorIO = simMotor;
-                // The reset switch is pressed whenever the turret is (nearly) at home.
-                resetSwitchIO = new SwitchIOSim(
-                        () -> simMotor.getPositionRadians() <= TurretSimulationConstants.kHomeToleranceRadians);
-            }
+        if (RobotMode.isReal()) {
+            motorIO = new MotorIOTalonFX(motor);
+            resetSwitchIO = SwitchIO.digital(RobotMap.TurretMap.kResetSwitchPort);
+        } else {
+            MotorIOTalonFX simMotor = new MotorIOTalonFX(motor).withSimulation(
+                    new SingleJointedArmSimulation(DCMotor.getFalcon500(1), TurretSimulationConstants.kGearRatio,
+                            TurretSimulationConstants.kInertia, TurretSimulationConstants.kMinimumAngleRadians,
+                            TurretSimulationConstants.kMaximumAngleRadians,
+                            TurretSimulationConstants.kMinimumAngleRadians),
+                    ChassisReference.CounterClockwise_Positive);
+            motorIO = simMotor;
+            // The reset switch is pressed whenever the turret is (nearly) at home.
+            resetSwitchIO = SwitchIO.simulated(
+                    () -> simMotor.getPositionRadians() <= TurretSimulationConstants.kHomeToleranceRadians);
         }
         return new StaticTurret(motorIO, resetSwitchIO);
     }

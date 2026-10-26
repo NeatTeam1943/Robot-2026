@@ -288,16 +288,6 @@ public class Swerve extends SubsystemBase {
         }
 
         public static Swerve create() {
-            if (RobotMode.isReplay()) {
-                ModuleIO[] emptyModules = { new ModuleIO() {
-                }, new ModuleIO() {
-                }, new ModuleIO() {
-                }, new ModuleIO() {
-                } };
-                return new Swerve(new GyroIO() {
-                }, emptyModules, null);
-            }
-
             GyroIOPigeon2 gyroIO = new GyroIOPigeon2();
             ModuleIOTalonFX[] moduleIOs = {
                     new ModuleIOTalonFX(RobotMap.SwerveMap.FrontLeftModule.kConstants),

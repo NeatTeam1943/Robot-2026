@@ -7,6 +7,10 @@ package frc.lib.io;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.littletonrobotics.junction.Logger;
+
+import org.littletonrobotics.junction.Logger;
+
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.DutyCycleOut;
@@ -29,7 +33,7 @@ import frc.lib.sim.mechanisms.MechanismSimulation;
  * A TalonFX that has already been configured by the robot's IO factory. Call
  * {@link #withSimulation} to run it against a physics model in the simulator.
  */
-public class MotorIOTalonFX implements MotorIO {
+public class MotorIOTalonFX implements AutoCloseable {
 
     private static final double kSignalFrequencyHz = 50.0;
 
@@ -50,6 +54,7 @@ public class MotorIOTalonFX implements MotorIO {
     private MechanismSimulation mMechanism;
     private final List<TalonFXSimState> mFollowers = new ArrayList<>();
     private double mSimAppliedVolts;
+    private boolean mConnected;
 
     public MotorIOTalonFX(TalonFX motor) {
         mMotor = motor;
@@ -93,25 +98,51 @@ public class MotorIOTalonFX implements MotorIO {
         return this;
     }
 
-    @Override
-    public void updateInputs(MotorIOInputs inputs) {
+    /** Call once per loop: steps the simulation (if any) and refreshes the sensors. */
+    public void update() {
         if (mMechanism != null) {
             stepSimulation();
         }
-        inputs.connected = BaseStatusSignal
+        mConnected = BaseStatusSignal
                 .refreshAll(mPosition, mRotorPosition, mVelocity, mAppliedVolts, mSupplyCurrent).isOK();
-        inputs.positionRotations = mPosition.getValueAsDouble();
-        inputs.rotorPositionRotations = mRotorPosition.getValueAsDouble();
-        inputs.velocityRps = mVelocity.getValueAsDouble();
-        inputs.appliedVolts = mAppliedVolts.getValueAsDouble();
-        inputs.supplyCurrentAmps = mSupplyCurrent.getValueAsDouble();
-        if (mMechanism != null) {
-            // The simulated motor has no real status signals to be unhealthy, and its load
-            // is the model's.
-            inputs.connected = true;
-            inputs.appliedVolts = mSimAppliedVolts;
-            inputs.supplyCurrentAmps = mMechanism.getCurrentDrawAmps();
-        }
+    }
+
+    /** A simulated motor has no real status signals to be unhealthy, so it is always connected. */
+    public boolean isConnected() {
+        return mMechanism != null || mConnected;
+    }
+
+    /** Mechanism position in rotations (after the controller's sensor-to-mechanism ratio). */
+    public double getPositionRotations() {
+        return mPosition.getValueAsDouble();
+    }
+
+    /** Motor-side position in rotations. */
+    public double getRotorPositionRotations() {
+        return mRotorPosition.getValueAsDouble();
+    }
+
+    /** Motor-side velocity in rotations per second. */
+    public double getVelocityRps() {
+        return mVelocity.getValueAsDouble();
+    }
+
+    public double getAppliedVolts() {
+        return mMechanism != null ? mSimAppliedVolts : mAppliedVolts.getValueAsDouble();
+    }
+
+    public double getSupplyCurrentAmps() {
+        return mMechanism != null ? mMechanism.getCurrentDrawAmps() : mSupplyCurrent.getValueAsDouble();
+    }
+
+    /** Records this motor's readings to the log under {@code prefix}. */
+    public void log(String prefix) {
+        Logger.recordOutput(prefix + "/Connected", isConnected());
+        Logger.recordOutput(prefix + "/PositionRotations", getPositionRotations());
+        Logger.recordOutput(prefix + "/RotorPositionRotations", getRotorPositionRotations());
+        Logger.recordOutput(prefix + "/VelocityRps", getVelocityRps());
+        Logger.recordOutput(prefix + "/AppliedVolts", getAppliedVolts());
+        Logger.recordOutput(prefix + "/SupplyCurrentAmps", getSupplyCurrentAmps());
     }
 
     /**
@@ -138,7 +169,6 @@ public class MotorIOTalonFX implements MotorIO {
         }
     }
 
-    @Override
     public void applySimulatedSpeedLoss(double fraction) {
         if (mMechanism != null) {
             mMechanism.loseSpeed(fraction);
@@ -153,28 +183,25 @@ public class MotorIOTalonFX implements MotorIO {
         return mMechanism.getPositionRadians();
     }
 
-    /** Simulation only: motor-side position in rotations. */
-    public double getRotorPositionRotations() {
-        return mMechanism.getRotorPositionRotations();
-    }
-
-    @Override
     public void setDutyCycle(double dutyCycle) {
         mMotor.setControl(mDutyCycle.withOutput(dutyCycle));
     }
 
-    @Override
     public void setMotionMagicPosition(double rotations) {
         mMotor.setControl(mMotionMagic.withPosition(rotations));
     }
 
-    @Override
     public void setVelocity(double rps, double feedForwardVolts) {
         mMotor.setControl(mVelocityControl.withVelocity(rps).withFeedForward(feedForwardVolts));
     }
 
-    @Override
     public void setPosition(double rotations) {
         mMotor.setPosition(rotations);
+    }
+
+    /** Releases the device (tests that rebuild a subsystem need the CAN ID back). */
+    @Override
+    public void close() {
+        mMotor.close();
     }
 }

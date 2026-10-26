@@ -4,6 +4,10 @@
 
 package frc.lib.io;
 
+import org.littletonrobotics.junction.Logger;
+
+import org.littletonrobotics.junction.Logger;
+
 import com.revrobotics.sim.SparkMaxSim;
 import com.revrobotics.spark.SparkMax;
 
@@ -17,7 +21,7 @@ import frc.lib.sim.mechanisms.MechanismSimulation;
  * A SPARK MAX that has already been configured by the robot's IO factory. Call
  * {@link #withSimulation} to run it against a physics model in the simulator.
  */
-public class MotorIOSparkMax implements MotorIO {
+public class MotorIOSparkMax implements AutoCloseable {
 
     private static final double kSecondsPerMinute = 60.0;
 
@@ -45,30 +49,63 @@ public class MotorIOSparkMax implements MotorIO {
         return this;
     }
 
-    @Override
-    public void updateInputs(MotorIOInputs inputs) {
+    /** Call once per loop: steps the simulation (if any). */
+    public void update() {
         if (mMechanism != null) {
             double batteryVoltage = RobotController.getBatteryVoltage();
             // Voltage = the controller's output fraction times the battery voltage (0 when disabled).
             mSimAppliedVolts = DriverStation.isEnabled() ? mSimState.getAppliedOutput() * batteryVoltage : 0;
             mMechanism.update(mSimAppliedVolts, TimedRobot.kDefaultPeriod);
             // SparkMaxSim wants the velocity in RPM.
-            mSimState.iterate(mMechanism.getRotorVelocityRps() * kSecondsPerMinute, batteryVoltage, TimedRobot.kDefaultPeriod);
-        }
-        inputs.connected = true;
-        inputs.rotorPositionRotations = mMotor.getEncoder().getPosition();
-        inputs.positionRotations = inputs.rotorPositionRotations;
-        inputs.velocityRps = mMotor.getEncoder().getVelocity() / kSecondsPerMinute;
-        inputs.appliedVolts = mMotor.getAppliedOutput() * mMotor.getBusVoltage();
-        inputs.supplyCurrentAmps = mMotor.getOutputCurrent();
-        if (mMechanism != null) {
-            inputs.appliedVolts = mSimAppliedVolts;
-            inputs.supplyCurrentAmps = mMechanism.getCurrentDrawAmps();
+            mSimState.iterate(mMechanism.getRotorVelocityRps() * kSecondsPerMinute, batteryVoltage,
+                    TimedRobot.kDefaultPeriod);
         }
     }
 
-    @Override
+    public boolean isConnected() {
+        return true;
+    }
+
+    /** Mechanism position in rotations (the same as the motor-side position: no ratio is applied). */
+    public double getPositionRotations() {
+        return getRotorPositionRotations();
+    }
+
+    /** Motor-side position in rotations. */
+    public double getRotorPositionRotations() {
+        return mMotor.getEncoder().getPosition();
+    }
+
+    /** Motor-side velocity in rotations per second. */
+    public double getVelocityRps() {
+        return mMotor.getEncoder().getVelocity() / kSecondsPerMinute;
+    }
+
+    public double getAppliedVolts() {
+        return mMechanism != null ? mSimAppliedVolts : mMotor.getAppliedOutput() * mMotor.getBusVoltage();
+    }
+
+    public double getSupplyCurrentAmps() {
+        return mMechanism != null ? mMechanism.getCurrentDrawAmps() : mMotor.getOutputCurrent();
+    }
+
+    /** Records this motor's readings to the log under {@code prefix}. */
+    public void log(String prefix) {
+        Logger.recordOutput(prefix + "/Connected", isConnected());
+        Logger.recordOutput(prefix + "/PositionRotations", getPositionRotations());
+        Logger.recordOutput(prefix + "/RotorPositionRotations", getRotorPositionRotations());
+        Logger.recordOutput(prefix + "/VelocityRps", getVelocityRps());
+        Logger.recordOutput(prefix + "/AppliedVolts", getAppliedVolts());
+        Logger.recordOutput(prefix + "/SupplyCurrentAmps", getSupplyCurrentAmps());
+    }
+
     public void setDutyCycle(double dutyCycle) {
         mMotor.set(dutyCycle);
+    }
+
+    /** Releases the device (REV allows one instance per CAN ID). */
+    @Override
+    public void close() {
+        mMotor.close();
     }
 }

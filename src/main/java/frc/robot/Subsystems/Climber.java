@@ -5,8 +5,6 @@
 package frc.robot.Subsystems;
 
 import frc.lib.sim.mechanisms.SingleJointedArmSimulation;
-import frc.lib.io.SwitchIOSim;
-import frc.lib.io.SwitchIODigital;
 import edu.wpi.first.math.system.plant.DCMotor;
 import com.ctre.phoenix6.sim.ChassisReference;
 import frc.lib.io.MotorIOTalonFX;
@@ -22,24 +20,19 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.ClimberConstants;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SimulationConstants.ClimberSimulationConstants;
-import frc.lib.io.MotorIO;
-import frc.lib.io.MotorIOInputsAutoLogged;
 import frc.lib.io.SwitchIO;
-import frc.lib.io.SwitchIOInputsAutoLogged;
 
 public class Climber extends SubsystemBase {
 
-  private final MotorIO mMotorIO;
+  private final MotorIOTalonFX mMotorIO;
   private final SwitchIO mLimitSwitchIO;
-  private final MotorIOInputsAutoLogged mMotorInputs = new MotorIOInputsAutoLogged();
-  private final SwitchIOInputsAutoLogged mSwitchInputs = new SwitchIOInputsAutoLogged();
 
   /** Creates a new Climb. */
-  public Climber(MotorIO motorIO, SwitchIO limitSwitchIO) {
+  public Climber(MotorIOTalonFX motorIO, SwitchIO limitSwitchIO) {
     mMotorIO = motorIO;
     mLimitSwitchIO = limitSwitchIO;
     resetClimberPosition();
-    updateInputs();
+    updateIO();
   }
 
   public void climb(double speed) {
@@ -47,7 +40,7 @@ public class Climber extends SubsystemBase {
   }
 
   public double getClimberPosition() {
-    return mMotorInputs.rotorPositionRotations;
+    return mMotorIO.getRotorPositionRotations();
   }
 
   public void resetClimberPosition() {
@@ -55,19 +48,18 @@ public class Climber extends SubsystemBase {
   }
 
   public boolean getClimberLimitSwitch() {
-    return mSwitchInputs.value;
+    return mLimitSwitchIO.get();
   }
 
-  private void updateInputs() {
-    mMotorIO.updateInputs(mMotorInputs);
-    mLimitSwitchIO.updateInputs(mSwitchInputs);
-    Logger.processInputs("Climber/Motor", mMotorInputs);
-    Logger.processInputs("Climber/LimitSwitch", mSwitchInputs);
+  private void updateIO() {
+    mMotorIO.update();
+    mMotorIO.log("Climber/Motor");
+    mLimitSwitchIO.log("Climber/LimitSwitch");
   }
 
   @Override
   public void periodic() {
-    updateInputs();
+    updateIO();
     Logger.recordOutput(DashboardConstants.ClimberConstans.kClimberPositionKey, getClimberPosition());
   }
 
@@ -75,7 +67,7 @@ public class Climber extends SubsystemBase {
 
   /** Battery current drawn by the climber motor, in amps. */
   public double getSupplyCurrentAmps() {
-    return mMotorInputs.supplyCurrentAmps;
+    return mMotorIO.getSupplyCurrentAmps();
   }
 
   /** Robot-relative pose: the climber model raised by how far it has opened. */
@@ -85,27 +77,25 @@ public class Climber extends SubsystemBase {
   }
 
   public static Climber create() {
-    MotorIO motorIO = MotorIO.kNone;
-    SwitchIO limitSwitchIO = SwitchIO.kNone;
-    if (!RobotMode.isReplay()) {
-      TalonFX motor = new TalonFX(RobotMap.ClimbMap.kMotorPort);
-      NeutralModeUtils.setBrake(motor);
+    MotorIOTalonFX motorIO;
+    SwitchIO limitSwitchIO;
+    TalonFX motor = new TalonFX(RobotMap.ClimbMap.kMotorPort);
+    NeutralModeUtils.setBrake(motor);
 
-      if (RobotMode.isReal()) {
-        motorIO = new MotorIOTalonFX(motor);
-        limitSwitchIO = new SwitchIODigital(RobotMap.ClimbMap.kSwitchPort);
-      } else {
-        MotorIOTalonFX simMotor = new MotorIOTalonFX(motor).withSimulation(
-            new SingleJointedArmSimulation(DCMotor.getFalcon500(1), ClimberSimulationConstants.kGearRatio,
-                ClimberSimulationConstants.kInertia, ClimberSimulationConstants.kMinimumAngleRadians,
-                ClimberSimulationConstants.kMaximumAngleRadians,
-                ClimberSimulationConstants.kMinimumAngleRadians),
-            ChassisReference.CounterClockwise_Positive);
-        motorIO = simMotor;
-        // The limit switch is pressed whenever the climber is (nearly) fully closed.
-        limitSwitchIO = new SwitchIOSim(() -> simMotor
-            .getRotorPositionRotations() <= ClimberSimulationConstants.kHomeToleranceRotations);
-      }
+    if (RobotMode.isReal()) {
+      motorIO = new MotorIOTalonFX(motor);
+      limitSwitchIO = SwitchIO.digital(RobotMap.ClimbMap.kSwitchPort);
+    } else {
+      MotorIOTalonFX simMotor = new MotorIOTalonFX(motor).withSimulation(
+          new SingleJointedArmSimulation(DCMotor.getFalcon500(1), ClimberSimulationConstants.kGearRatio,
+              ClimberSimulationConstants.kInertia, ClimberSimulationConstants.kMinimumAngleRadians,
+              ClimberSimulationConstants.kMaximumAngleRadians,
+              ClimberSimulationConstants.kMinimumAngleRadians),
+          ChassisReference.CounterClockwise_Positive);
+      motorIO = simMotor;
+      // The limit switch is pressed whenever the climber is (nearly) fully closed.
+      limitSwitchIO = SwitchIO.simulated(() -> simMotor
+          .getRotorPositionRotations() <= ClimberSimulationConstants.kHomeToleranceRotations);
     }
     return new Climber(motorIO, limitSwitchIO);
   }

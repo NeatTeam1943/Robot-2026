@@ -2,6 +2,7 @@ package frc.robot.Subsystems;
 
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -9,19 +10,33 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import edu.wpi.first.math.geometry.Translation2d;
-import frc.robot.Subsystems.TestIO.FakeMotor;
-import frc.robot.Subsystems.TestIO.FakeSwitch;
+import com.ctre.phoenix6.hardware.TalonFX;
+import edu.wpi.first.wpilibj.simulation.DIOSim;
+import frc.lib.io.MotorIOTalonFX;
+import frc.lib.io.SwitchIO;
+import frc.robot.RobotMap;
 import frc.robot.Commands.TurretCommands.Rotate;
 
 public class TurretTest {
 
     private StaticTurret mTurret;
-    private FakeSwitch mResetSwitchSim;
+    private MotorIOTalonFX mMotor;
+    private SwitchIO mResetSwitch;
+    private DIOSim mResetSwitchSim;
 
     @BeforeEach
     public void setup() {
-        mResetSwitchSim = new FakeSwitch();
-        mTurret = new StaticTurret(new FakeMotor(), mResetSwitchSim);
+        mMotor = new MotorIOTalonFX(new TalonFX(RobotMap.TurretMap.kMotorPort));
+        mResetSwitch = SwitchIO.digital(RobotMap.TurretMap.kResetSwitchPort);
+        mTurret = new StaticTurret(mMotor, mResetSwitch);
+        mResetSwitchSim = new DIOSim(RobotMap.TurretMap.kResetSwitchPort);
+        mResetSwitchSim.setValue(false);
+    }
+
+    @AfterEach
+    public void shutdown() {
+        mMotor.close();
+        mResetSwitch.close();
     }
 
     static Stream<Arguments> convertToValidAngleArguments() {
@@ -78,7 +93,7 @@ public class TurretTest {
     @Test
     public void testZeroTurret() {
         assert !mTurret.isAtBase();
-        mResetSwitchSim.value = true;
+        mResetSwitchSim.setValue(true);
         mTurret.periodic();
         assert mTurret.isAtBase();
         assert mTurret.getPositionInDegrees() == 0;

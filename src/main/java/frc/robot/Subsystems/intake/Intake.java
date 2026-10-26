@@ -23,15 +23,12 @@ import frc.lib.sim.SubmodelPose;
 import frc.lib.sim.SubmodelPose.Axis;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Translation3d;
-import frc.lib.io.MotorIO;
-import frc.lib.io.MotorIOInputsAutoLogged;
 
 public class Intake extends SubsystemBase {
 
-  private final MotorIO mIntakeMotorIO;
-  private final MotorIOInputsAutoLogged mMotorInputs = new MotorIOInputsAutoLogged();
+  private final MotorIOTalonFX mIntakeMotorIO;
 
-  public Intake(MotorIO intakeMotorIO) {
+  public Intake(MotorIOTalonFX intakeMotorIO) {
     mIntakeMotorIO = intakeMotorIO;
   }
 
@@ -41,19 +38,19 @@ public class Intake extends SubsystemBase {
 
   @Override
   public void periodic() {
-    mIntakeMotorIO.updateInputs(mMotorInputs);
-    Logger.processInputs("Intake/Motor", mMotorInputs);
+    mIntakeMotorIO.update();
+    mIntakeMotorIO.log("Intake/Motor");
   }
 
   /** True while the rollers are pulling balls in (a positive output; reversing pushes them out). */
   public boolean isRunning() {
-    return mMotorInputs.appliedVolts > FuelSimulationConstants.kTransportOutputThreshold
+    return mIntakeMotorIO.getAppliedVolts() > FuelSimulationConstants.kTransportOutputThreshold
         * SimulationConstants.kNominalVoltage;
   }
 
   /** Battery current drawn by the rollers, in amps. */
   public double getSupplyCurrentAmps() {
-    return mMotorInputs.supplyCurrentAmps;
+    return mIntakeMotorIO.getSupplyCurrentAmps();
   }
 
   /**
@@ -64,23 +61,21 @@ public class Intake extends SubsystemBase {
    * @param armPivot        the point the arm swings about
    */
   public Pose3d getSimulationRollerPose(double armAngleRadians, Translation3d armPivot) {
-    double spinRadians = mMotorInputs.rotorPositionRotations / RollerSimulationConstants.kGearRatio * 2 * Math.PI;
+    double spinRadians = mIntakeMotorIO.getRotorPositionRotations() / RollerSimulationConstants.kGearRatio * 2 * Math.PI;
     return SubmodelPose.spinningOnCarrier("IntakeRoller", IntakeRollerSimulationConstants.kZeroedPosition,
         IntakeRollerSimulationConstants.kPivot, Axis.Y, spinRadians, armPivot, Axis.Y, armAngleRadians);
   }
 
   public static Intake create() {
-    MotorIO motorIO = MotorIO.kNone;
-    if (!RobotMode.isReplay()) {
-      TalonFX motor = new TalonFX(RobotMap.IntakeMap.intake.kMotorPort);
-      NeutralModeUtils.setBrake(motor);
-      MotorIOTalonFX talon = new MotorIOTalonFX(motor);
-      if (RobotMode.isSim()) {
-        talon.withSimulation(new SimpleMotorSimulation(DCMotor.getFalcon500(1), RollerSimulationConstants.kGearRatio,
-            RollerSimulationConstants.kInertia), ChassisReference.CounterClockwise_Positive);
-      }
-      motorIO = talon;
+    MotorIOTalonFX motorIO;
+    TalonFX motor = new TalonFX(RobotMap.IntakeMap.intake.kMotorPort);
+    NeutralModeUtils.setBrake(motor);
+    MotorIOTalonFX talon = new MotorIOTalonFX(motor);
+    if (RobotMode.isSim()) {
+      talon.withSimulation(new SimpleMotorSimulation(DCMotor.getFalcon500(1), RollerSimulationConstants.kGearRatio,
+          RollerSimulationConstants.kInertia), ChassisReference.CounterClockwise_Positive);
     }
+    motorIO = talon;
     return new Intake(motorIO);
   }
 }

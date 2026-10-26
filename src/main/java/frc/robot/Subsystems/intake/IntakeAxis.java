@@ -5,8 +5,6 @@
 package frc.robot.Subsystems.intake;
 
 import frc.lib.sim.mechanisms.SingleJointedArmSimulation;
-import frc.lib.io.SwitchIOSim;
-import frc.lib.io.SwitchIODigital;
 import edu.wpi.first.math.system.plant.DCMotor;
 import com.ctre.phoenix6.sim.ChassisReference;
 import frc.lib.io.MotorIOTalonFX;
@@ -25,27 +23,22 @@ import frc.robot.Constants.IntakeConstants;
 import frc.robot.Constants.SimulationConstants.FuelSimulationConstants;
 import frc.robot.Constants.SimulationConstants.IntakeAxisSimulationConstants;
 import frc.robot.Constants.SimulationConstants.IntakeRollerSimulationConstants;
-import frc.lib.io.MotorIO;
-import frc.lib.io.MotorIOInputsAutoLogged;
 import frc.lib.io.SwitchIO;
-import frc.lib.io.SwitchIOInputsAutoLogged;
 import frc.robot.Utils.Simulation.FuelSimulation.Collider;
 import frc.lib.sim.SubmodelPose;
 import frc.lib.sim.SubmodelPose.Axis;
 
 public class IntakeAxis extends SubsystemBase {
 
-  private final MotorIO mAxisMotorIO;
+  private final MotorIOTalonFX mAxisMotorIO;
   private final SwitchIO mFoldedMagnetSwitchIO;
-  private final MotorIOInputsAutoLogged mMotorInputs = new MotorIOInputsAutoLogged();
-  private final SwitchIOInputsAutoLogged mSwitchInputs = new SwitchIOInputsAutoLogged();
 
   boolean wasFolded = false;
 
-  public IntakeAxis(MotorIO axisMotorIO, SwitchIO foldedMagnetSwitchIO) {
+  public IntakeAxis(MotorIOTalonFX axisMotorIO, SwitchIO foldedMagnetSwitchIO) {
     mAxisMotorIO = axisMotorIO;
     mFoldedMagnetSwitchIO = foldedMagnetSwitchIO;
-    updateInputs();
+    updateIO();
   }
 
   public void moveIntake(double speed) {
@@ -73,23 +66,22 @@ public class IntakeAxis extends SubsystemBase {
   }
 
   public double getIntakeAxisPosition() {
-    return mMotorInputs.positionRotations;
+    return mAxisMotorIO.getPositionRotations();
   }
 
   public boolean isFolded() {
-    return !mSwitchInputs.value;
+    return !mFoldedMagnetSwitchIO.get();
   }
 
-  private void updateInputs() {
-    mAxisMotorIO.updateInputs(mMotorInputs);
-    mFoldedMagnetSwitchIO.updateInputs(mSwitchInputs);
-    Logger.processInputs("IntakeAxis/Motor", mMotorInputs);
-    Logger.processInputs("IntakeAxis/FoldedSwitch", mSwitchInputs);
+  private void updateIO() {
+    mAxisMotorIO.update();
+    mAxisMotorIO.log("IntakeAxis/Motor");
+    mFoldedMagnetSwitchIO.log("IntakeAxis/FoldedSwitch");
   }
 
   @Override
   public void periodic() {
-    updateInputs();
+    updateIO();
     if (isFolded() && !wasFolded) {
       resetAxisEncoder();
       wasFolded = true;
@@ -103,7 +95,7 @@ public class IntakeAxis extends SubsystemBase {
 
   /** The arm angle in radians (0 is folded in, negative is out). */
   public double getSimulationAngleRadians() {
-    return mMotorInputs.rotorPositionRotations / IntakeAxisSimulationConstants.kGearRatio * 2 * Math.PI;
+    return mAxisMotorIO.getRotorPositionRotations() / IntakeAxisSimulationConstants.kGearRatio * 2 * Math.PI;
   }
 
   /** True when the arm is folded out far enough to pick up fuel. */
@@ -113,7 +105,7 @@ public class IntakeAxis extends SubsystemBase {
 
   /** Battery current drawn by the intake arm motor, in amps. */
   public double getSupplyCurrentAmps() {
-    return mMotorInputs.supplyCurrentAmps;
+    return mAxisMotorIO.getSupplyCurrentAmps();
   }
 
   /**
@@ -185,31 +177,29 @@ public class IntakeAxis extends SubsystemBase {
   }
 
   public static IntakeAxis create() {
-    MotorIO motorIO = MotorIO.kNone;
-    SwitchIO foldedSwitchIO = SwitchIO.kNone;
-    if (!RobotMode.isReplay()) {
-      TalonFX motor = new TalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort);
-      NeutralModeUtils.setBrake(motor);
-      motor.getConfigurator()
-          .apply(IntakeConstants.IntakeAxisConstants.AxisMotorSlotConfigs.SlotConfigs.slot0Configs);
-      motor.getConfigurator().apply(RobotMap.IntakeMap.intakeAxis.kIntakeAxisMotorFeedbackConfigs);
+    MotorIOTalonFX motorIO;
+    SwitchIO foldedSwitchIO;
+    TalonFX motor = new TalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort);
+    NeutralModeUtils.setBrake(motor);
+    motor.getConfigurator()
+        .apply(IntakeConstants.IntakeAxisConstants.AxisMotorSlotConfigs.SlotConfigs.slot0Configs);
+    motor.getConfigurator().apply(RobotMap.IntakeMap.intakeAxis.kIntakeAxisMotorFeedbackConfigs);
 
-      if (RobotMode.isReal()) {
-        motorIO = new MotorIOTalonFX(motor);
-        foldedSwitchIO = new SwitchIODigital(RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort);
-      } else {
-        MotorIOTalonFX simMotor = new MotorIOTalonFX(motor).withSimulation(
-            new SingleJointedArmSimulation(DCMotor.getFalcon500(1), IntakeAxisSimulationConstants.kGearRatio,
-                IntakeAxisSimulationConstants.kInertia,
-                IntakeAxisSimulationConstants.kMinimumAngleRadians,
-                IntakeAxisSimulationConstants.kMaximumAngleRadians,
-                IntakeAxisSimulationConstants.kMaximumAngleRadians),
-            ChassisReference.CounterClockwise_Positive);
-        motorIO = simMotor;
-        // The magnet switch is active-low: it reads false when the intake is folded.
-        foldedSwitchIO = new SwitchIOSim(
-            () -> simMotor.getPositionRadians() < -IntakeAxisSimulationConstants.kHomeToleranceRadians);
-      }
+    if (RobotMode.isReal()) {
+      motorIO = new MotorIOTalonFX(motor);
+      foldedSwitchIO = SwitchIO.digital(RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort);
+    } else {
+      MotorIOTalonFX simMotor = new MotorIOTalonFX(motor).withSimulation(
+          new SingleJointedArmSimulation(DCMotor.getFalcon500(1), IntakeAxisSimulationConstants.kGearRatio,
+              IntakeAxisSimulationConstants.kInertia,
+              IntakeAxisSimulationConstants.kMinimumAngleRadians,
+              IntakeAxisSimulationConstants.kMaximumAngleRadians,
+              IntakeAxisSimulationConstants.kMaximumAngleRadians),
+          ChassisReference.CounterClockwise_Positive);
+      motorIO = simMotor;
+      // The magnet switch is active-low: it reads false when the intake is folded.
+      foldedSwitchIO = SwitchIO.simulated(
+          () -> simMotor.getPositionRadians() < -IntakeAxisSimulationConstants.kHomeToleranceRadians);
     }
     return new IntakeAxis(motorIO, foldedSwitchIO);
   }

@@ -4,11 +4,9 @@
 
 package frc.robot.Subsystems;
 
-import frc.lib.io.SwitchIODigital;
 import frc.robot.Constants.SimulationConstants.ShooterSimulationConstants;
 import frc.robot.Constants.DashboardConstants.SimulationKeyConstants;
 import frc.lib.sim.mechanisms.SimpleMotorSimulation;
-import frc.lib.io.SwitchIOSim;
 import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.controls.Follower;
@@ -25,22 +23,17 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.MathConstants;
 import frc.robot.Constants.ShooterConstants;
-import frc.lib.io.MotorIO;
-import frc.lib.io.MotorIOInputsAutoLogged;
 import frc.lib.io.SwitchIO;
-import frc.lib.io.SwitchIOInputsAutoLogged;
 
 public class Shooter extends SubsystemBase {
 
-  private final MotorIO mMotorIO;
+  private final MotorIOTalonFX mMotorIO;
   private final SwitchIO mBallDetectorIO;
-  private final MotorIOInputsAutoLogged mMotorInputs = new MotorIOInputsAutoLogged();
-  private final SwitchIOInputsAutoLogged mBallDetectorInputs = new SwitchIOInputsAutoLogged();
 
-  public Shooter(MotorIO motorIO, SwitchIO ballDetectorIO) {
+  public Shooter(MotorIOTalonFX motorIO, SwitchIO ballDetectorIO) {
     mMotorIO = motorIO;
     mBallDetectorIO = ballDetectorIO;
-    updateInputs();
+    updateIO();
   }
 
   public void shoot(double speed) {
@@ -65,67 +58,64 @@ public class Shooter extends SubsystemBase {
   }
 
   public boolean isShooterLoaded() {
-    return mBallDetectorInputs.value;
+    return mBallDetectorIO.get();
   }
 
   public double getCurrentRps() {
-    return mMotorInputs.velocityRps;
+    return mMotorIO.getVelocityRps();
   }
 
   public double getCurrentRpm() {
-    return mMotorInputs.velocityRps * MathConstants.kRpsToRpm;
+    return mMotorIO.getVelocityRps() * MathConstants.kRpsToRpm;
   }
 
   /** Battery current drawn by the flywheel motors, in amps. */
   public double getSupplyCurrentAmps() {
-    return mMotorInputs.supplyCurrentAmps;
+    return mMotorIO.getSupplyCurrentAmps();
   }
 
-  private void updateInputs() {
-    mMotorIO.updateInputs(mMotorInputs);
-    mBallDetectorIO.updateInputs(mBallDetectorInputs);
-    Logger.processInputs("Shooter/Motor", mMotorInputs);
-    Logger.processInputs("Shooter/BallDetector", mBallDetectorInputs);
+  private void updateIO() {
+    mMotorIO.update();
+    mMotorIO.log("Shooter/Motor");
+    mBallDetectorIO.log("Shooter/BallDetector");
   }
 
   @Override
   public void periodic() {
-    updateInputs();
+    updateIO();
     Logger.recordOutput(DashboardConstants.ShooterConstants.kShooterRpsKey, getCurrentRps());
     Logger.recordOutput(DashboardConstants.ShooterConstants.kShootersRpmKey, getCurrentRpm());
   }
 
   public static Shooter create() {
-    MotorIO motorIO = MotorIO.kNone;
-    SwitchIO ballDetectorIO = SwitchIO.kNone;
-    if (!RobotMode.isReplay()) {
-      TalonFX master = new TalonFX(RobotMap.ShooterMap.kMasterMotorPort);
-      TalonFX follower = new TalonFX(RobotMap.ShooterMap.kFollowerMotorPort);
+    MotorIOTalonFX motorIO;
+    SwitchIO ballDetectorIO;
+    TalonFX master = new TalonFX(RobotMap.ShooterMap.kMasterMotorPort);
+    TalonFX follower = new TalonFX(RobotMap.ShooterMap.kFollowerMotorPort);
 
-      TalonFXConfiguration config = new TalonFXConfiguration();
-      config.Slot0 = ShooterConstants.SlotConfigs.slot0Configs;
-      config.MotorOutput = ShooterConstants.SlotConfigs.motorOutputConfigs;
-      config.ClosedLoopRamps.VoltageClosedLoopRampPeriod = ShooterConstants.VelocityConfigs.kClosedLoopRampPeriod;
-      master.getConfigurator().apply(config);
-      follower.setControl(new Follower(master.getDeviceID(), MotorAlignmentValue.Opposed));
+    TalonFXConfiguration config = new TalonFXConfiguration();
+    config.Slot0 = ShooterConstants.SlotConfigs.slot0Configs;
+    config.MotorOutput = ShooterConstants.SlotConfigs.motorOutputConfigs;
+    config.ClosedLoopRamps.VoltageClosedLoopRampPeriod = ShooterConstants.VelocityConfigs.kClosedLoopRampPeriod;
+    master.getConfigurator().apply(config);
+    follower.setControl(new Follower(master.getDeviceID(), MotorAlignmentValue.Opposed));
 
-      if (RobotMode.isReal()) {
-        motorIO = new MotorIOTalonFX(master);
-        ballDetectorIO = new SwitchIODigital(RobotMap.ShooterMap.kBallDetectorSwitchPort);
-      } else {
-        // Master and follower act as one motor with the follower's torque added.
-        motorIO = new MotorIOTalonFX(master)
-            .withSimulation(new SimpleMotorSimulation(
-                DCMotor.getFalcon500(ShooterSimulationConstants.kMotorCount), 1.0,
-                ShooterSimulationConstants.kInertia),
-                ChassisReference.CounterClockwise_Positive)
-            // The follower is mounted opposed to the master, so its direction is reversed.
-            .withFollower(follower, ChassisReference.Clockwise_Positive);
-        // Tick this box on the dashboard to pretend a ball is in the shooter.
-        LoggedNetworkBoolean shooterLoaded = new LoggedNetworkBoolean(
-            "/SmartDashboard/" + SimulationKeyConstants.kShooterLoadedKey, false);
-        ballDetectorIO = new SwitchIOSim(shooterLoaded::get);
-      }
+    if (RobotMode.isReal()) {
+      motorIO = new MotorIOTalonFX(master);
+      ballDetectorIO = SwitchIO.digital(RobotMap.ShooterMap.kBallDetectorSwitchPort);
+    } else {
+      // Master and follower act as one motor with the follower's torque added.
+      motorIO = new MotorIOTalonFX(master)
+          .withSimulation(new SimpleMotorSimulation(
+              DCMotor.getFalcon500(ShooterSimulationConstants.kMotorCount), 1.0,
+              ShooterSimulationConstants.kInertia),
+              ChassisReference.CounterClockwise_Positive)
+          // The follower is mounted opposed to the master, so its direction is reversed.
+          .withFollower(follower, ChassisReference.Clockwise_Positive);
+      // Tick this box on the dashboard to pretend a ball is in the shooter.
+      LoggedNetworkBoolean shooterLoaded = new LoggedNetworkBoolean(
+          "/SmartDashboard/" + SimulationKeyConstants.kShooterLoadedKey, false);
+      ballDetectorIO = SwitchIO.simulated(shooterLoaded::get);
     }
     return new Shooter(motorIO, ballDetectorIO);
   }

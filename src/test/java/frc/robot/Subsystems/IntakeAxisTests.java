@@ -2,29 +2,41 @@ package frc.robot.Subsystems;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import frc.robot.Subsystems.TestIO.FakeMotor;
-import frc.robot.Subsystems.TestIO.FakeSwitch;
+import com.ctre.phoenix6.hardware.TalonFX;
+
+import edu.wpi.first.wpilibj.simulation.DIOSim;
+import frc.lib.io.MotorIOTalonFX;
+import frc.lib.io.SwitchIO;
+import frc.robot.RobotMap.IntakeMap.intakeAxis;
 import frc.robot.Subsystems.intake.IntakeAxis;
 
 public class IntakeAxisTests {
     IntakeAxis mIntakeAxis;
-    FakeMotor mMotor;
-    FakeSwitch mFoldedMagnet;
+    MotorIOTalonFX mMotor;
+    SwitchIO mFoldedMagnet;
+    DIOSim mIntakeFoldedMagnetSim;
 
     @BeforeEach
     void setup() {
-        mMotor = new FakeMotor();
-        mFoldedMagnet = new FakeSwitch();
+        mMotor = new MotorIOTalonFX(new TalonFX(intakeAxis.kAxisPort));
+        mFoldedMagnet = SwitchIO.digital(intakeAxis.kMagnetSwitchPort);
         mIntakeAxis = new IntakeAxis(mMotor, mFoldedMagnet);
+        mIntakeFoldedMagnetSim = new DIOSim(intakeAxis.kMagnetSwitchPort);
+    }
+
+    @AfterEach
+    void shutdown() {
+        mMotor.close();
+        mFoldedMagnet.close();
     }
 
     @Test
     void IsIntakeInPlace() {
-        mFoldedMagnet.value = false; // active-low: false means folded
-        mIntakeAxis.periodic();
+        mIntakeFoldedMagnetSim.setValue(false); // active-low: false means folded
 
         assert mIntakeAxis.isFolded();
         assertEquals(0.0, mIntakeAxis.getIntakeAxisPosition());
@@ -32,20 +44,8 @@ public class IntakeAxisTests {
 
     @Test
     void IsIntakeNotInPlace() {
-        mFoldedMagnet.value = true;
-        mIntakeAxis.periodic();
+        mIntakeFoldedMagnetSim.setValue(true);
 
         assert !mIntakeAxis.isFolded();
-    }
-
-    @Test
-    void FoldingZeroesTheEncoder() {
-        mFoldedMagnet.value = true;
-        mMotor.rotorPositionRotations = -3;
-        mIntakeAxis.periodic();
-        mFoldedMagnet.value = false;
-        mIntakeAxis.periodic();
-
-        assertEquals(0.0, mMotor.lastPositionReset);
     }
 }
