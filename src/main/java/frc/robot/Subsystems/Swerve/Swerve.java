@@ -16,6 +16,7 @@ import com.ctre.phoenix6.hardware.Pigeon2;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.path.PathConstraints;
 
+import ManagedDevices.ManagedPigeon2;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -150,7 +151,7 @@ public class Swerve extends SubsystemBase {
         }
 
         private Pigeon2 initGyro() {
-                gyro = new Pigeon2(RobotMap.SwerveMap.kPigeonID);
+                gyro = new ManagedPigeon2(RobotMap.SwerveMap.kPigeonID);
                 gyro.reset();
                 Pigeon2Configuration config = new Pigeon2Configuration();
                 config.MountPose.MountPoseYaw = SwerveConstants.kPigeonMountingAngle; // Adjust if your Pigeon is

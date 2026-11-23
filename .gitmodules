@@ -1,0 +1,3 @@
+[submodule "libs/ManagedDevicesLib"]
+	path = libs/ManagedDevicesLib
+	url = https://github.com/NeatTeam1943/ManagedDevicesLib

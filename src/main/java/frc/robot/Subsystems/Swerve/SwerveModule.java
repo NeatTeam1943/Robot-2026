@@ -5,6 +5,8 @@ import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
+
+import ManagedDevices.ManagedTalonFX;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
@@ -33,7 +35,6 @@ public class SwerveModule {
 
     public static final SwerveCTREConfigs ctreConfigs = new SwerveCTREConfigs();
 
-
     public SwerveModule(int moduleNumber, SwerveModuleConstants moduleConstants) {
         mModuleNumber = moduleNumber;
         mAngleOffset = moduleConstants.angleOffset;
@@ -43,12 +44,12 @@ public class SwerveModule {
         mAngleEncoder.getConfigurator().apply(ctreConfigs.swerveCANcoderConfig);
 
         /* Angle Motor Config */
-        mAngleMotor = new TalonFX(moduleConstants.angleMotorID);
+        mAngleMotor = new ManagedTalonFX(moduleConstants.angleMotorID);
         mAngleMotor.getConfigurator().apply(ctreConfigs.swerveAngleFXConfig);
         resetToAbsolute();
 
         /* Drive Motor Config */
-        mDriveMotor = new TalonFX(moduleConstants.driveMotorID);
+        mDriveMotor = new ManagedTalonFX(moduleConstants.driveMotorID);
         mDriveMotor.getConfigurator().apply(ctreConfigs.swerveDriveFXConfig);
         mDriveMotor.getConfigurator().setPosition(0.0);
     }

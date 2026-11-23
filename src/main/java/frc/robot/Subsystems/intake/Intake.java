@@ -6,15 +6,17 @@ package frc.robot.Subsystems.intake;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import ManagedDevices.ManagedTalonFX;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 
 public class Intake extends SubsystemBase {
 
   private TalonFX mIntakeMotor;
-  
+
   public Intake() {
-    mIntakeMotor = new TalonFX(RobotMap.IntakeMap.intake.kMotorPort);}
+    mIntakeMotor = new ManagedTalonFX(RobotMap.IntakeMap.intake.kMotorPort);
+  }
 
   public void intake(double speed) {
     mIntakeMotor.set(speed);

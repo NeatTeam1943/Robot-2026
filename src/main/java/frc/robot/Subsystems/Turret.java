@@ -9,19 +9,21 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import ManagedDevices.ManagedDigitalInput;
+import ManagedDevices.ManagedTalonFX;
 import frc.robot.RobotMap;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.TurretConstants;
 
 public class Turret extends SubsystemBase implements Closeable {
 
-    private TalonFX mMotor;
+    private ManagedTalonFX mMotor;
     private DigitalInput mResetSwitch;
     private boolean mLastAtBase;
 
     public Turret() {
-        mMotor = new TalonFX(RobotMap.TurretMap.kMotorPort);
-        mResetSwitch = new DigitalInput(RobotMap.TurretMap.kResetSwitchPort);
+        mMotor = new ManagedTalonFX(RobotMap.TurretMap.kMotorPort);
+        mResetSwitch = new ManagedDigitalInput(RobotMap.TurretMap.kResetSwitchPort);
 
         mMotor.getConfigurator().apply(TurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
 
@@ -67,7 +69,6 @@ public class Turret extends SubsystemBase implements Closeable {
         }
         mLastAtBase = isAtBase();
 
-         
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kEncoderValueKey, getPositionInDegrees());
         SmartDashboard.putNumber(DashboardConstants.TurretConstants.kMotorSpeedValueKey, mMotor.get());
     }

@@ -5,6 +5,10 @@
 package frc.robot.Subsystems;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+
+import ManagedDevices.ManagedDigitalInput;
+import ManagedDevices.ManagedSparkMax;
+
 import com.revrobotics.spark.SparkMax;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -15,9 +19,9 @@ public class NeckTransporter extends SubsystemBase implements AutoCloseable {
 
   private DigitalInput mBallInEntranceToShooterSwitch;
 
-  public NeckTransporter() {  
-    mMotor = new SparkMax(RobotMap.NeckTransportMap.kMotorPort, MotorType.kBrushless);
-    mBallInEntranceToShooterSwitch = new DigitalInput(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort);
+  public NeckTransporter() {
+    mMotor = new ManagedSparkMax(RobotMap.NeckTransportMap.kMotorPort, MotorType.kBrushless);
+    mBallInEntranceToShooterSwitch = new ManagedDigitalInput(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort);
   }
 
   public void transport(double speed) {
@@ -30,8 +34,8 @@ public class NeckTransporter extends SubsystemBase implements AutoCloseable {
 
   @Override
   public void close() {
-        mMotor.close();
-        mBallInEntranceToShooterSwitch.close();
+    mMotor.close();
+    mBallInEntranceToShooterSwitch.close();
   }
 
 }

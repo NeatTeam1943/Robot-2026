@@ -11,6 +11,8 @@ import java.io.Closeable;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
+import ManagedDevices.ManagedDigitalInput;
+import ManagedDevices.ManagedTalonFX;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -25,15 +27,15 @@ public class Shooter extends SubsystemBase implements Closeable {
   private DigitalInput mBallDetectorSwitch;
 
   public Shooter() {
-    mShooterMaster = new TalonFX(ShooterMap.kMasterMotorPort);
-    mShooterFollower = new TalonFX(ShooterMap.kFollowerMotorPort);
+    mShooterMaster = new ManagedTalonFX(ShooterMap.kMasterMotorPort);
+    mShooterFollower = new ManagedTalonFX(ShooterMap.kFollowerMotorPort);
 
     mShooterMaster.getConfigurator().apply(ShooterConstants.SlotConfigs.slot0Configs);
     mShooterMaster.getConfigurator().apply(ShooterConstants.SlotConfigs.motorOutputConfigs);
 
     mShooterFollower.setControl(new Follower(mShooterMaster.getDeviceID(), MotorAlignmentValue.Opposed));
 
-    mBallDetectorSwitch = new DigitalInput(ShooterMap.kBallDetectorSwitchPort);
+    mBallDetectorSwitch = new ManagedDigitalInput(ShooterMap.kBallDetectorSwitchPort);
   }
 
   public void shoot(double speed) {

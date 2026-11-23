@@ -5,15 +5,17 @@
 package frc.robot.Subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
+
+import ManagedDevices.ManagedTalonFX;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 
 public class StorageTransporter extends SubsystemBase {
-  
+
   private TalonFX mMotor;
 
   public StorageTransporter() {
-    mMotor = new TalonFX(RobotMap.StorageTransportConstants.kMotorPort);
+    mMotor = new ManagedTalonFX(RobotMap.StorageTransportConstants.kMotorPort);
   }
 
   public void transportStorage(double speed) {

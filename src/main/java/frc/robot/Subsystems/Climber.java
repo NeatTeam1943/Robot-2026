@@ -6,6 +6,7 @@ package frc.robot.Subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import ManagedDevices.ManagedTalonFX;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
@@ -16,7 +17,7 @@ public class Climber extends SubsystemBase {
 
   /** Creates a new Climb. */
   public Climber() {
-    mMotor = new TalonFX(RobotMap.ClimbMap.kMotorPort);
+    mMotor = new ManagedTalonFX(RobotMap.ClimbMap.kMotorPort);
   }
 
   public void climb(double speed) {
@@ -33,6 +34,6 @@ public class Climber extends SubsystemBase {
 
   @Override
   public void periodic() {
-    SmartDashboard.putNumber(DashboardConstants.ClimberConstans.kClimberPositionKey ,getClimberPosition());
+    SmartDashboard.putNumber(DashboardConstants.ClimberConstans.kClimberPositionKey, getClimberPosition());
   }
 }

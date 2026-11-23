@@ -8,6 +8,8 @@ import java.io.Closeable;
 
 import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
+
+import ManagedDevices.ManagedTalonFX;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -25,7 +27,7 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
 
   public IntakeAxis() {
 
-    mAxisMotor = new TalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort);
+    mAxisMotor = new ManagedTalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort);
 
     mAxisMotor.getConfigurator()
         .apply(IntakeConstants.IntakeAxisConstants.AxisMotorSlotConfigs.SlotConfigs.slot0Configs);
