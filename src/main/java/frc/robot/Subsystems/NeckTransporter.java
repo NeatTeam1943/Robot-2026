@@ -6,8 +6,8 @@ package frc.robot.Subsystems;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
-import ManagedDevices.ManagedDigitalInput;
-import ManagedDevices.ManagedSparkMax;
+import ManagedDevices.Motors.ManagedSparkMax;
+import ManagedDevices.Switches.ManagedDigitalInput;
 
 import com.revrobotics.spark.SparkMax;
 import edu.wpi.first.wpilibj.DigitalInput;

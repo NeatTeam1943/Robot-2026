@@ -5,19 +5,19 @@ import java.io.Closeable;
 import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import ManagedDevices.Motors.ManagedTalonFX;
+import ManagedDevices.Switches.ManagedDigitalInput;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import ManagedDevices.ManagedDigitalInput;
-import ManagedDevices.ManagedTalonFX;
 import frc.robot.RobotMap;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.TurretConstants;
 
 public class Turret extends SubsystemBase implements Closeable {
 
-    private ManagedTalonFX mMotor;
+    private TalonFX mMotor;
     private DigitalInput mResetSwitch;
     private boolean mLastAtBase;
 

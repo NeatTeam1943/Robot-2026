@@ -11,8 +11,8 @@ import java.io.Closeable;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
-import ManagedDevices.ManagedDigitalInput;
-import ManagedDevices.ManagedTalonFX;
+import ManagedDevices.Motors.ManagedTalonFX;
+import ManagedDevices.Switches.ManagedDigitalInput;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;

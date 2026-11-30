@@ -6,7 +6,7 @@ package frc.robot.Subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import ManagedDevices.ManagedTalonFX;
+import ManagedDevices.Motors.ManagedTalonFX;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 
