@@ -15,7 +15,7 @@ public class StorageTransporter extends SubsystemBase {
   private TalonFX mMotor;
 
   public StorageTransporter() {
-    mMotor = new ManagedTalonFX(RobotMap.StorageTransportConstants.kMotorPort, "StorageTransporterMotor");
+    mMotor = new ManagedTalonFX(RobotMap.StorageTransportConstants.kMotorPort, "StorageTransporterMotor").withSim();
   }
 
   public void transportStorage(double speed) {

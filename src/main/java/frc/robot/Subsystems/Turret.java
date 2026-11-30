@@ -22,8 +22,8 @@ public class Turret extends SubsystemBase implements Closeable {
     private boolean mLastAtBase;
 
     public Turret() {
-        mMotor = new ManagedTalonFX(RobotMap.TurretMap.kMotorPort, "TurretMotor");
-        mResetSwitch = new ManagedDigitalInput(RobotMap.TurretMap.kResetSwitchPort, "TurretResetSwitch");
+        mMotor = new ManagedTalonFX(RobotMap.TurretMap.kMotorPort, "TurretMotor").withSim();
+        mResetSwitch = new ManagedDigitalInput(RobotMap.TurretMap.kResetSwitchPort, "TurretResetSwitch").withSim();
 
         mMotor.getConfigurator().apply(TurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
 

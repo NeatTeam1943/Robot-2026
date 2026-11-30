@@ -15,7 +15,7 @@ public class Intake extends SubsystemBase {
   private TalonFX mIntakeMotor;
 
   public Intake() {
-    mIntakeMotor = new ManagedTalonFX(RobotMap.IntakeMap.intake.kMotorPort, "IntakeMotor");
+    mIntakeMotor = new ManagedTalonFX(RobotMap.IntakeMap.intake.kMotorPort, "IntakeMotor").withSim();
   }
 
   public void intake(double speed) {

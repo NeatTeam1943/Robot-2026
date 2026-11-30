@@ -23,9 +23,9 @@ public class NeckTransporter extends SubsystemBase implements AutoCloseable {
 
   public NeckTransporter() {
     mMotor = new ManagedSparkMax(RobotMap.NeckTransportMap.kMotorPort, MotorType.kBrushless, DCMotor.getNEO(1),
-        "NeckTransporterMotor");
+        "NeckTransporterMotor").withSim();
     mBallInEntranceToShooterSwitch = new ManagedDigitalInput(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort,
-        "NeckTransporterEntryPhotoSwitch");
+        "NeckTransporterEntryPhotoSwitch").withSim();
   }
 
   public void transport(double speed) {
