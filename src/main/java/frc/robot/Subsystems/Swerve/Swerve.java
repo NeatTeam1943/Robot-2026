@@ -1,5 +1,7 @@
 package frc.robot.Subsystems.Swerve;
 
+import org.littletonrobotics.junction.Logger;
+
 import frc.robot.RobotMap;
 // import frc.robot.Utils.SwerveUtils;
 import frc.robot.Constants.DashboardConstants;
@@ -218,6 +220,8 @@ public class Swerve extends SubsystemBase {
                 // SwerveUtils.megaTagPoseEstimator(swervePoseEstimator, gyro);
                 swervePoseEstimator.update(getGyroYaw(), getModulePositions());
                 field2d.setRobotPose(getPose());
+                Logger.recordOutput("Swerve/Pose", getPose());
+                Logger.recordOutput("Swerve/ModuleStates", getModuleStates());
                 displayDashboard();
         }
 }

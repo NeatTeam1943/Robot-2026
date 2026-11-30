@@ -129,7 +129,6 @@ public class RobotContainer {
 
 		/* Subsystems */
 		mSwerve = new Swerve();
-		mTurret = new Turret();
 		// mSwerve = new SysidSwerve(); // Use this for sysid testing
 		// comment the first one when testing Sysid Since it won't work otherwise it
 		// will declare 2 motors on same port
@@ -137,6 +136,7 @@ public class RobotContainer {
 		mShooter = new Shooter();
 		mIntake = new Intake();
 		mIntakeAxis = new IntakeAxis();
+		mTurret = new Turret();
 		mClimber = new Climber();
 		mStorageTransporter = new StorageTransporter();
 		mNeckTransport = new NeckTransporter();
@@ -211,8 +211,6 @@ public class RobotContainer {
 								? mMechController.getLeftX()
 								: 0,
 						mTurret));
-
-						
 
 	}
 }

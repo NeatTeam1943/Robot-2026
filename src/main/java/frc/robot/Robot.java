@@ -5,7 +5,11 @@
 package frc.robot;
 
 import Managers.SimState;
-import edu.wpi.first.wpilibj.TimedRobot;
+import org.littletonrobotics.junction.LoggedRobot;
+import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.NT4Publisher;
+import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+
 import edu.wpi.first.wpilibj.event.EventLoop;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -19,7 +23,7 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
  * build.gradle file in the
  * project.
  */
-public class Robot extends TimedRobot {
+public class Robot extends LoggedRobot {
 
   private Command m_autonomousCommand;
 
@@ -29,6 +33,18 @@ public class Robot extends TimedRobot {
 
   public static EventLoop getEventLoop() {
     return m_eventLoop;
+  }
+
+  public Robot() {
+    // AdvantageKit logging. Must be set up before anything else logs.
+    Logger.recordMetadata("ProjectName", "Robot-2026");
+
+    if (isReal()) {
+      Logger.addDataReceiver(new WPILOGWriter()); // log file (USB stick on the roboRIO)
+    }
+    Logger.addDataReceiver(new NT4Publisher()); // live view in AdvantageScope (real robot and sim)
+
+    Logger.start(); // no receivers or metadata can be added after this
   }
 
   /**
