@@ -10,6 +10,8 @@ import ManagedDevices.Motors.ManagedSparkMax;
 import ManagedDevices.Switches.ManagedDigitalInput;
 
 import com.revrobotics.spark.SparkMax;
+
+import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
@@ -20,8 +22,10 @@ public class NeckTransporter extends SubsystemBase implements AutoCloseable {
   private DigitalInput mBallInEntranceToShooterSwitch;
 
   public NeckTransporter() {
-    mMotor = new ManagedSparkMax(RobotMap.NeckTransportMap.kMotorPort, MotorType.kBrushless);
-    mBallInEntranceToShooterSwitch = new ManagedDigitalInput(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort);
+    mMotor = new ManagedSparkMax(RobotMap.NeckTransportMap.kMotorPort, MotorType.kBrushless, DCMotor.getNEO(1),
+        "NeckTransporterMotor");
+    mBallInEntranceToShooterSwitch = new ManagedDigitalInput(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort,
+        "NeckTransporterEntryPhotoSwitch");
   }
 
   public void transport(double speed) {

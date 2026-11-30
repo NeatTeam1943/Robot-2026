@@ -44,12 +44,12 @@ public class SwerveModule {
         mAngleEncoder.getConfigurator().apply(ctreConfigs.swerveCANcoderConfig);
 
         /* Angle Motor Config */
-        mAngleMotor = new ManagedTalonFX(moduleConstants.angleMotorID);
+        mAngleMotor = new ManagedTalonFX(moduleConstants.angleMotorID, "SwerveModule:" + moduleNumber + "AngleMotor");
         mAngleMotor.getConfigurator().apply(ctreConfigs.swerveAngleFXConfig);
         resetToAbsolute();
 
         /* Drive Motor Config */
-        mDriveMotor = new ManagedTalonFX(moduleConstants.driveMotorID);
+        mDriveMotor = new ManagedTalonFX(moduleConstants.driveMotorID, "SwerveModule:" + moduleNumber + "DriveMotor");
         mDriveMotor.getConfigurator().apply(ctreConfigs.swerveDriveFXConfig);
         mDriveMotor.getConfigurator().setPosition(0.0);
     }

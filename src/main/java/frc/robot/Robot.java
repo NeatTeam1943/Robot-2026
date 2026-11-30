@@ -4,6 +4,7 @@
 
 package frc.robot;
 
+import Managers.SimState;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.event.EventLoop;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -66,7 +67,7 @@ public class Robot extends TimedRobot {
     // robot's periodic
     // block in order for anything in the Command-based framework to work.
     m_eventLoop.poll();
-
+    SimState.getInstance().logAll();
     CommandScheduler.getInstance().run();
   }
 
@@ -117,6 +118,11 @@ public class Robot extends TimedRobot {
 
   @Override
   public void teleopExit() {
+  }
+
+  @Override
+  public void simulationPeriodic() {
+    SimState.getInstance().update();
   }
 
   @Override

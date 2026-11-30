@@ -27,15 +27,15 @@ public class Shooter extends SubsystemBase implements Closeable {
   private DigitalInput mBallDetectorSwitch;
 
   public Shooter() {
-    mShooterMaster = new ManagedTalonFX(ShooterMap.kMasterMotorPort);
-    mShooterFollower = new ManagedTalonFX(ShooterMap.kFollowerMotorPort);
+    mShooterMaster = new ManagedTalonFX(ShooterMap.kMasterMotorPort, "ShooterMasterMotor");
+    mShooterFollower = new ManagedTalonFX(ShooterMap.kFollowerMotorPort, "ShooterFollowerMotor");
 
     mShooterMaster.getConfigurator().apply(ShooterConstants.SlotConfigs.slot0Configs);
     mShooterMaster.getConfigurator().apply(ShooterConstants.SlotConfigs.motorOutputConfigs);
 
     mShooterFollower.setControl(new Follower(mShooterMaster.getDeviceID(), MotorAlignmentValue.Opposed));
 
-    mBallDetectorSwitch = new ManagedDigitalInput(ShooterMap.kBallDetectorSwitchPort);
+    mBallDetectorSwitch = new ManagedDigitalInput(ShooterMap.kBallDetectorSwitchPort, "ShooterBallDetectorSwitch");
   }
 
   public void shoot(double speed) {

@@ -151,7 +151,7 @@ public class Swerve extends SubsystemBase {
         }
 
         private Pigeon2 initGyro() {
-                gyro = new ManagedPigeon2(RobotMap.SwerveMap.kPigeonID);
+                gyro = new ManagedPigeon2(RobotMap.SwerveMap.kPigeonID, "SwerveGyro");
                 gyro.reset();
                 Pigeon2Configuration config = new Pigeon2Configuration();
                 config.MountPose.MountPoseYaw = SwerveConstants.kPigeonMountingAngle; // Adjust if your Pigeon is

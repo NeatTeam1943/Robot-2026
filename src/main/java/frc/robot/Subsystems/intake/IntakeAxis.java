@@ -27,7 +27,7 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
 
   public IntakeAxis() {
 
-    mAxisMotor = new ManagedTalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort);
+    mAxisMotor = new ManagedTalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort, "IntakeAxisMotor");
 
     mAxisMotor.getConfigurator()
         .apply(IntakeConstants.IntakeAxisConstants.AxisMotorSlotConfigs.SlotConfigs.slot0Configs);
