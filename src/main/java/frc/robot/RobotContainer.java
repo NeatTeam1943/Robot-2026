@@ -135,9 +135,9 @@ public class RobotContainer {
 
 		mShooter = new Shooter();
 		mIntake = new Intake();
-		mIntakeAxis = new IntakeAxis();
-		mTurret = new Turret();
 		mClimber = new Climber();
+		mTurret = new Turret();
+		mIntakeAxis = new IntakeAxis();
 		mStorageTransporter = new StorageTransporter();
 		mNeckTransport = new NeckTransporter();
 		mSpeedByTagSupplier = new SpeedByTagSupplier(mSwerve::getPose);

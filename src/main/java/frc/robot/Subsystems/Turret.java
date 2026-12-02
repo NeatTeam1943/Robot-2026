@@ -8,6 +8,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import ManagedDevices.Motors.ManagedTalonFX;
 import ManagedDevices.Switches.ManagedDigitalInput;
 import Managers.ComponentRegistry.Axis;
+import Managers.ComponentRegistry.RotationAxis;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -24,7 +25,7 @@ public class Turret extends SubsystemBase implements Closeable {
 
     public Turret() {
         mMotor = new ManagedTalonFX(RobotMap.TurretMap.kMotorPort, "TurretMotor").withSim()
-                .withRotatingComponent(Axis.X); // Component 0
+                .withRotatingComponent(new Axis(-0.185, -0.19, 0.4), RotationAxis.Z); // Component 1
         mResetSwitch = new ManagedDigitalInput(RobotMap.TurretMap.kResetSwitchPort, "TurretResetSwitch").withSim();
 
         mMotor.getConfigurator().apply(TurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
