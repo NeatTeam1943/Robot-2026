@@ -5,7 +5,7 @@ import java.io.Closeable;
 import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import ManagedDevices.Motors.ManagedTalonFX;
+import ManagedDevices.Motors.ManagedTalonFXNonLinear;
 import ManagedDevices.Switches.ManagedDigitalInput;
 import Managers.ComponentRegistry.Axis;
 import Managers.ComponentRegistry.RotationAxis;
@@ -24,7 +24,7 @@ public class Turret extends SubsystemBase implements Closeable {
     private boolean mLastAtBase;
 
     public Turret() {
-        mMotor = new ManagedTalonFX(RobotMap.TurretMap.kMotorPort, "TurretMotor").withSim()
+        mMotor = new ManagedTalonFXNonLinear(RobotMap.TurretMap.kMotorPort, "TurretMotor").withSim()
                 .withRotatingComponent(new Axis(-0.185, -0.19, 0.4), RotationAxis.Z); // Component 1
         mResetSwitch = new ManagedDigitalInput(RobotMap.TurretMap.kResetSwitchPort, "TurretResetSwitch").withSim();
 

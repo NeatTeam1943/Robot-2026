@@ -9,7 +9,7 @@ import java.io.Closeable;
 import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import ManagedDevices.Motors.ManagedTalonFX;
+import ManagedDevices.Motors.ManagedTalonFXNonLinear;
 import ManagedDevices.Switches.ManagedDigitalInput;
 import Managers.ComponentRegistry.Axis;
 import Managers.ComponentRegistry.RotationAxis;
@@ -30,7 +30,7 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
 
   public IntakeAxis() {
 
-    mAxisMotor = new ManagedTalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort, "IntakeAxisMotor").withSim()
+    mAxisMotor = new ManagedTalonFXNonLinear(RobotMap.IntakeMap.intakeAxis.kAxisPort, "IntakeAxisMotor").withSim()
         .withRotatingComponent(new Axis(0.056, 0, -0.045), RotationAxis.Y); // Component 2
 
     mAxisMotor.getConfigurator()
