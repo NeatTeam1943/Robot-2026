@@ -6,12 +6,13 @@ package frc.robot.Subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import ManagedDevices.Motors.ManagedTalonFXLinear;
+import ManagedDevices.Motors.TalonFX.ManagedTalonFXLinear;
 import Managers.ComponentRegistry.Axis;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 import frc.robot.Constants.DashboardConstants;
+import frc.robot.Constants.ClimberConstants.ClimberSimConstants;
 
 public class Climber extends SubsystemBase {
   private TalonFX mMotor;
@@ -19,7 +20,7 @@ public class Climber extends SubsystemBase {
   /** Creates a new Climb. */
   public Climber() {
     mMotor = new ManagedTalonFXLinear(RobotMap.ClimbMap.kMotorPort, "ClimberMotor").withSim()
-        .withLinearComponent(new Axis(-0.53, -0.215, 0.05)); // Component 0
+        .withLinearComponent(ClimberSimConstants.kClimberAxis); // Component 0
   }
 
   public void climb(double speed) {

@@ -6,6 +6,9 @@ package frc.robot.Constants;
 
 import com.ctre.phoenix6.configs.Slot0Configs;
 
+import Managers.ComponentRegistry.Axis;
+import Managers.ComponentRegistry.RotationAxis;
+
 /** Add your docs here. */
 public final class IntakeConstants {
 
@@ -18,12 +21,23 @@ public final class IntakeConstants {
 
     public static final class IntakeAxisConstants {
 
-        public static final double kExtendedAngle = 511.2; // TODO: Tune this value for the extended position of the intake
+        public static final double kExtendedAngle = 511.2; // TODO: Tune this value for the extended position of the
+                                                           // intake
 
         public static final class IntakeAxisSpeeds {
 
             public static final double kIntakeExtensionSpeed = 0.5;
             public static final double kIntakeFoldSpeed = -kIntakeExtensionSpeed;
+        }
+
+        public static final class IntakeAxisSimConstants {
+
+            public static final double kX = 0.056;
+            public static final double kY = 0;
+            public static final double kZ = -0.045;
+
+            public static final Axis IntakeAxisAxis = new Axis(kX, kY, kZ);
+            public static final RotationAxis IntakeAxisRotationAxis = RotationAxis.Y;
         }
 
         public static final class AxisMotorSlotConfigs {

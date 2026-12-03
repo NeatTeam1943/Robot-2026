@@ -6,7 +6,7 @@ package frc.robot.Subsystems;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
-import ManagedDevices.Motors.ManagedSparkMax;
+import ManagedDevices.Motors.SparkMax.ManagedSparkMaxNonLinear;
 import ManagedDevices.Switches.ManagedDigitalInput;
 
 import com.revrobotics.spark.SparkMax;
@@ -22,7 +22,7 @@ public class NeckTransporter extends SubsystemBase implements AutoCloseable {
   private DigitalInput mBallInEntranceToShooterSwitch;
 
   public NeckTransporter() {
-    mMotor = new ManagedSparkMax(RobotMap.NeckTransportMap.kMotorPort, MotorType.kBrushless, DCMotor.getNEO(1),
+    mMotor = new ManagedSparkMaxNonLinear(RobotMap.NeckTransportMap.kMotorPort, MotorType.kBrushless, DCMotor.getNEO(1),
         "NeckTransporterMotor").withSim();
     mBallInEntranceToShooterSwitch = new ManagedDigitalInput(RobotMap.NeckTransportMap.kEntryPhotoSwitchPort,
         "NeckTransporterEntryPhotoSwitch").withSim();

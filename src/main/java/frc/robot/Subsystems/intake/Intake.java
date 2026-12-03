@@ -6,7 +6,7 @@ package frc.robot.Subsystems.intake;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import ManagedDevices.Motors.ManagedTalonFXNonLinear;
+import ManagedDevices.Motors.TalonFX.ManagedTalonFXNonLinear;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 

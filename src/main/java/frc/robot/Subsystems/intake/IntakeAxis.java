@@ -9,9 +9,8 @@ import java.io.Closeable;
 import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import ManagedDevices.Motors.ManagedTalonFXNonLinear;
+import ManagedDevices.Motors.TalonFX.ManagedTalonFXNonLinear;
 import ManagedDevices.Switches.ManagedDigitalInput;
-import Managers.ComponentRegistry.Axis;
 import Managers.ComponentRegistry.RotationAxis;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -19,6 +18,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.IntakeConstants;
+import frc.robot.Constants.IntakeConstants.IntakeAxisConstants.IntakeAxisSimConstants;
 
 public class IntakeAxis extends SubsystemBase implements Closeable {
 
@@ -31,7 +31,8 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
   public IntakeAxis() {
 
     mAxisMotor = new ManagedTalonFXNonLinear(RobotMap.IntakeMap.intakeAxis.kAxisPort, "IntakeAxisMotor").withSim()
-        .withRotatingComponent(new Axis(0.056, 0, -0.045), RotationAxis.Y); // Component 2
+        .withRotatingComponent(IntakeAxisSimConstants.IntakeAxisAxis, IntakeAxisSimConstants.IntakeAxisRotationAxis); // Component
+                                                                                                                      // 2
 
     mAxisMotor.getConfigurator()
         .apply(IntakeConstants.IntakeAxisConstants.AxisMotorSlotConfigs.SlotConfigs.slot0Configs);

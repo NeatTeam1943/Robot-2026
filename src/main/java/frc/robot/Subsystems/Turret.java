@@ -5,7 +5,7 @@ import java.io.Closeable;
 import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import ManagedDevices.Motors.ManagedTalonFXNonLinear;
+import ManagedDevices.Motors.TalonFX.ManagedTalonFXNonLinear;
 import ManagedDevices.Switches.ManagedDigitalInput;
 import Managers.ComponentRegistry.Axis;
 import Managers.ComponentRegistry.RotationAxis;
@@ -16,6 +16,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.TurretConstants;
+import frc.robot.Constants.TurretConstants.TurretSimConstants;
 
 public class Turret extends SubsystemBase implements Closeable {
 
@@ -25,7 +26,8 @@ public class Turret extends SubsystemBase implements Closeable {
 
     public Turret() {
         mMotor = new ManagedTalonFXNonLinear(RobotMap.TurretMap.kMotorPort, "TurretMotor").withSim()
-                .withRotatingComponent(new Axis(-0.185, -0.19, 0.4), RotationAxis.Z); // Component 1
+                .withRotatingComponent(TurretSimConstants.kTurretAxis, TurretSimConstants.kTurretRotationAxis); // Component
+                                                                                                                // 1
         mResetSwitch = new ManagedDigitalInput(RobotMap.TurretMap.kResetSwitchPort, "TurretResetSwitch").withSim();
 
         mMotor.getConfigurator().apply(TurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);
