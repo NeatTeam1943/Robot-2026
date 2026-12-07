@@ -20,7 +20,7 @@ public class Climber extends SubsystemBase {
   /** Creates a new Climb. */
   public Climber() {
     mMotor = new ManagedTalonFXLinear(RobotMap.ClimbMap.kMotorPort, "ClimberMotor").withSim()
-        .withLinearComponent(ClimberSimConstants.kClimberAxis); // Component 0
+        .withComponent(ClimberSimConstants.kClimberAxis); // Component 0
   }
 
   public void climb(double speed) {

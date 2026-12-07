@@ -26,8 +26,8 @@ public class Turret extends SubsystemBase implements Closeable {
 
     public Turret() {
         mMotor = new ManagedTalonFXNonLinear(RobotMap.TurretMap.kMotorPort, "TurretMotor").withSim()
-                .withRotatingComponent(TurretSimConstants.kTurretAxis, TurretSimConstants.kTurretRotationAxis); // Component
-                                                                                                                // 1
+                .withComponent(TurretSimConstants.kTurretAxis, TurretSimConstants.kTurretRotationAxis); // Component
+                                                                                                        // 1
         mResetSwitch = new ManagedDigitalInput(RobotMap.TurretMap.kResetSwitchPort, "TurretResetSwitch").withSim();
 
         mMotor.getConfigurator().apply(TurretConstants.SlotConfigsConstants.Slot0configsConstants.kSlot0Configs);

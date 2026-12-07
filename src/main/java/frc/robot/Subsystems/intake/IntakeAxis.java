@@ -31,8 +31,8 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
   public IntakeAxis() {
 
     mAxisMotor = new ManagedTalonFXNonLinear(RobotMap.IntakeMap.intakeAxis.kAxisPort, "IntakeAxisMotor").withSim()
-        .withRotatingComponent(IntakeAxisSimConstants.IntakeAxisAxis, IntakeAxisSimConstants.IntakeAxisRotationAxis); // Component
-                                                                                                                      // 2
+        .withComponent(IntakeAxisSimConstants.IntakeAxisAxis, IntakeAxisSimConstants.IntakeAxisRotationAxis); // Component
+                                                                                                              // 2
 
     mAxisMotor.getConfigurator()
         .apply(IntakeConstants.IntakeAxisConstants.AxisMotorSlotConfigs.SlotConfigs.slot0Configs);
