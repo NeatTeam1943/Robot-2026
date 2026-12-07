@@ -6,7 +6,7 @@ import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import ManagedDevices.Motors.TalonFX.ManagedTalonFXNonLinear;
+import ManagedDevices.Motors.ManagedTalonFX;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -45,14 +45,14 @@ public class SwerveModule {
         mAngleEncoder.getConfigurator().apply(ctreConfigs.swerveCANcoderConfig);
 
         /* Angle Motor Config */
-        mAngleMotor = new ManagedTalonFXNonLinear(moduleConstants.angleMotorID,
+        mAngleMotor = new ManagedTalonFX(moduleConstants.angleMotorID,
                 "SwerveModule:" + moduleNumber + "AngleMotor")
                 .withSim(DCMotor.getFalcon500(1));
         mAngleMotor.getConfigurator().apply(ctreConfigs.swerveAngleFXConfig);
         resetToAbsolute();
 
         /* Drive Motor Config */
-        mDriveMotor = new ManagedTalonFXNonLinear(moduleConstants.driveMotorID,
+        mDriveMotor = new ManagedTalonFX(moduleConstants.driveMotorID,
                 "SwerveModule:" + moduleNumber + "DriveMotor")
                 .withSim(DCMotor.getFalcon500(1));
         mDriveMotor.getConfigurator().apply(ctreConfigs.swerveDriveFXConfig);

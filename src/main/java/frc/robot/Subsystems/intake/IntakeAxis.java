@@ -9,9 +9,11 @@ import java.io.Closeable;
 import com.ctre.phoenix6.controls.MotionMagicExpoDutyCycle;
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import ManagedDevices.Motors.TalonFX.ManagedTalonFXNonLinear;
+import ManagedDevices.Motors.ManagedTalonFX;
 import ManagedDevices.Switches.ManagedDigitalInput;
+import Managers.ComponentRegistry;
 import Managers.ComponentRegistry.RotationAxis;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -30,9 +32,7 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
 
   public IntakeAxis() {
 
-    mAxisMotor = new ManagedTalonFXNonLinear(RobotMap.IntakeMap.intakeAxis.kAxisPort, "IntakeAxisMotor").withSim()
-        .withComponent(IntakeAxisSimConstants.IntakeAxisAxis, IntakeAxisSimConstants.IntakeAxisRotationAxis); // Component
-                                                                                                              // 2
+    mAxisMotor = new ManagedTalonFX(RobotMap.IntakeMap.intakeAxis.kAxisPort, "IntakeAxisMotor").withSim();
 
     mAxisMotor.getConfigurator()
         .apply(IntakeConstants.IntakeAxisConstants.AxisMotorSlotConfigs.SlotConfigs.slot0Configs);
@@ -42,6 +42,10 @@ public class IntakeAxis extends SubsystemBase implements Closeable {
 
     mIntakeFoldedMagnetSwitch = new ManagedDigitalInput(RobotMap.IntakeMap.intakeAxis.kMagnetSwitchPort,
         "IntakeFoldedMagnetSwitch").withSim();
+
+    ComponentRegistry.getInstance().addRotating(IntakeAxisSimConstants.IntakeAxisAxis,
+        () -> Units.rotationsToRadians(mAxisMotor.getPosition().getValueAsDouble()),
+        IntakeAxisSimConstants.IntakeAxisRotationAxis); // Component 2
   }
 
   public void moveIntake(double speed) {

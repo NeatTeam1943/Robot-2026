@@ -6,7 +6,7 @@ package frc.robot.Subsystems.intake;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import ManagedDevices.Motors.TalonFX.ManagedTalonFXNonLinear;
+import ManagedDevices.Motors.ManagedTalonFX;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotMap;
 
@@ -15,7 +15,7 @@ public class Intake extends SubsystemBase {
   private TalonFX mIntakeMotor;
 
   public Intake() {
-    mIntakeMotor = new ManagedTalonFXNonLinear(RobotMap.IntakeMap.intake.kMotorPort, "IntakeMotor").withSim();
+    mIntakeMotor = new ManagedTalonFX(RobotMap.IntakeMap.intake.kMotorPort, "IntakeMotor").withSim();
   }
 
   public void intake(double speed) {
