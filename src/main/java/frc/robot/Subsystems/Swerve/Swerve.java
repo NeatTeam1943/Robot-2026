@@ -6,6 +6,7 @@ import frc.robot.RobotMap;
 // import frc.robot.Utils.SwerveUtils;
 import frc.robot.Constants.DashboardConstants;
 import frc.robot.Constants.SwerveConstants;
+import frc.robot.Constants.VisionConstants;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -18,6 +19,7 @@ import com.ctre.phoenix6.hardware.Pigeon2;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.path.PathConstraints;
 
+import ManagedDevices.Cameras.ManagedLimelight;
 import ManagedDevices.Gyros.ManagedPigeon2;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -32,6 +34,7 @@ public class Swerve extends SubsystemBase {
         private final Field2d field2d = new Field2d();
         protected SwerveModule[] mSwerveMods;
         private Pigeon2 gyro;
+        private final ManagedLimelight mLimelightSide;
         private SwerveDriveKinematics kinematics = new SwerveDriveKinematics(
                         SwerveConstants.kModuleTranslations);
         // Since we are using a holonomic drivetrain, the rotation component of this
@@ -56,6 +59,10 @@ public class Swerve extends SubsystemBase {
                 swervePoseEstimator = new SwerveDrivePoseEstimator(SwerveConstants.kSwerveKinematics, getGyroYaw(),
                                 getModulePositions(), new Pose2d());
 
+                mLimelightSide = new ManagedLimelight(
+                                VisionConstants.kCameraNames[2], "Vision/LimelightSide")
+                                .withSim(this::getPose)
+                                .withCameraOffset(VisionConstants.kRobotToLimelightSide);
         }
 
         public void drive(Translation2d translation, double rotation, boolean fieldRelative) {
